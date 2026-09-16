@@ -1,0 +1,261 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:growthmd/core/ui/theme/android_theme.dart';
+import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/calculate_button.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_card.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_input.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/measurements_title.dart';
+
+class GrowthMeasurements extends StatefulWidget {
+  const GrowthMeasurements({
+    super.key,
+    this.initialWeight = 0,
+    this.initialHeight = 0,
+    this.initialHeadCircumference,
+    this.onCalculate,
+  });
+
+  final double initialWeight;
+  final double initialHeight;
+  final double? initialHeadCircumference;
+
+  final ValueChanged<Measurements>? onCalculate;
+
+  @override
+  State<GrowthMeasurements> createState() => _GrowthMeasurementsState();
+}
+
+class _GrowthMeasurementsState extends State<GrowthMeasurements> {
+  late final TextEditingController _weightController;
+  late final TextEditingController _heightController;
+  late final TextEditingController _headCircumferenceController;
+
+  late final FocusNode _weightFocusNode;
+  late final FocusNode _heightFocusNode;
+  late final FocusNode _headCircumferenceFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _weightController = TextEditingController(
+      text: widget.initialWeight.toStringAsFixed(1),
+    );
+
+    _heightController = TextEditingController(
+      text: widget.initialHeight.toStringAsFixed(0),
+    );
+
+    _headCircumferenceController = TextEditingController(
+      text: widget.initialHeadCircumference?.toStringAsFixed(1) ?? '',
+    );
+
+    _weightFocusNode = FocusNode();
+    _heightFocusNode = FocusNode();
+    _headCircumferenceFocusNode = FocusNode();
+
+    _setupFocusNode(_weightFocusNode, _weightController);
+
+    _setupFocusNode(_heightFocusNode, _heightController);
+
+    _setupFocusNode(_headCircumferenceFocusNode, _headCircumferenceController);
+  }
+
+  void _setupFocusNode(FocusNode focusNode, TextEditingController controller) {
+    focusNode.addListener(() {
+      if (focusNode.hasFocus && controller.text.isNotEmpty) {
+        controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: controller.text.length,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _weightController.dispose();
+    _heightController.dispose();
+    _headCircumferenceController.dispose();
+
+    _weightFocusNode.dispose();
+    _heightFocusNode.dispose();
+    _headCircumferenceFocusNode.dispose();
+
+    super.dispose();
+  }
+
+  double? _parseValue(String value) {
+    if (value.trim().isEmpty) {
+      return null;
+    }
+
+    return double.tryParse(value.trim().replaceAll(',', '.'));
+  }
+
+  void _selectAll(TextEditingController controller) {
+    if (controller.text.isEmpty) {
+      return;
+    }
+
+    controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: controller.text.length,
+    );
+  }
+
+  void _changeWeight(double value) {
+    final current = _parseValue(_weightController.text) ?? 0.1;
+
+    final newValue = (current + value).clamp(0.1, 200.0);
+
+    _weightController.text = newValue.toStringAsFixed(1);
+
+    _selectAll(_weightController);
+  }
+
+  void _changeHeight(double value) {
+    final current = _parseValue(_heightController.text) ?? 30.0;
+
+    final newValue = (current + value).clamp(30.0, 250.0);
+
+    _heightController.text = newValue.toStringAsFixed(0);
+
+    _selectAll(_heightController);
+  }
+
+  void _changeHeadCircumference(double value) {
+    final current = _parseValue(_headCircumferenceController.text) ?? 30.0;
+
+    final newValue = (current + value).clamp(20.0, 80.0);
+
+    _headCircumferenceController.text = newValue.toStringAsFixed(1);
+
+    _selectAll(_headCircumferenceController);
+  }
+
+  void _calculate() {
+    final weight = _parseValue(_weightController.text);
+    final height = _parseValue(_heightController.text);
+    final headCircumference = _parseValue(_headCircumferenceController.text);
+
+    if (weight == null || weight <= 0) {
+      _showValidationError('Ingresa un peso válido.');
+      _weightFocusNode.requestFocus();
+      return;
+    }
+
+    if (height == null || height <= 0) {
+      _showValidationError('Ingresa una talla válida.');
+      _heightFocusNode.requestFocus();
+      return;
+    }
+
+    // ToDo: 1. convert input into a input + dropdown to retrieve ID, birthday and sex
+    // 2. If the user doesnt exists, show a popup to create it or add an inline validation with birthday + sex
+    widget.onCalculate?.call(
+      Measurements(
+        weight: weight,
+        height: height,
+        headCircumference: headCircumference,
+      ),
+    );
+  }
+
+  void _showValidationError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Column(
+          children: [
+            const MeasurementsTitle(),
+
+            const SizedBox(height: 12),
+
+            MeasurementCard(
+              icon: Icons.balance,
+              label: 'PESO',
+              unit: 'kg',
+              controller: _weightController,
+              focusNode: _weightFocusNode,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [DecimalInputFormatter()],
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) {
+                _heightFocusNode.requestFocus();
+              },
+              onDecrease: () => _changeWeight(-0.1),
+              onIncrease: () => _changeWeight(0.1),
+            ),
+
+            const SizedBox(height: 12),
+
+            MeasurementCard(
+              icon: Icons.height,
+              label: 'TALLA',
+              unit: 'cm',
+              controller: _heightController,
+              focusNode: _heightFocusNode,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) {
+                _headCircumferenceFocusNode.requestFocus();
+              },
+              onDecrease: () => _changeHeight(-1),
+              onIncrease: () => _changeHeight(1),
+            ),
+
+            const SizedBox(height: 12),
+
+            MeasurementCard(
+              icon: Icons.circle_outlined,
+              label: 'PERÍMETRO CEFÁLICO',
+              unit: 'cm',
+              controller: _headCircumferenceController,
+              focusNode: _headCircumferenceFocusNode,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [DecimalInputFormatter()],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) {
+                _headCircumferenceFocusNode.unfocus();
+              },
+              onDecrease: _headCircumferenceController.text.isEmpty
+                  ? null
+                  : () => _changeHeadCircumference(-0.1),
+              onIncrease: () => _changeHeadCircumference(0.1),
+              hintText: '—',
+            ),
+
+            const SizedBox(height: 16),
+
+            CalculateButton(onPressed: _calculate),
+
+            const SizedBox(height: 12),
+
+            Text(
+              'Motor local · Sin conexión · Estándares OMS 2006',
+              style: TextStyle(
+                fontSize: 10,
+                color: primaryColorLight,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
