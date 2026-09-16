@@ -1,0 +1,25 @@
+# Third-Party Content
+
+## WHO Child Growth Standards
+
+GrowthMD uses data derived from the World Health Organization (WHO) Child Growth Standards.
+
+The WHO Child Growth Standards are published by the World Health Organization and are separate from the original GrowthMD source code.
+
+The following file contains data derived from the WHO Child Growth Standards:
+
+* `assets/data/who_standards.min.json`
+
+Source:
+
+World Health Organization. *WHO Child Growth Standards: length/height-for-age, weight-for-age, weight-for-length, weight-for-height and body mass index-for-age: methods and development*. Geneva: World Health Organization; 2006.
+
+Official source:
+
+<https://www.who.int/tools/child-growth-standards>
+
+The WHO Child Growth Standards and related materials remain subject to the copyright and other applicable terms of the World Health Organization. They are not covered by the MIT License that applies to the original GrowthMD source code.
+
+GrowthMD is an independent software project and is not affiliated with, endorsed by, or sponsored by the World Health Organization.
+
+The WHO name and emblem are not used to imply endorsement, sponsorship, or affiliation with GrowthMD.
