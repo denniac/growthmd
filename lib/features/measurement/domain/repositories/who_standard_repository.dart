@@ -142,17 +142,4 @@ abstract interface class WhoStandardRepository {
     required Weight weight,
     required Height height,
   });
-
-  double calculateZScore({
-    required double value,
-    required double l,
-    required double m,
-    required double s,
-  }) {
-    if (l == 0) {
-      return log(value / m) / s;
-    }
-
-    return (pow(value / m, l) - 1) / (l * s);
-  }
 }
