@@ -1,8 +1,13 @@
 import 'package:growthmd/features/measurement/domain/entities/age.dart';
+import 'package:growthmd/features/measurement/domain/entities/arm_circumference.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/head_circumference.dart';
 import 'package:growthmd/features/measurement/domain/entities/height.dart';
 import 'package:growthmd/features/measurement/domain/entities/length.dart';
+import 'package:growthmd/features/measurement/domain/entities/subscapular_skinfold.dart';
+import 'package:growthmd/features/measurement/domain/entities/triceps_skinfold.dart';
 import 'package:growthmd/features/measurement/domain/entities/weight.dart';
+import 'package:growthmd/features/measurement/domain/entities/who_lms.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 
 enum GrowthVelocityType { weight, length, headCircumference }
@@ -10,9 +15,9 @@ enum GrowthVelocityType { weight, length, headCircumference }
 class GrowthVelocityResult {
   final GrowthVelocityType type;
   final double velocity;
-  final String percentile;
+  final double percentile;
 
-  GrowthVelocityResult({
+  const GrowthVelocityResult({
     required this.type,
     required this.velocity,
     required this.percentile,
@@ -20,13 +25,13 @@ class GrowthVelocityResult {
 }
 
 class GrowthResult {
-  final String percentile;
-  final String zScore;
+  final double percentile;
+  final double zScore;
 
-  GrowthResult({required this.percentile, required this.zScore});
+  const GrowthResult({required this.percentile, required this.zScore});
 }
 
-abstract interface class WhoStandardRepository {
+/*abstract interface class WhoStandardRepository {
   // ─────────────────────────────────────────────
   // 0–60 months
   // ─────────────────────────────────────────────
@@ -59,21 +64,21 @@ abstract interface class WhoStandardRepository {
   GrowthResult armCircumferenceForAge({
     required Sex sex,
     required Age age,
-    required HeadCircumference headCircumference,
+    required ArmCircumference armCircumference,
   });
 
   /// WHO: Triceps skinfold-for-age
   GrowthResult tricepsSkinfoldForAge({
     required Sex sex,
     required Age age,
-    required double tricepsSkinfold,
+    required TricepsSkinfold tricepsSkinfold,
   });
 
   /// WHO: Subscapular skinfold-for-age
   GrowthResult subscapularSkinfoldForAge({
     required Sex sex,
     required Age age,
-    required double subscapularSkinfold,
+    required SubscapularSkinfold subscapularSkinfold,
   });
 
   // ─────────────────────────────────────────────
@@ -141,5 +146,14 @@ abstract interface class WhoStandardRepository {
     required Sex sex,
     required Weight weight,
     required Height height,
+  });
+}
+*/
+
+abstract interface class WhoStandardRepository {
+  Future<List<WhoLms>> getStandards({
+    required GrowthIndicator indicator,
+    required Sex sex,
+    required double position,
   });
 }

@@ -1,4 +1,4 @@
-class Measurements {
+final class Measurements {
   final double weight;
   final double height;
   final double? headCircumference;
