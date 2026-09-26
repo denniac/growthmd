@@ -50,3 +50,19 @@ app.*.map.json
 # WHO standards pipeline
 scripts/who/downloads/*/
 scripts/who/*.json
+
+# Local Agents debug/execution files
+.agents/logs/
+.agents/cache/
+
+# Local agent config; keeps the repo from being tied to any single tool
+.opencode/
+
+# Third-party agent skills (Flutter/Dart). Restored with
+# .agents/install-skills.sh from .agents/skills-lock.json, which is committed.
+# The CLI always writes its lock to the repo root; the script sweeps it, and the
+# leading slash keeps the ignore from swallowing the canonical one in .agents/.
+# Note: `npx skills add` wipes .agents/skills/ entirely, so don't put
+# hand-written skills there — those go in AGENTS.md.
+/skills-lock.json
+.agents/skills/*

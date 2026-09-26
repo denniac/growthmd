@@ -11,6 +11,7 @@ GrowthMD: Flutter app (Pediatric percentiles / WHO OMS growth calculator). Dart 
 - `flutter test` — no `test/` directory exists yet; add tests here when writing any.
 - `dart format` — no custom formatter config.
 - WHO pipeline (Python): `scripts/who/.venv/bin/python scripts/who/download_who.py` then `convert_who.py` (deps in `scripts/who/requirements.txt`).
+- `bash .agents/install-skills.sh` — bootstrap the official Flutter/Dart agent skills. Run this before any Flutter/Dart task if `.agents/skills/` is missing the upstream skills; it is idempotent, so running it blind is safe. See "Agent skills" below.
 
 ## Architecture
 
@@ -38,6 +39,19 @@ Dependencies are registered in `lib/core/di/injection.dart` (get_it, wired from 
 
 - Patients come from `assets/data/patients.json` (integer IDs starting at `1000000001`, ISO `birthDate`, `sex`=`male|female`), loaded via `rootBundle` by `PatientLocalDeviceRepository` (`lib/features/patient/adapter/`).
 - Consultations (`ConsultationMockedRepository`) are randomly generated — random dates/status; logged-in professional is hardcoded. No backend exists.
+
+## Agent skills
+
+Official Flutter/Dart skills [](https://docs.flutter.dev/ai/get-started) live in `.agents/skills/`, the Agent Skills convention directory that compatible agents auto-load. They are **not** committed: `.agents/skills-lock.json` is the source of truth.
+
+- `bash .agents/install-skills.sh` — installs what is missing (restores from `.agents/skills-lock.json` when present). Safe to run repeatedly.
+- `bash .agents/install-skills.sh --check` — exit 1 if any locked skill is absent.
+
+Before a Flutter or Dart task, run `--check`. If it fails, run the install and tell the user to restart their agent session — skills load at startup.
+
+## Language
+
+All code written in this project must be in English — code, identifiers, comments, documentation, `README.md`, `AGENTS.md`, and config files. The single exception is `docs/BRD.md`, which stays in Spanish for now.
 
 ## Misc
 
