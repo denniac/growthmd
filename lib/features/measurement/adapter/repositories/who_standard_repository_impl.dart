@@ -29,19 +29,18 @@ final class WhoStandardRepositoryImpl implements WhoStandardRepository {
   WhoLms _toDomain(WhoLmsModel model) =>
       WhoLms(l: model.l, m: model.m, s: model.s, position: model.position);
 
-  String _indicatorKey(GrowthIndicator indicator) {
-    return switch (indicator) {
-      GrowthIndicator.weightForAge => 'weightForAge',
-      GrowthIndicator.lengthForAge => 'lengthForAge',
-      GrowthIndicator.weightForLength => 'weightForLength',
-      GrowthIndicator.bmiForAge => 'bmiForAge',
-      GrowthIndicator.headCircumferenceForAge => 'headCircumferenceForAge',
-      GrowthIndicator.armCircumferenceForAge => 'armCircumferenceForAge',
-      GrowthIndicator.tricepsSkinfoldForAge => 'tricepsSkinfoldForAge',
-      GrowthIndicator.subscapularSkinfoldForAge => 'subscapularSkinfoldForAge',
-      GrowthIndicator.weightForHeight => 'weightForHeight',
-    };
-  }
+  /// Maps a [GrowthIndicator] to its key in the WHO standards asset.
+  ///
+  /// The asset is keyed by the WHO indicator name, which matches the Dart enum
+  /// name for every indicator except one: WHO publishes a single combined
+  /// "length/height-for-age" standard covering 0-60 months, because recumbent
+  /// length applies up to 24 months and standing height from 24 months on.
+  static const Map<GrowthIndicator, String> _indicatorKeys = {
+    GrowthIndicator.lengthForAge: 'lengthHeightForAge',
+  };
+
+  String _indicatorKey(GrowthIndicator indicator) =>
+      _indicatorKeys[indicator] ?? indicator.name;
 
   String _sexKey(Sex sex) {
     return switch (sex) {

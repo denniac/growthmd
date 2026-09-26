@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:provider/provider.dart';
 
 // ToDo: add a debounce for onValueChange()
 class PatientAutocomplete extends StatefulWidget {
@@ -29,53 +29,41 @@ class PatientAutocomplete extends StatefulWidget {
 }
 
 class _PatientAutocompleteState extends State<PatientAutocomplete> {
-  final PatientRepository _service = GetIt.instance<PatientRepository>();
-
-  late Future<List<Patient>> _patientsFuture;
-
   @override
   void initState() {
     super.initState();
-    _patientsFuture = _service.getPatients();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<PatientViewModel>().loadPatients();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<Patient>>(
-      future: _patientsFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return _buildLoading();
+    return Consumer<PatientViewModel>(
+      builder: (context, viewModel, _) {
+        if (viewModel.isLoading && viewModel.patients.isEmpty) {
+          return const SizedBox(
+            height: 42,
+            child: Center(
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          );
         }
 
-        if (snapshot.hasError) {
-          return _buildError();
+        if (viewModel.error != null && viewModel.patients.isEmpty) {
+          return const SizedBox(
+            height: 42,
+            child: Center(child: Text('Unable to load patients')),
+          );
         }
 
-        final patients = snapshot.data ?? [];
-
-        return _buildAutocomplete(patients);
+        return _buildAutocomplete(viewModel.patients);
       },
-    );
-  }
-
-  Widget _buildLoading() {
-    return const SizedBox(
-      height: 42,
-      child: Center(
-        child: SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildError() {
-    return const SizedBox(
-      height: 42,
-      child: Center(child: Text('Unable to load patients')),
     );
   }
 
@@ -84,17 +72,7 @@ class _PatientAutocompleteState extends State<PatientAutocomplete> {
       height: 42,
       child: Autocomplete<Patient>(
         optionsBuilder: (TextEditingValue value) {
-          final query = value.text.trim().toLowerCase();
-
-          if (query.isEmpty) {
-            return patients;
-          }
-
-          return patients.where(
-            (patient) =>
-                patient.fullName.toLowerCase().contains(query) ||
-                patient.id.toString().contains(query),
-          );
+          return context.read<PatientViewModel>().search(value.text);
         },
         displayStringForOption: (patient) => patient.fullName,
         onSelected: widget.onSelected,

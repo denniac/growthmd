@@ -17,8 +17,7 @@ final class Height {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Height && cm == other.cm;
+      identical(this, other) || other is Height && cm == other.cm;
 
   @override
   int get hashCode => cm.hashCode;

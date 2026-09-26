@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:growthmd/features/history/view/widgets/recent_consultation_card.dart';
+import 'package:growthmd/features/history/presentation/view/widgets/recent_consultation_card.dart';
+import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
 
 class RecentConsultationCardList extends StatelessWidget {
-  final List<RecentConsultationCard> consultations;
+  const RecentConsultationCardList({super.key, required this.rows});
 
-  const RecentConsultationCardList({super.key, required this.consultations});
+  final List<ConsultationRow> rows;
 
   @override
   Widget build(BuildContext context) {
@@ -12,11 +13,11 @@ class RecentConsultationCardList extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       sliver: SliverList(
         delegate: SliverChildListDelegate(
-          consultations
+          rows
               .map(
-                (item) => Padding(
+                (row) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: item,
+                  child: RecentConsultationCard(row: row),
                 ),
               )
               .toList(),

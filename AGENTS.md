@@ -8,7 +8,7 @@ GrowthMD: Flutter app (Pediatric percentiles / WHO OMS growth calculator). Dart 
 
 - `flutter run` — run the app (Linux desktop is the dev target).
 - `flutter analyze` — lint + typecheck. Default `flutter_lints` (see `analysis_options.yaml`); no custom rules.
-- `flutter test` — no `test/` directory exists yet; add tests here when writing any.
+- `flutter test` — tests live in `test/`, mirroring the `lib/` layout. Covered: pure domain calculators (`LMSCalculator`, `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age`), the presentation view models, an adapter suite that exercises the WHO data source against the real bundled asset, and `test/app_shell_test.dart` for the provider wiring. Add tests for any new domain or view-model logic.
 - `dart format` — no custom formatter config.
 - WHO pipeline (Python): `scripts/who/.venv/bin/python scripts/who/download_who.py` then `convert_who.py` (deps in `scripts/who/requirements.txt`).
 - `bash .agents/install-skills.sh` — bootstrap the official Flutter/Dart agent skills. Run this before any Flutter/Dart task if `.agents/skills/` is missing the upstream skills; it is idempotent, so running it blind is safe. See "Agent skills" below.
@@ -18,16 +18,31 @@ GrowthMD: Flutter app (Pediatric percentiles / WHO OMS growth calculator). Dart 
 Feature-first layout under `lib/`:
 
 - `lib/core/` — shared: `di/` (get_it), `ui/theme/`, `ui/widgets/`.
-- `lib/features/<feature>/{domain,application,adapter,presentation}` — `domain` (entities + repository interfaces), `application` (repository contracts), `adapter` (implementations), `presentation` (viewmodels, pages, widgets).
+- `lib/features/<feature>/{domain,application,adapter,presentation}` — `domain` (entities + repository interfaces), `application` (repository contracts + feature exceptions), `adapter` (implementations), `presentation` (`viewmodel/` + `view/` with `widgets/`).
+- `lib/core/logging/app_logger.dart` — the single shared `logger`. Never declare a file-local `Logger()`; import this instead.
 
-Dependencies are registered in `lib/core/di/injection.dart` (get_it, wired from `main.dart`). Register any new repository/service/viewmodel there.
+### State and dependency injection
+
+- **get_it is the service locator only.** It builds the dependencies, registered in `lib/core/di/injection.dart`. It never hands them to widgets.
+- **provider is the state management.** `main.dart` mounts a `MultiProvider` over the whole app; view models are obtained from the tree with `context.watch` / `context.read`.
+- **No widget may call `getIt<T>()`.** If a widget needs a view model, read it from the context. If a view model does not exist yet, register it in `injection.dart` and add it to the `MultiProvider`.
+- View models are `ChangeNotifier`s that own session state and hold plain data. They must not import `dart:ui`, must not return `Widget`s, and must not import anything from `presentation/view/`. Colours, layout and formatting live in the view layer.
+- Session state (the patient being measured, the committed result) lives in `MeasurementViewModel`, not in the navigation shell. Pass navigation *intent* down as a `VoidCallback`; do not pass data through the shell.
+- The bottom-navigation shell (`core/ui/widgets/navigation_bar.dart`) uses an `IndexedStack` so the three pages keep their state, and it owns only the selected index.
+
+### Testing presentation code
+
+- View models are plain Dart, so they are unit-tested directly under `test/features/<feature>/presentation/viewmodel/`. Test the loading states, the error path, and that a failed load reports an error rather than an empty list.
+- `test/app_shell_test.dart` is the widget smoke test for the provider wiring and the `IndexedStack`; it registers fakes in get_it. Keep it passing: it catches the class of bug where a page silently loses its state.
 
 ## WHO growth data
 
-- App data: `assets/data/who_standards.min.json` (declared in `pubspec.yaml`). Shape: `{indicator: {"female"|"male": {"<month-or-length-range>": [{l, m, s, <axis>}]}}}`.
-- The z-score formula and the indicator method surface already exist: `WhoStandardRepository.calculateZScore` in `lib/features/measurement/domain/repositories/who_standard_repository.dart`.
-- **Not yet wired up**: `WhoStandardLocalEngineRepository` (`lib/features/measurement/adapter/`) implements every method with `throw UnimplementedError()`, and no Dart code loads the JSON yet. The percentiles engine still needs to be built on top of the existing interface/data.
-- Age filter range shown in UI: 0–24 months, but data covers 0–60 (split into ranges, e.g. `0-24`, `24-60`).
+- App data: `assets/data/who_standards.min.json` (declared in `pubspec.yaml`). Shape: `{indicator: {"female"|"male": {"<range>": [{l, m, s, month|length|height}]}}}`.
+- Indicator keys are the **WHO names**, not the Dart enum names. They differ in exactly one place: WHO publishes a single combined `lengthHeightForAge` table (recumbent length to 24 months, standing height from 24 months), so `GrowthIndicator.lengthForAge` maps to `lengthHeightForAge`. `WhoStandardRepositoryImpl._indicatorKeys` holds that single override; every other indicator resolves via `indicator.name`.
+- **The `<range>` grouping key is not a domain boundary.** It records which WHO spreadsheet a row came from, and disagrees with the published coverage: `weightForLength` sits under `0-24` but spans 45–110 cm, `weightForHeight` under `24-60` but spans 65–120 cm, `armCircumferenceForAge` under `36-60` but spans 3–60 months. Coverage must always be derived from the axis value carried by each row, never from the grouping key. See `_parseTable` in `who_standard_json_data_source.dart`.
+- The read path is wired: `WhoStandardJsonDataSource` (adapter) → `WhoStandardRepositoryImpl` (adapter) → `WhoStandardRepository` (domain). z-score and percentile conversion lives in `domain/calculators/` (`LMSCalculator`, `PercentileCalculator`) and is not yet exposed through the repository.
+- Missing data is always a typed failure (`WhoStandardsException` in `features/measurement/application/exceptions.dart`), never an empty list: a silent empty result is indistinguishable from a valid one and would yield a wrong percentile.
+- Age filter range shown in UI: 0–24 months, but data covers 0–60.
 
 ## WHO data pipeline gotchas
 

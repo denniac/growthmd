@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:growthmd/core/di/injection.dart';
 import 'package:growthmd/core/ui/theme/theme_factory.dart';
+import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   configureDependencies();
@@ -12,6 +16,13 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return getMainView();
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => getIt<PatientViewModel>()),
+        ChangeNotifierProvider(create: (_) => getIt<MeasurementViewModel>()),
+        ChangeNotifierProvider(create: (_) => getIt<HistoryViewModel>()),
+      ],
+      child: getMainView(),
+    );
   }
 }

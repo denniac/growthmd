@@ -1,17 +1,24 @@
 import 'package:get_it/get_it.dart';
 import 'package:growthmd/features/consultation/adapter/consultation_mocked_repository.dart';
 import 'package:growthmd/features/consultation/application/consultation_repository.dart';
-import 'package:growthmd/features/history/viewmodel/history_viewmodel.dart';
+import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
 import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
-import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
+import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
 
 final getIt = GetIt.instance;
 
+/// Composition root.
+///
+/// get_it is the service locator and nothing else: it builds and holds the
+/// dependencies. It does not hand them to widgets. View models are constructed
+/// here and then provided to the widget tree by the `MultiProvider` in
+/// `main.dart`, so no widget ever calls `getIt<T>()`.
 void configureDependencies() {
   getIt.registerLazySingleton<PatientRepository>(
     () => PatientLocalDeviceRepository(),
@@ -28,10 +35,10 @@ void configureDependencies() {
     () => WhoStandardRepositoryImpl(getIt<WhoStandardDataSource>()),
   );
   getIt.registerFactory<HistoryViewModel>(
-    () =>
-        HistoryViewModel(consultationService: getIt<ConsultationRepository>()),
+    () => HistoryViewModel(getIt<ConsultationRepository>()),
   );
   getIt.registerFactory<PatientViewModel>(
     () => PatientViewModel(getIt<PatientRepository>()),
   );
+  getIt.registerFactory<MeasurementViewModel>(MeasurementViewModel.new);
 }

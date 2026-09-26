@@ -1,27 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_autocomplete.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-
-final logger = Logger();
-
-sealed class SelectedPatient<V> {
-  final V value;
-  SelectedPatient(this.value);
-}
-
-class SelectedPatientByName extends SelectedPatient<String> {
-  SelectedPatientByName(super.value);
-}
-
-class SelectedPatientByInstance extends SelectedPatient<Patient> {
-  SelectedPatientByInstance(super.value);
-}
+import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:provider/provider.dart';
 
 class PatientSelectionLayout extends StatefulWidget {
-  const PatientSelectionLayout({super.key, this.onPatientSelected});
-
-  final void Function(SelectedPatient)? onPatientSelected;
+  const PatientSelectionLayout({super.key});
 
   @override
   State<PatientSelectionLayout> createState() => _PatientSelectionLayoutState();
@@ -40,6 +23,13 @@ class _PatientSelectionLayoutState extends State<PatientSelectionLayout> {
     _patientFocusNode = FocusNode();
 
     _setupFocusNode(_patientFocusNode, _patientController);
+  }
+
+  @override
+  void dispose() {
+    _patientController.dispose();
+    _patientFocusNode.dispose();
+    super.dispose();
   }
 
   void _setupFocusNode(FocusNode focusNode, TextEditingController controller) {
@@ -93,12 +83,19 @@ class _PatientSelectionLayoutState extends State<PatientSelectionLayout> {
                           focusNode: _patientFocusNode,
                           keyboardType: TextInputType.name,
                           onValueChanged: (patientName) {
-                            widget.onPatientSelected?.call(
+                            if (patientName.trim().isEmpty) {
+                              context
+                                  .read<MeasurementViewModel>()
+                                  .clearPatient();
+                              return;
+                            }
+
+                            context.read<MeasurementViewModel>().selectPatient(
                               SelectedPatientByName(patientName),
                             );
                           },
                           onSelected: (patient) {
-                            widget.onPatientSelected?.call(
+                            context.read<MeasurementViewModel>().selectPatient(
                               SelectedPatientByInstance(patient),
                             );
                           },

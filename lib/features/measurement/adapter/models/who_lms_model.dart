@@ -11,15 +11,10 @@ final class WhoLmsModel {
     final m = json['m'];
     final s = json['s'];
 
-    final position =
-        json['month'] ??
-        json['length'] ??
-        json['height'];
+    final position = json['month'] ?? json['length'] ?? json['height'];
 
     if (l is! num || m is! num || s is! num) {
-      throw const FormatException(
-        'Invalid WHO LMS values.',
-      );
+      throw const FormatException('Invalid WHO LMS values.');
     }
 
     if (position is! num) {

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:growthmd/core/di/injection.dart';
-import 'package:growthmd/features/history/view/history_page.dart';
-import 'package:growthmd/features/history/viewmodel/history_viewmodel.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/features/history/presentation/view/history_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/measurement_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
 
+/// Bottom-navigation shell.
+///
+/// The three destinations are kept alive in an [IndexedStack] so switching tabs
+/// preserves scroll position, typed input and the loaded consultation list.
+/// The pages share state through the session view models, so this widget only
+/// owns the selected index.
 class NavigationView extends StatefulWidget {
   const NavigationView({super.key});
 
@@ -15,25 +17,13 @@ class NavigationView extends StatefulWidget {
 }
 
 class _NavigationViewState extends State<NavigationView> {
-  final _destinations = const <Widget>[
-    NavigationDestination(icon: Icon(Icons.add), label: 'MEDIR'),
-    NavigationDestination(
-      icon: Icon(Icons.radio_button_checked),
-      label: 'RESULTADOS',
-    ),
-    NavigationDestination(icon: Icon(Icons.menu), label: 'HISTORIAL'),
-  ];
+  static const _measurements = 0;
+  static const _results = 1;
 
-  int currentPageIndex = 0;
-  Patient? patient;
-  Measurements? measurements;
+  int _currentPageIndex = _measurements;
 
-  void _navigateTo(int index, {Patient? patient, Measurements? measurements}) {
-    setState(() {
-      currentPageIndex = index;
-      this.patient = patient;
-      this.measurements = measurements;
-    });
+  void _onDestinationSelected(int index) {
+    setState(() => _currentPageIndex = index);
   }
 
   @override
@@ -68,25 +58,27 @@ class _NavigationViewState extends State<NavigationView> {
           }),
         ),
         child: NavigationBar(
-          onDestinationSelected: _navigateTo,
+          onDestinationSelected: _onDestinationSelected,
           indicatorColor: Colors.transparent, // Keeps capsule invisible
-          selectedIndex: currentPageIndex,
-          destinations: _destinations,
+          selectedIndex: _currentPageIndex,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.add), label: 'MEDIR'),
+            NavigationDestination(
+              icon: Icon(Icons.radio_button_checked),
+              label: 'RESULTADOS',
+            ),
+            NavigationDestination(icon: Icon(Icons.menu), label: 'HISTORIAL'),
+          ],
         ),
       ),
-      body: <Widget>[
-        MeasurementPage(
-          onCalculate: (patient, measurements) {
-            _navigateTo(
-              1,
-              patient: patient,
-              measurements: measurements,
-            ); // Navigate to the Results page
-          },
-        ),
-        ResultsPage(patient: patient, measurements: measurements),
-        HistoryPage(viewModel: getIt<HistoryViewModel>()),
-      ][currentPageIndex],
+      body: IndexedStack(
+        index: _currentPageIndex,
+        children: [
+          MeasurementPage(onCalculate: () => _onDestinationSelected(_results)),
+          const ResultsPage(),
+          const HistoryPage(),
+        ],
+      ),
     );
   }
 }

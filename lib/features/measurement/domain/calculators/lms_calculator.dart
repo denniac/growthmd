@@ -40,19 +40,11 @@ class LMSCalculator {
     }
 
     if (m <= 0) {
-      throw ArgumentError.value(
-        m,
-        'm',
-        'M must be greater than zero.',
-      );
+      throw ArgumentError.value(m, 'm', 'M must be greater than zero.');
     }
 
     if (s <= 0) {
-      throw ArgumentError.value(
-        s,
-        's',
-        'S must be greater than zero.',
-      );
+      throw ArgumentError.value(s, 's', 'S must be greater than zero.');
     }
 
     if (l == 0) {

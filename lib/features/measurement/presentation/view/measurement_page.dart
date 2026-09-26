@@ -1,37 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:growthmd/core/logging/app_logger.dart';
+import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_measurements.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_selection_layout.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:provider/provider.dart';
 
-class MeasurementPage extends StatefulWidget {
+class MeasurementPage extends StatelessWidget {
   const MeasurementPage({super.key, this.onCalculate});
 
-  final void Function(Patient, Measurements)? onCalculate;
+  /// Navigation intent only: the measurements themselves live in the session
+  /// state, so there is nothing to hand back to the shell.
+  final VoidCallback? onCalculate;
 
   @override
-  State<MeasurementPage> createState() => _MeasurementPageState();
-}
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: CustomAppBar(
+        subtitle: 'Fundación Santa Fé - Pediatría',
+        title: 'Percentiles OMS',
+        badgeText: '0–24 meses',
+        onBadgePressed: () {
+          logger.d('Age filter badge tapped!');
+        },
+      ),
 
-class _MeasurementPageState extends State<MeasurementPage> {
-  SelectedPatient? _selectedPatient;
-
-  void _onCalculate(Measurements measurements) {
-    switch (_selectedPatient) {
-      case null:
-        _showPatientBottomSheet('Paciente Anónimo', measurements);
-
-      case SelectedPatientByName(:final value):
-        _showPatientBottomSheet(value, measurements);
-
-      case SelectedPatientByInstance(:final value):
-        widget.onCalculate?.call(value, measurements);
-    }
+      body: CustomScrollView(
+        slivers: [
+          const PatientSelectionLayout(),
+          GrowthMeasurements(onCalculate: () => _onCalculate(context)),
+        ],
+      ),
+    );
   }
 
-  void _showPatientBottomSheet(String patientName, Measurements measurements) {
+  void _onCalculate(BuildContext context) {
+    final viewModel = context.read<MeasurementViewModel>();
+
+    // A free-text name that was never matched to a stored patient has no
+    // identity to attach the result to, so it needs confirmation first.
+    if (viewModel.patient == null) {
+      _showPatientBottomSheet(
+        context,
+        viewModel.patientLabel ?? 'Paciente Anónimo',
+        viewModel.measurements,
+      );
+      return;
+    }
+
+    onCalculate?.call();
+  }
+
+  void _showPatientBottomSheet(
+    BuildContext context,
+    String patientName,
+    Measurements? measurements,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -65,33 +90,6 @@ class _MeasurementPageState extends State<MeasurementPage> {
           ),
         );
       },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        subtitle: 'Fundación Santa Fé - Pediatría',
-        title: 'Percentiles OMS',
-        badgeText: '0–24 meses',
-        onBadgePressed: () {
-          logger.d('Age filter badge tapped!');
-        },
-      ),
-
-      body: CustomScrollView(
-        slivers: [
-          PatientSelectionLayout(
-            onPatientSelected: (selection) {
-              setState(() {
-                _selectedPatient = selection;
-              });
-            },
-          ),
-          GrowthMeasurements(onCalculate: _onCalculate),
-        ],
-      ),
     );
   }
 }

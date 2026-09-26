@@ -1,21 +1,26 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:growthmd/features/measurement/application/exceptions.dart';
 
 import '../models/who_lms_model.dart';
 import 'who_standard_data_source.dart';
 
-final class WhoStandardJsonDataSource
-    implements WhoStandardDataSource {
-  WhoStandardJsonDataSource({
-    AssetBundle? bundle,
-  }) : _bundle = bundle ?? rootBundle;
+final class WhoStandardJsonDataSource implements WhoStandardDataSource {
+  WhoStandardJsonDataSource({AssetBundle? bundle})
+    : _bundle = bundle ?? rootBundle;
 
-  static const String _assetPath = 'assets/data/who_standards.json';
+  static const String _assetPath = 'assets/data/who_standards.min.json';
 
   final AssetBundle _bundle;
 
-  Map<String, dynamic>? _standards;
+  Future<Map<String, dynamic>>? _standards;
+
+  /// Parsed tables keyed by `<indicator>|<sex>`.
+  ///
+  /// The asset is immutable for the lifetime of the process, so each table is
+  /// parsed once and then reused.
+  final Map<String, List<WhoLmsModel>> _tables = {};
 
   @override
   Future<List<WhoLmsModel>> getLms({
@@ -23,123 +28,160 @@ final class WhoStandardJsonDataSource
     required String sex,
     required double position,
   }) async {
-    final standards = await _loadStandards();
+    final table = await _tableFor(indicator, sex);
 
-    final indicatorData = _getMap(
-      standards,
-      indicator,
-    );
+    final minPosition = table.first.position;
+    final maxPosition = table.last.position;
 
-    if (indicatorData == null) {
-      return const [];
-    }
-
-    final sexData = _getMap(
-      indicatorData,
-      sex,
-    );
-
-    if (sexData == null) {
-      return const [];
-    }
-
-    final rangeData = _findRange(
-      sexData,
-      position,
-    );
-
-    if (rangeData == null) {
-      return const [];
-    }
-
-    return rangeData
-        .whereType<Map<String, dynamic>>()
-        .map(WhoLmsModel.fromJson)
-        .toList(growable: false);
-  }
-
-  Future<Map<String, dynamic>> _loadStandards() async {
-    if (_standards != null) {
-      return _standards!;
-    }
-
-    final json = await _bundle.loadString(_assetPath);
-    final decoded = jsonDecode(json);
-
-    if (decoded is! Map<String, dynamic>) {
-      throw const FormatException(
-        'WHO standards JSON must contain an object as root.',
+    if (position < minPosition || position > maxPosition) {
+      throw WhoStandardOutOfRangeException(
+        'No "$indicator" standard for sex "$sex" covers position '
+        '$position. Published coverage: $minPosition to $maxPosition.',
       );
     }
 
-    _standards = decoded;
-
-    return decoded;
+    return [_rowAt(table, position)];
   }
 
-  Map<String, dynamic>? _getMap(
-    Map<String, dynamic> source,
-    String key,
-  ) {
-    final value = source[key];
+  /// Returns the row whose axis value is closest to [position].
+  ///
+  /// Ties keep the first row in table order. WHO publishes adjacent tables
+  /// (length-for-age `0-24` and height-for-age `24-60`) that both carry a row
+  /// at the shared boundary month, so a tie at 24 months resolves to the
+  /// recumbent length table.
+  WhoLmsModel _rowAt(List<WhoLmsModel> table, double position) {
+    var closest = table.first;
 
-    if (value is Map<String, dynamic>) {
-      return value;
+    for (final row in table) {
+      if ((row.position - position).abs() <
+          (closest.position - position).abs()) {
+        closest = row;
+      }
     }
 
-    return null;
+    return closest;
   }
 
-  List<dynamic>? _findRange(
-    Map<String, dynamic> ranges,
-    double position,
-  ) {
-    for (final entry in ranges.entries) {
-      final range = _parseRange(entry.key);
+  Future<List<WhoLmsModel>> _tableFor(String indicator, String sex) async {
+    final key = '$indicator|$sex';
 
-      if (range == null) {
+    final cached = _tables[key];
+
+    if (cached != null) {
+      return cached;
+    }
+
+    final standards = await _loadStandards();
+
+    final indicatorData = _requireMap(
+      standards,
+      indicator,
+      'Unknown growth indicator "$indicator".',
+    );
+
+    final sexData = _requireMap(
+      indicatorData,
+      sex,
+      'Indicator "$indicator" has no standards for sex "$sex".',
+    );
+
+    final table = _parseTable(indicator, sex, sexData);
+
+    return _tables[key] = table;
+  }
+
+  /// Flattens every published table of an indicator into one axis-sorted list.
+  ///
+  /// The asset groups rows under range keys such as `0-24` or `36-60`. Those
+  /// keys describe which WHO spreadsheet a row came from, not the domain range
+  /// of the indicator: `weightForLength` is grouped under `0-24` but spans 45 to
+  /// 110 cm, and `armCircumferenceForAge` is grouped under `36-60` but spans 3
+  /// to 60 months. Coverage is therefore derived from the axis value carried by
+  /// each row, never from the grouping key.
+  List<WhoLmsModel> _parseTable(
+    String indicator,
+    String sex,
+    Map<String, dynamic> sexData,
+  ) {
+    final rows = <WhoLmsModel>[];
+
+    for (final group in sexData.values) {
+      if (group is! List) {
         continue;
       }
 
-      if (position >= range.min && position <= range.max) {
-        final value = entry.value;
+      for (final raw in group) {
+        if (raw is! Map<String, dynamic>) {
+          continue;
+        }
 
-        if (value is List) {
-          return value;
+        try {
+          rows.add(WhoLmsModel.fromJson(raw));
+        } on FormatException catch (error) {
+          throw WhoStandardsFormatException(
+            'Invalid row in "$indicator" for sex "$sex": ${error.message}',
+          );
         }
       }
     }
 
-    return null;
-  }
-
-  _WhoRange? _parseRange(String key) {
-    final parts = key.split('-');
-
-    if (parts.length != 2) {
-      return null;
+    if (rows.isEmpty) {
+      throw WhoStandardNotAvailableException(
+        'Indicator "$indicator" has no standard rows for sex "$sex".',
+      );
     }
 
-    final min = double.tryParse(parts[0]);
-    final max = double.tryParse(parts[1]);
+    rows.sort((a, b) => a.position.compareTo(b.position));
 
-    if (min == null || max == null || min > max) {
-      return null;
+    return rows;
+  }
+
+  Future<Map<String, dynamic>> _loadStandards() {
+    return _standards ??= _decodeStandards();
+  }
+
+  Future<Map<String, dynamic>> _decodeStandards() async {
+    final String json;
+
+    try {
+      json = await _bundle.loadString(_assetPath);
+    } catch (error) {
+      // A missing asset surfaces as a FlutterError, which is not an Exception.
+      throw WhoStandardsUnavailableException(
+        'Could not load WHO standards asset "$_assetPath": $error',
+      );
     }
 
-    return _WhoRange(
-      min: min,
-      max: max,
-    );
+    final Object? decoded;
+
+    try {
+      decoded = jsonDecode(json);
+    } on FormatException catch (error) {
+      throw WhoStandardsFormatException(
+        'WHO standards asset is not valid JSON: ${error.message}',
+      );
+    }
+
+    if (decoded is! Map<String, dynamic>) {
+      throw const WhoStandardsFormatException(
+        'WHO standards JSON must contain an object as root.',
+      );
+    }
+
+    return decoded;
   }
-}
 
-final class _WhoRange {
-  const _WhoRange({
-    required this.min,
-    required this.max,
-  });
+  Map<String, dynamic> _requireMap(
+    Map<String, dynamic> source,
+    String key,
+    String message,
+  ) {
+    final value = source[key];
 
-  final double min;
-  final double max;
+    if (value is! Map<String, dynamic>) {
+      throw WhoStandardNotAvailableException(message);
+    }
+
+    return value;
+  }
 }

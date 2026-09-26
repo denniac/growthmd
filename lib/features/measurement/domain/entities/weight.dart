@@ -17,8 +17,7 @@ final class Weight {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Weight && kg == other.kg;
+      identical(this, other) || other is Weight && kg == other.kg;
 
   @override
   int get hashCode => kg.hashCode;

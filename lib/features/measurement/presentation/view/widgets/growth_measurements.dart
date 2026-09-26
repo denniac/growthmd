@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:growthmd/core/ui/theme/android_theme.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/calculate_button.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_input.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/measurements_title.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:provider/provider.dart';
 
 class GrowthMeasurements extends StatefulWidget {
   const GrowthMeasurements({
@@ -20,7 +21,9 @@ class GrowthMeasurements extends StatefulWidget {
   final double initialHeight;
   final double? initialHeadCircumference;
 
-  final ValueChanged<Measurements>? onCalculate;
+  /// Invoked after the measurements have been validated and committed to the
+  /// session state, so the shell only has to react to a navigation intent.
+  final VoidCallback? onCalculate;
 
   @override
   State<GrowthMeasurements> createState() => _GrowthMeasurementsState();
@@ -60,7 +63,13 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
     _setupFocusNode(_heightFocusNode, _heightController);
 
     _setupFocusNode(_headCircumferenceFocusNode, _headCircumferenceController);
+
+    _headCircumferenceController.addListener(_onHeadCircumferenceChanged);
   }
+
+  /// The head circumference stepper stays disabled while the field is empty,
+  /// so the build has to run again whenever the text changes.
+  void _onHeadCircumferenceChanged() => setState(() {});
 
   void _setupFocusNode(FocusNode focusNode, TextEditingController controller) {
     focusNode.addListener(() {
@@ -86,13 +95,8 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
     super.dispose();
   }
 
-  double? _parseValue(String value) {
-    if (value.trim().isEmpty) {
-      return null;
-    }
-
-    return double.tryParse(value.trim().replaceAll(',', '.'));
-  }
+  double? _parseValue(String value) =>
+      MeasurementViewModel.parseMeasurementValue(value);
 
   void _selectAll(TextEditingController controller) {
     if (controller.text.isEmpty) {
@@ -136,31 +140,32 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
   }
 
   void _calculate() {
-    final weight = _parseValue(_weightController.text);
-    final height = _parseValue(_heightController.text);
-    final headCircumference = _parseValue(_headCircumferenceController.text);
-
-    if (weight == null || weight <= 0) {
-      _showValidationError('Ingresa un peso válido.');
-      _weightFocusNode.requestFocus();
-      return;
-    }
-
-    if (height == null || height <= 0) {
-      _showValidationError('Ingresa una talla válida.');
-      _heightFocusNode.requestFocus();
-      return;
-    }
-
-    // ToDo: 1. convert input into a input + dropdown to retrieve ID, birthday and sex
-    // 2. If the user doesnt exists, show a popup to create it or add an inline validation with birthday + sex
-    widget.onCalculate?.call(
-      Measurements(
-        weight: weight,
-        height: height,
-        headCircumference: headCircumference,
-      ),
+    final validation = context.read<MeasurementViewModel>().validateAndCommit(
+      weightText: _weightController.text,
+      heightText: _heightController.text,
+      headCircumferenceText: _headCircumferenceController.text,
     );
+
+    switch (validation) {
+      case MeasurementValidationFailure(:final field, :final message):
+        _showValidationError(message);
+        _focusField(field);
+      case MeasurementValidationSuccess():
+        // ToDo: 1. convert input into a input + dropdown to retrieve ID, birthday and sex
+        // 2. If the user doesnt exists, show a popup to create it or add an inline validation with birthday + sex
+        widget.onCalculate?.call();
+    }
+  }
+
+  void _focusField(MeasurementField field) {
+    switch (field) {
+      case MeasurementField.weight:
+        _weightFocusNode.requestFocus();
+      case MeasurementField.height:
+        _heightFocusNode.requestFocus();
+      case MeasurementField.headCircumference:
+        _headCircumferenceFocusNode.requestFocus();
+    }
   }
 
   void _showValidationError(String message) {
@@ -247,10 +252,7 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
 
             Text(
               'Motor local · Sin conexión · Estándares OMS 2006',
-              style: TextStyle(
-                fontSize: 10,
-                color: primaryColorLight,
-              ),
+              style: TextStyle(fontSize: 10, color: primaryColorLight),
             ),
             const SizedBox(height: 12),
           ],
