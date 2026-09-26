@@ -20,7 +20,7 @@ class PatientLocalDeviceRepository implements PatientRepository {
         id: patientData['id'],
         fullName: patientData['name'],
         birthDate: DateTime.parse(patientData['birthDate']),
-        sex: patientData['sex'],
+        sex: Sex.values.byName(patientData['sex']),
       );
     }
     throw PatientNotFoundException('Patient not found. Id: $id');
