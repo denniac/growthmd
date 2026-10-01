@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:growthmd/core/logging/app_logger.dart';
 import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_measurements.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_selection_layout.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:provider/provider.dart';
@@ -20,7 +21,7 @@ class MeasurementPage extends StatelessWidget {
       appBar: CustomAppBar(
         subtitle: 'Fundación Santa Fé - Pediatría',
         title: 'Percentiles OMS',
-        badgeText: '0–24 meses',
+        badgeText: '0–60 meses',
         onBadgePressed: () {
           logger.d('Age filter badge tapped!');
         },
@@ -38,58 +39,63 @@ class MeasurementPage extends StatelessWidget {
   void _onCalculate(BuildContext context) {
     final viewModel = context.read<MeasurementViewModel>();
 
-    // A free-text name that was never matched to a stored patient has no
-    // identity to attach the result to, so it needs confirmation first.
-    if (viewModel.patient == null) {
-      _showPatientBottomSheet(
-        context,
-        viewModel.patientLabel ?? 'Paciente Anónimo',
-        viewModel.measurements,
-      );
+    // A free-text name that was never matched to a stored patient has no age
+    // and no sex, and the WHO standards need both, so they are asked for
+    // before any percentile can be computed.
+    if (viewModel.requiresProfile) {
+      _confirmProfile(context);
       return;
     }
 
-    onCalculate?.call();
+    _calculatePercentiles(context);
   }
 
-  void _showPatientBottomSheet(
-    BuildContext context,
-    String patientName,
-    Measurements? measurements,
-  ) {
-    showModalBottomSheet<void>(
+  /// Asks for the age and the sex of a patient who is not in the roster, then
+  /// runs the calculation with them.
+  Future<void> _confirmProfile(BuildContext context) async {
+    final viewModel = context.read<MeasurementViewModel>();
+
+    final profile = await showModalBottomSheet<PatientProfile>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 500),
-        reverseDuration: const Duration(microseconds: 250),
+        reverseDuration: const Duration(milliseconds: 250),
       ),
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: .center,
-              mainAxisSize: .min,
-              children: [
-                const Text(
-                  'Patient information',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                Text(patientName, style: const TextStyle(fontSize: 16)),
-                const SizedBox(height: 12),
-                Text(
-                  measurements.toString(),
-                  style: const TextStyle(fontSize: 12),
-                ),
-                const SizedBox(height: 24),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (context) => PatientProfileSheet(
+        patientLabel: viewModel.patientLabel ?? 'Paciente Anónimo',
+      ),
+    );
+
+    if (profile == null) return;
+
+    viewModel.captureProfile(profile);
+
+    if (context.mounted) _calculatePercentiles(context);
+  }
+
+  /// Runs the WHO calculation and navigates to the results only when it
+  /// produced percentiles, so a failure never leaves the professional looking
+  /// at results that were not computed from what they just measured.
+  Future<void> _calculatePercentiles(BuildContext context) async {
+    final viewModel = context.read<MeasurementViewModel>();
+
+    final calculation = await viewModel.calculatePercentiles();
+
+    if (!context.mounted) return;
+
+    switch (calculation) {
+      case GrowthCalculationSuccess():
+        onCalculate?.call();
+      case GrowthCalculationFailure(:final message):
+        _showError(context, message);
+    }
+  }
+
+  void _showError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
 }

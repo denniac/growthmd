@@ -65,6 +65,34 @@ void main() {
     });
   });
 
+  group('Age.fromMonths', () {
+    test('converts months into WHO days', () {
+      expect(Age.fromMonths(9).days, (9 * 30.4375).round());
+    });
+
+    test('keeps a fractional month', () {
+      // A two-week-old is half a month, and rounding it to zero would score it
+      // as a newborn.
+      expect(Age.fromMonths(0.5).days, 15);
+      expect(Age.fromMonths(0.5).months, closeTo(0.5, 0.05));
+    });
+
+    test('accepts zero months', () {
+      expect(Age.fromMonths(0).days, 0);
+    });
+
+    test('rejects a negative number of months', () {
+      expect(() => Age.fromMonths(-0.5), throwsArgumentError);
+    });
+
+    test('round-trips through months within the half day it rounds to', () {
+      // WHO standards are published per month but the age is stored in whole
+      // days, so the conversion loses at most half a day - 0.016 months.
+      expect(Age.fromMonths(14).months, closeTo(14, 0.02));
+      expect(Age.fromMonths(47).months, closeTo(47, 0.02));
+    });
+  });
+
   group('equality', () {
     test('two ages with the same day count are equal', () {
       expect(Age.fromDays(120), Age.fromDays(120));

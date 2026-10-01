@@ -1,7 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:growthmd/features/measurement/application/exceptions.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
+
+import '../../../../support/fake_who_standard_repository.dart';
 
 final _birthDate = DateTime.utc(2024, 3, 1);
 
@@ -12,10 +18,25 @@ final _patient = Patient(
   sex: Sex.female,
 );
 
+/// Pinned so the age derived from [_birthDate] does not move with the wall
+/// clock.
+final _today = DateTime.utc(2025, 1, 1);
+
+MeasurementViewModel viewModelWith({
+  FakeWhoStandardRepository? standards,
+  DateTime? today,
+}) => MeasurementViewModel(
+  GrowthCalculator(standards ?? FakeWhoStandardRepository()),
+  clock: () => today ?? _today,
+);
+
+/// What the profile sheet produces for a patient who is not in the roster.
+final _capturedProfile = PatientProfile(sex: Sex.male, age: Age.fromMonths(9));
+
 void main() {
   late MeasurementViewModel viewModel;
 
-  setUp(() => viewModel = MeasurementViewModel());
+  setUp(() => viewModel = viewModelWith());
 
   group('parseMeasurementValue', () {
     test('accepts a dot decimal', () {
@@ -118,16 +139,20 @@ void main() {
   });
 
   group('validateAndCommit', () {
-    test('stores the measurements and reports a result', () {
+    test('stores the measurements and reports a valid round', () {
       final validation = viewModel.validateAndCommit(
         weightText: '7.2',
         heightText: '68',
       );
 
       expect(validation, isA<MeasurementValidationSuccess>());
-      expect(viewModel.hasResult, isTrue);
       expect(viewModel.measurements?.weight, 7.2);
       expect(viewModel.measurements?.height, 68);
+      expect(
+        viewModel.hasResult,
+        isFalse,
+        reason: 'valid measurements are not percentiles yet',
+      );
     });
 
     test('does not commit an invalid round', () {
@@ -172,13 +197,17 @@ void main() {
   });
 
   group('clearResult', () {
-    test('drops the result but keeps the patient selection', () {
+    test('drops the result but keeps the patient selection', () async {
       viewModel.selectPatient(SelectedPatientByInstance(_patient));
       viewModel.validateAndCommit(weightText: '7.2', heightText: '68');
+      await viewModel.calculatePercentiles();
+
+      expect(viewModel.hasResult, isTrue);
 
       viewModel.clearResult();
 
       expect(viewModel.hasResult, isFalse);
+      expect(viewModel.result, isNull);
       expect(viewModel.measurements, isNull);
       expect(viewModel.lastValidation, isNull);
       expect(viewModel.patient, _patient);
@@ -223,6 +252,200 @@ void main() {
       viewModel.selectPatient(const SelectedPatientByName('Ana'));
 
       expect(notifications, 1);
+    });
+
+    test('selecting a patient drops the demographics captured for another', () {
+      viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
+      viewModel.captureProfile(_capturedProfile);
+      expect(viewModel.profile, _capturedProfile);
+
+      viewModel.selectPatient(SelectedPatientByInstance(_patient));
+
+      expect(
+        viewModel.profile,
+        isNot(_capturedProfile),
+        reason: 'age and sex belong to the patient they were entered for',
+      );
+    });
+
+    test('clearing the selection drops the captured demographics', () {
+      viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
+      viewModel.captureProfile(_capturedProfile);
+
+      viewModel.clearPatient();
+
+      expect(viewModel.profile, isNull);
+      expect(viewModel.requiresProfile, isTrue);
+    });
+  });
+
+  group('profile', () {
+    test('a roster patient needs no profile: the record carries both', () {
+      viewModel.selectPatient(SelectedPatientByInstance(_patient));
+
+      expect(viewModel.requiresProfile, isFalse);
+      expect(viewModel.profile?.sex, Sex.female);
+      expect(
+        viewModel.profile?.age,
+        Age.fromDates(birthDate: _birthDate, measurementDate: _today),
+      );
+    });
+
+    test('the age of a roster patient moves with the measurement date', () {
+      final measurementDate = DateTime.utc(2024, 12, 1);
+      final viewModel = viewModelWith(today: measurementDate);
+      viewModel.selectPatient(SelectedPatientByInstance(_patient));
+
+      expect(
+        viewModel.profile?.age,
+        Age.fromDates(birthDate: _birthDate, measurementDate: measurementDate),
+      );
+    });
+
+    test('an unregistered patient has no profile until it is captured', () {
+      viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
+
+      expect(viewModel.profile, isNull);
+      expect(viewModel.requiresProfile, isTrue);
+    });
+
+    test('a captured profile is exposed as captured', () {
+      viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
+
+      viewModel.captureProfile(_capturedProfile);
+
+      expect(viewModel.requiresProfile, isFalse);
+      expect(viewModel.profile, _capturedProfile);
+    });
+
+    test('captureProfile notifies listeners', () {
+      var notifications = 0;
+      viewModel.addListener(() => notifications++);
+
+      viewModel.captureProfile(_capturedProfile);
+
+      expect(notifications, 1);
+    });
+
+    test('a birth date in the future falls back to the captured profile', () {
+      // A record can only be born in the past; when it is not, the age it
+      // implies is unusable and asking for one beats reporting a negative age.
+      final viewModel = viewModelWith(today: DateTime.utc(2023, 1, 1));
+      viewModel.selectPatient(
+        SelectedPatientByInstance(
+          Patient(
+            id: 1000000009,
+            fullName: 'Futuro Bebé',
+            birthDate: _birthDate,
+            sex: Sex.male,
+          ),
+        ),
+      );
+      viewModel.captureProfile(_capturedProfile);
+
+      expect(viewModel.profile, _capturedProfile);
+    });
+  });
+
+  group('calculatePercentiles', () {
+    setUp(
+      () => viewModel.validateAndCommit(weightText: '7.2', heightText: '68'),
+    );
+
+    test('publishes the percentiles of the committed measurements', () async {
+      viewModel.selectPatient(SelectedPatientByInstance(_patient));
+
+      final calculation = await viewModel.calculatePercentiles();
+
+      expect(calculation, isA<GrowthCalculationSuccess>());
+      expect(viewModel.hasResult, isTrue);
+      expect(viewModel.result?.points, isNotEmpty);
+      expect(
+        viewModel.result?.profile.sex,
+        Sex.female,
+        reason: 'the standards were read for the record sex',
+      );
+    });
+
+    test('works for a patient who confirmed their age and sex', () async {
+      viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
+      viewModel.captureProfile(_capturedProfile);
+
+      final calculation = await viewModel.calculatePercentiles();
+
+      expect(calculation, isA<GrowthCalculationSuccess>());
+      expect(viewModel.result?.profile, _capturedProfile);
+    });
+
+    test(
+      'reports a failure instead of calculating without a profile',
+      () async {
+        final calculation = await viewModel.calculatePercentiles();
+
+        expect(calculation, isA<GrowthCalculationFailure>());
+        expect(viewModel.hasResult, isFalse);
+      },
+    );
+
+    test('reports a failure when nothing was measured', () async {
+      final viewModel = viewModelWith();
+      viewModel.selectPatient(SelectedPatientByInstance(_patient));
+
+      final calculation = await viewModel.calculatePercentiles();
+
+      expect(calculation, isA<GrowthCalculationFailure>());
+    });
+
+    test(
+      'surfaces the typed standard failure and clears the stale result',
+      () async {
+        final viewModel = viewModelWith(
+          standards: FakeWhoStandardRepository(
+            failure: const WhoStandardOutOfRangeException(
+              'No "weightForAge" standard covers position 72.0.',
+            ),
+          ),
+        );
+        viewModel.selectPatient(SelectedPatientByInstance(_patient));
+        viewModel.validateAndCommit(weightText: '7.2', heightText: '68');
+
+        final failure = await viewModel.calculatePercentiles();
+
+        expect(
+          failure,
+          isA<GrowthCalculationFailure>().having(
+            (outcome) => outcome.message,
+            'message',
+            contains('72.0'),
+          ),
+        );
+        expect(
+          viewModel.result,
+          isNull,
+          reason: 'a stale percentile must never be left on screen',
+        );
+      },
+    );
+
+    test('turns an unexpected error into a user-visible failure', () async {
+      final viewModel = viewModelWith(
+        standards: FakeWhoStandardRepository(failure: StateError('boom')),
+      );
+      viewModel.selectPatient(SelectedPatientByInstance(_patient));
+      viewModel.validateAndCommit(weightText: '7.2', heightText: '68');
+
+      final calculation = await viewModel.calculatePercentiles();
+
+      expect(calculation, isA<GrowthCalculationFailure>());
+      expect(viewModel.isCalculating, isFalse);
+    });
+
+    test('is not calculating once it settles', () async {
+      viewModel.selectPatient(SelectedPatientByInstance(_patient));
+
+      await viewModel.calculatePercentiles();
+
+      expect(viewModel.isCalculating, isFalse);
     });
   });
 }

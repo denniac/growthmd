@@ -1,7 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
+import 'package:growthmd/features/measurement/application/exceptions.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
+import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
 import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
@@ -133,6 +138,60 @@ void main() {
 
       expect(rows, isNotEmpty);
     });
+  });
+
+  group('the WHO calculation over the real asset', () {
+    test('scores a whole measurement round end to end', () async {
+      final calculator = GrowthCalculator(
+        WhoStandardRepositoryImpl(WhoStandardJsonDataSource()),
+      );
+
+      final result = await calculator.calculate(
+        measurements: const Measurements(
+          weight: 7.5,
+          height: 67,
+          headCircumference: 43,
+        ),
+        profile: PatientProfile(sex: Sex.female, age: Age.fromMonths(9)),
+      );
+
+      expect(result.points, hasLength(4));
+
+      for (final point in result.points) {
+        expect(
+          point.percentile,
+          inInclusiveRange(0, 100),
+          reason: '${point.indicator} produced a percentile off the scale',
+        );
+        expect(
+          point.zScore.abs(),
+          lessThan(10),
+          reason: '${point.indicator} produced an implausible z-score',
+        );
+        expect(
+          point.referencePosition,
+          closeTo(9, 1),
+          reason: '${point.indicator} was scored at the wrong age',
+        );
+      }
+    });
+
+    test(
+      'an age past the published coverage fails instead of scoring',
+      () async {
+        final calculator = GrowthCalculator(
+          WhoStandardRepositoryImpl(WhoStandardJsonDataSource()),
+        );
+
+        await expectLater(
+          calculator.calculate(
+            measurements: const Measurements(weight: 20, height: 110),
+            profile: PatientProfile(sex: Sex.male, age: Age.fromMonths(72)),
+          ),
+          throwsA(isA<WhoStandardOutOfRangeException>()),
+        );
+      },
+    );
   });
 }
 

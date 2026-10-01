@@ -5,6 +5,7 @@ import 'package:growthmd/features/history/presentation/viewmodel/history_viewmod
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
@@ -34,11 +35,16 @@ void configureDependencies() {
   getIt.registerLazySingleton<WhoStandardRepository>(
     () => WhoStandardRepositoryImpl(getIt<WhoStandardDataSource>()),
   );
+  getIt.registerLazySingleton<GrowthCalculator>(
+    () => GrowthCalculator(getIt<WhoStandardRepository>()),
+  );
   getIt.registerFactory<HistoryViewModel>(
     () => HistoryViewModel(getIt<ConsultationRepository>()),
   );
   getIt.registerFactory<PatientViewModel>(
     () => PatientViewModel(getIt<PatientRepository>()),
   );
-  getIt.registerFactory<MeasurementViewModel>(MeasurementViewModel.new);
+  getIt.registerFactory<MeasurementViewModel>(
+    () => MeasurementViewModel(getIt<GrowthCalculator>()),
+  );
 }

@@ -1,0 +1,257 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:growthmd/features/measurement/application/exceptions.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/calculators/lms_calculator.dart';
+import 'package:growthmd/features/measurement/domain/calculators/percentile_calculator.dart';
+import 'package:growthmd/features/measurement/domain/entities/age.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
+import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
+import 'package:growthmd/features/patient/domain/patient.dart';
+
+import '../../../../support/fake_who_standard_repository.dart';
+
+const _lms = LMSCalculator();
+const _percentiles = PercentileCalculator();
+
+/// The fake standards use `l = 0`, `s = 1`, so the expected z-score is exactly
+/// `ln(value / median)`. Deriving the expectation from the same pure
+/// calculators the production path uses keeps the test honest about the LMS and
+/// percentile steps while still pinning the wiring.
+double expectedZScore({
+  required double value,
+  required double median,
+  double l = 0,
+  double s = 1,
+}) => _lms.calculateZScore(value: value, l: l, m: median, s: s);
+
+double expectedPercentile(double zScore) => _percentiles.fromZScore(zScore);
+
+GrowthPoint pointFor(GrowthResult result, GrowthIndicator indicator) =>
+    result.points.firstWhere((point) => point.indicator == indicator);
+
+void main() {
+  late FakeWhoStandardRepository standards;
+  late GrowthCalculator calculator;
+
+  setUp(() {
+    standards = FakeWhoStandardRepository();
+    calculator = GrowthCalculator(standards);
+  });
+
+  const measurements = Measurements(
+    weight: 7.5,
+    height: 67,
+    headCircumference: 43,
+  );
+
+  /// 274 days is nine WHO months, the age the fake medians belong to.
+  final profile = PatientProfile(sex: Sex.female, age: Age.fromDays(274));
+
+  group('calculate', () {
+    test(
+      'returns one point per age-based indicator the data supports',
+      () async {
+        final result = await calculator.calculate(
+          measurements: measurements,
+          profile: profile,
+        );
+
+        expect(
+          result.points.map((point) => point.indicator),
+          containsAll([
+            GrowthIndicator.weightForAge,
+            GrowthIndicator.lengthForAge,
+            GrowthIndicator.bmiForAge,
+            GrowthIndicator.headCircumferenceForAge,
+          ]),
+        );
+        expect(result.points, hasLength(4));
+      },
+    );
+
+    test('omits head circumference when it was not measured', () async {
+      final result = await calculator.calculate(
+        measurements: const Measurements(weight: 7.5, height: 67),
+        profile: profile,
+      );
+
+      expect(
+        result.points.map((point) => point.indicator),
+        isNot(contains(GrowthIndicator.headCircumferenceForAge)),
+      );
+      expect(result.points, hasLength(3));
+    });
+
+    test('asks for every standard on the child age in months', () async {
+      await calculator.calculate(measurements: measurements, profile: profile);
+
+      expect(standards.requests, isNotEmpty);
+      expect(
+        standards.requests.map((request) => request.position),
+        everyElement(closeTo(profile.months, 1e-12)),
+        reason: 'an indicator scored at the wrong age is silently wrong',
+      );
+    });
+
+    test('reads every standard for the sex in the profile', () async {
+      await calculator.calculate(
+        measurements: measurements,
+        profile: PatientProfile(sex: Sex.male, age: Age.fromDays(274)),
+      );
+
+      expect(
+        standards.requests.map((request) => request.sex),
+        everyElement(Sex.male),
+      );
+    });
+
+    test('carries the profile onto the result', () async {
+      final result = await calculator.calculate(
+        measurements: measurements,
+        profile: profile,
+      );
+
+      expect(result.profile, profile);
+    });
+
+    test(
+      'records the l/m/s triple and position each percentile came from',
+      () async {
+        final result = await calculator.calculate(
+          measurements: measurements,
+          profile: profile,
+        );
+
+        final weight = pointFor(result, GrowthIndicator.weightForAge);
+
+        expect(weight.value, 7.5);
+        expect(weight.sex, Sex.female);
+        expect(weight.l, 0);
+        expect(weight.m, 7.5);
+        expect(weight.s, 1);
+        expect(weight.referencePosition, closeTo(profile.months, 1e-12));
+      },
+    );
+
+    test('scores the weight against the published median', () async {
+      final result = await calculator.calculate(
+        measurements: measurements,
+        profile: profile,
+      );
+
+      final weight = pointFor(result, GrowthIndicator.weightForAge);
+
+      expect(
+        weight.zScore,
+        closeTo(expectedZScore(value: 7.5, median: 7.5), 1e-12),
+      );
+      expect(
+        weight.percentile,
+        closeTo(expectedPercentile(weight.zScore), 1e-12),
+      );
+    });
+
+    test('a value below the median scores below the median', () async {
+      final result = await calculator.calculate(
+        measurements: const Measurements(weight: 6.0, height: 67),
+        profile: profile,
+      );
+
+      final weight = pointFor(result, GrowthIndicator.weightForAge);
+
+      expect(weight.zScore, closeTo(log(6.0 / 7.5), 1e-12));
+      expect(weight.zScore, lessThan(0));
+      expect(weight.percentile, lessThan(50));
+    });
+
+    test('scores the BMI computed from weight and height', () async {
+      final result = await calculator.calculate(
+        measurements: measurements,
+        profile: profile,
+      );
+
+      final bmi = pointFor(result, GrowthIndicator.bmiForAge);
+
+      // 7.5 kg over 0.67 m is 16.7077... kg/m2, the exact median at 9 months.
+      expect(bmi.value, closeTo(7.5 / (0.67 * 0.67), 1e-12));
+      expect(
+        bmi.zScore,
+        closeTo(
+          expectedZScore(value: 7.5 / (0.67 * 0.67), median: 16.0),
+          1e-12,
+        ),
+      );
+    });
+
+    test('resolves length-for-age through the combined WHO table', () async {
+      // WHO publishes a single "lengthHeightForAge" table, so the length
+      // indicator must resolve without the repository renaming it.
+      await calculator.calculate(measurements: measurements, profile: profile);
+
+      expect(
+        standards.requests.map((request) => request.indicator),
+        contains(GrowthIndicator.lengthForAge),
+      );
+    });
+
+    test(
+      'a zero weight is rejected by the BMI step instead of scored',
+      () async {
+        expect(
+          () => calculator.calculate(
+            measurements: const Measurements(weight: 0, height: 67),
+            profile: profile,
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
+  });
+
+  group('out of coverage', () {
+    test('propagates the typed failure instead of a partial result', () async {
+      standards = FakeWhoStandardRepository(
+        failure: const WhoStandardOutOfRangeException(
+          'No "weightForAge" standard for sex "female" covers position 72.0.',
+        ),
+      );
+      calculator = GrowthCalculator(standards);
+
+      await expectLater(
+        calculator.calculate(measurements: measurements, profile: profile),
+        throwsA(isA<WhoStandardOutOfRangeException>()),
+      );
+    });
+  });
+
+  group('unmodifiable', () {
+    test('the published points cannot be mutated by a caller', () async {
+      final result = await calculator.calculate(
+        measurements: measurements,
+        profile: profile,
+      );
+
+      expect(
+        () => result.points.add(
+          const GrowthPoint(
+            indicator: GrowthIndicator.weightForAge,
+            sex: Sex.female,
+            value: 1,
+            referencePosition: 1,
+            l: 0,
+            m: 1,
+            s: 1,
+            zScore: 0,
+            percentile: 50,
+          ),
+        ),
+        throwsUnsupportedError,
+      );
+    });
+  });
+}

@@ -1,5 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:growthmd/core/logging/app_logger.dart';
+import 'package:growthmd/features/measurement/application/exceptions.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/entities/age.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 
 /// Which measurement input a validation failure points at, so the view can
@@ -55,17 +61,48 @@ class MeasurementValidationFailure extends MeasurementValidation {
   final String message;
 }
 
+/// Outcome of running the WHO calculation for the current round.
+sealed class GrowthCalculation {
+  const GrowthCalculation();
+}
+
+class GrowthCalculationSuccess extends GrowthCalculation {
+  const GrowthCalculationSuccess(this.result);
+
+  final GrowthResult result;
+}
+
+/// The calculation could not produce a result. The message is written to be
+/// shown to the professional as-is, because a clinical tool must never fall
+/// back to a plausible-looking number.
+class GrowthCalculationFailure extends GrowthCalculation {
+  const GrowthCalculationFailure(this.message);
+
+  final String message;
+}
+
 /// Session state for a single measurement round trip: the patient the
-/// measurements belong to, the validated result, and the patient selection in
-/// progress.
+/// measurements belong to, the validated result, the computed WHO percentiles,
+/// and the patient selection in progress.
 ///
 /// This replaces passing `patient` and `measurements` down through the
 /// navigation shell, which meant the results tab silently lost them whenever
 /// it was reached by tapping the tab rather than by calculating.
 class MeasurementViewModel extends ChangeNotifier {
+  MeasurementViewModel(this._calculator, {this.clock = DateTime.now});
+
+  final GrowthCalculator _calculator;
+
+  /// Source of "today" for the age derived from a birth date. Injectable so a
+  /// test can pin the measurement date instead of moving with the wall clock.
+  final DateTime Function() clock;
+
   SelectedPatient? _selectedPatient;
   Measurements? _measurements;
   MeasurementValidation? _lastValidation;
+  PatientProfile? _capturedProfile;
+  GrowthResult? _result;
+  bool _isCalculating = false;
 
   /// The patient resolved from the roster, if any. A free-text name that was
   /// never matched does not produce one.
@@ -77,21 +114,64 @@ class MeasurementViewModel extends ChangeNotifier {
   /// still unconfirmed.
   String? get patientLabel => _selectedPatient?.label;
 
+  /// The demographics the WHO standards are read for.
+  ///
+  /// A roster patient already carries them, so they are derived from the
+  /// record: sex from the patient, age from the birth date. For a patient who
+  /// is not in the roster, they come from the profile sheet. When neither
+  /// source can supply them the profile is null and the calculation cannot run.
+  PatientProfile? get profile {
+    final registered = patient;
+
+    if (registered == null) return _capturedProfile;
+
+    final age = _ageFromBirthDate(registered.birthDate);
+
+    return age == null
+        ? _capturedProfile
+        : PatientProfile(sex: registered.sex, age: age);
+  }
+
+  /// True while the calculation still needs the age and the sex, which is the
+  /// case for a patient who is not in the roster and has not confirmed them.
+  bool get requiresProfile => profile == null;
+
   Measurements? get measurements => _measurements;
 
   MeasurementValidation? get lastValidation => _lastValidation;
 
-  /// True once a valid round has been committed; drives the results tab
-  /// between the empty state and the result.
-  bool get hasResult => _measurements != null;
+  /// The WHO percentiles of the last successful calculation, if any.
+  GrowthResult? get result => _result;
+
+  /// True once the WHO percentiles of a round have been computed; drives the
+  /// results tab between the empty state and the result.
+  bool get hasResult => _result != null;
+
+  /// True while the WHO standards are being read.
+  bool get isCalculating => _isCalculating;
 
   void selectPatient(SelectedPatient selection) {
     _selectedPatient = selection;
+
+    // Demographics belong to a specific patient, so a new selection discards
+    // whatever was captured for the previous one.
+    _capturedProfile = null;
+
     notifyListeners();
   }
 
   void clearPatient() {
     _selectedPatient = null;
+    _capturedProfile = null;
+
+    notifyListeners();
+  }
+
+  /// Records the age and the sex supplied for a patient who is not in the
+  /// roster, which is what makes a calculation possible for them.
+  void captureProfile(PatientProfile profile) {
+    _capturedProfile = profile;
+
     notifyListeners();
   }
 
@@ -159,7 +239,90 @@ class MeasurementViewModel extends ChangeNotifier {
   void clearResult() {
     _measurements = null;
     _lastValidation = null;
+    _result = null;
     notifyListeners();
+  }
+
+  /// Reads the WHO standards for the committed measurements and the current
+  /// profile, and publishes the percentiles on success.
+  ///
+  /// A missing standard is reported as a failure with its own message instead of
+  /// leaving the previous result in place, so a stale percentile can never be
+  /// read as the answer for the current measurements.
+  Future<GrowthCalculation> calculatePercentiles() async {
+    final measurements = _measurements;
+
+    if (measurements == null) {
+      return const GrowthCalculationFailure(
+        'No hay mediciones validadas para calcular.',
+      );
+    }
+
+    final currentProfile = profile;
+
+    if (currentProfile == null) {
+      return const GrowthCalculationFailure(
+        'Falta la edad y el sexo del paciente.',
+      );
+    }
+
+    _isCalculating = true;
+    notifyListeners();
+
+    try {
+      final result = await _calculator.calculate(
+        measurements: measurements,
+        profile: currentProfile,
+      );
+
+      _result = result;
+
+      return GrowthCalculationSuccess(result);
+    } on WhoStandardsException catch (error, stackTrace) {
+      // An age outside the published coverage is a clinical fact about the
+      // child, not a bug: it is surfaced verbatim so the professional can see
+      // which indicator, sex and range were involved.
+      logger.e(
+        'WHO standards lookup failed: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      _result = null;
+
+      return GrowthCalculationFailure(error.message);
+    } on Object catch (error, stackTrace) {
+      logger.e(
+        'Failed to calculate WHO percentiles: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      _result = null;
+
+      return const GrowthCalculationFailure(
+        'No se pudieron calcular los percentiles con estos datos.',
+      );
+    } finally {
+      _isCalculating = false;
+      notifyListeners();
+    }
+  }
+
+  /// The age implied by a birth date, or null when that date cannot produce
+  /// one - a record with a future birth date has no usable age, and asking for
+  /// one is better than reporting a negative age.
+  Age? _ageFromBirthDate(DateTime birthDate) {
+    try {
+      return Age.fromDates(birthDate: birthDate, measurementDate: clock());
+    } on ArgumentError catch (error) {
+      logger.w(
+        'Ignoring an unusable birth date ($birthDate): $error',
+        error: error,
+      );
+
+      return null;
+    }
   }
 
   /// Accepts a decimal number written with either a dot or a comma, which is

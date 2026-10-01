@@ -151,8 +151,9 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
         _showValidationError(message);
         _focusField(field);
       case MeasurementValidationSuccess():
-        // ToDo: 1. convert input into a input + dropdown to retrieve ID, birthday and sex
-        // 2. If the user doesnt exists, show a popup to create it or add an inline validation with birthday + sex
+        // The measurements are committed, so the page takes it from here: it
+        // either asks a patient that is not in the roster for their age and
+        // sex, or calculates against what the record already says.
         widget.onCalculate?.call();
     }
   }
@@ -246,7 +247,13 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
 
             const SizedBox(height: 16),
 
-            CalculateButton(onPressed: _calculate),
+            CalculateButton(
+              // Disabled while the WHO standards are being read, so a second
+              // round cannot start on top of the one in flight.
+              onPressed: context.watch<MeasurementViewModel>().isCalculating
+                  ? null
+                  : _calculate,
+            ),
 
             const SizedBox(height: 12),
 
