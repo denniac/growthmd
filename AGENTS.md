@@ -8,7 +8,7 @@ GrowthMD: Flutter app (Pediatric percentiles / WHO OMS growth calculator). Dart 
 
 - `flutter run` — run the app (Linux desktop is the dev target).
 - `flutter analyze` — lint + typecheck. Default `flutter_lints` (see `analysis_options.yaml`); no custom rules.
-- `flutter test` — tests live in `test/`, mirroring the `lib/` layout. Covered: pure domain calculators (`LMSCalculator`, `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age`), the presentation view models, an adapter suite that exercises the WHO data source against the real bundled asset, and `test/app_shell_test.dart` for the provider wiring. Add tests for any new domain or view-model logic.
+- `flutter test` — tests live in `test/`, mirroring the `lib/` layout. Covered: pure domain calculators (`LMSCalculator`, `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age`), the WHO calculation (`GrowthCalculator`), the presentation view models, an adapter suite that exercises the WHO data source against the real bundled asset, and `test/app_shell_test.dart` for the provider wiring. Shared fakes live in `test/support/` (`FakeWhoStandardRepository` serves fixed medians so percentiles can be asserted exactly). Add tests for any new domain or view-model logic.
 - `dart format` — no custom formatter config.
 - WHO pipeline (Python): `scripts/who/.venv/bin/python scripts/who/download_who.py` then `convert_who.py` (deps in `scripts/who/requirements.txt`).
 - `bash .agents/install-skills.sh` — bootstrap the official Flutter/Dart agent skills. Run this before any Flutter/Dart task if `.agents/skills/` is missing the upstream skills; it is idempotent, so running it blind is safe. See "Agent skills" below.
@@ -30,6 +30,13 @@ Feature-first layout under `lib/`:
 - Session state (the patient being measured, the committed result) lives in `MeasurementViewModel`, not in the navigation shell. Pass navigation *intent* down as a `VoidCallback`; do not pass data through the shell.
 - The bottom-navigation shell (`core/ui/widgets/navigation_bar.dart`) uses an `IndexedStack` so the three pages keep their state, and it owns only the selected index.
 
+### Measuring a patient
+
+- A WHO percentile needs the child's **sex and age** (`PatientProfile`). A patient resolved from the roster already carries them, so `MeasurementViewModel.profile` derives them from the record (sex from the patient, age from the birth date through `Age.fromDates`). A name typed into the autocomplete that matches nobody carries neither: `requiresProfile` is then true and the view must ask, via `PatientProfileSheet`, before calling `calculatePercentiles`.
+- Never default the sex. Picking one silently scores the child against the wrong reference; the sheet starts unselected and blocks submission until it is chosen.
+- **The age is never typed, only derived from the birth date.** A typed age such as "8 months" hides up to a month of uncertainty and the WHO tables move by month, so a rounded input scores the child against the wrong band. `PatientProfileSheet` therefore captures a **birth date** with a `showDatePicker` bounded to `PatientProfile.maxMonths` (60) back through today, shows the derived age read-only next to it, and builds the profile with `PatientProfile.fromBirthDate`. Do not reintroduce an age field or a month stepper.
+- `MeasurementViewModel.calculatePercentiles()` is the only entry point to the calculation. It returns a `GrowthCalculation`: navigate to the results only on `GrowthCalculationSuccess`, show `GrowthCalculationFailure.message` otherwise. A failed round clears `_result` so a stale percentile is never read as the answer for the current measurements.
+
 ### Testing presentation code
 
 - View models are plain Dart, so they are unit-tested directly under `test/features/<feature>/presentation/viewmodel/`. Test the loading states, the error path, and that a failed load reports an error rather than an empty list.
@@ -40,9 +47,9 @@ Feature-first layout under `lib/`:
 - App data: `assets/data/who_standards.min.json` (declared in `pubspec.yaml`). Shape: `{indicator: {"female"|"male": {"<range>": [{l, m, s, month|length|height}]}}}`.
 - Indicator keys are the **WHO names**, not the Dart enum names. They differ in exactly one place: WHO publishes a single combined `lengthHeightForAge` table (recumbent length to 24 months, standing height from 24 months), so `GrowthIndicator.lengthForAge` maps to `lengthHeightForAge`. `WhoStandardRepositoryImpl._indicatorKeys` holds that single override; every other indicator resolves via `indicator.name`.
 - **The `<range>` grouping key is not a domain boundary.** It records which WHO spreadsheet a row came from, and disagrees with the published coverage: `weightForLength` sits under `0-24` but spans 45–110 cm, `weightForHeight` under `24-60` but spans 65–120 cm, `armCircumferenceForAge` under `36-60` but spans 3–60 months. Coverage must always be derived from the axis value carried by each row, never from the grouping key. See `_parseTable` in `who_standard_json_data_source.dart`.
-- The read path is wired: `WhoStandardJsonDataSource` (adapter) → `WhoStandardRepositoryImpl` (adapter) → `WhoStandardRepository` (domain). z-score and percentile conversion lives in `domain/calculators/` (`LMSCalculator`, `PercentileCalculator`) and is not yet exposed through the repository.
+- The read path is wired: `WhoStandardJsonDataSource` (adapter) → `WhoStandardRepositoryImpl` (adapter) → `WhoStandardRepository` (domain). `GrowthCalculator` (`domain/calculators/`) is the only caller of that repository: it resolves one row per indicator and converts it with `LMSCalculator` + `PercentileCalculator` into a `GrowthPoint` (indicator, sex, value, reference position, `l`/`m`/`s`, z-score, percentile). It only computes the age-based indicators; the length-based ones need to know whether the child was measured lying down or standing, which is not recorded yet.
 - Missing data is always a typed failure (`WhoStandardsException` in `features/measurement/application/exceptions.dart`), never an empty list: a silent empty result is indistinguishable from a valid one and would yield a wrong percentile.
-- Age filter range shown in UI: 0–24 months, but data covers 0–60.
+- Age range: the bundled data covers 0–60 months, and the UI badge says the same. `PatientProfileSheet` bounds the birth date picker so the derived age cannot fall outside that coverage, and `PatientProfile.fromBirthDate` rejects an out-of-coverage age instead of calculating against a missing standard.
 
 ## WHO data pipeline gotchas
 
@@ -67,6 +74,15 @@ Before a Flutter or Dart task, run `--check`. If it fails, run the install and t
 ## Language
 
 All code written in this project must be in English — code, identifiers, comments, documentation, `README.md`, `AGENTS.md`, and config files. The single exception is `docs/BRD.md`, which stays in Spanish for now.
+
+## Memory
+
+`MEMORY.md` is the progress log: one row per work item with its status (Done / In progress / Blocked / Not started), the outcome or the next step, and the open decisions that block it. Read it before planning new work, and update it in the same change that advances a work item — never in a separate "update docs" pass.
+
+- **It never exceeds 100 lines.** When it would, collapse the `Done` rows to their one-line outcome and keep detail only for in-progress and blocked items.
+- A row is only `Done` when `dart format lib test`, `flutter analyze` and `flutter test` are green, and the outcome line records the verification that actually ran.
+- `Trabajo pendiente — Cálculos y data OMS para MVP.md` is the original, unmaintained backlog for the WHO calculation phase. `MEMORY.md` is the status of record for it.
+- Standing rules stay here, never there: architecture, WHO data handling and design tokens belong in this file, only the state of the work belongs in `MEMORY.md`.
 
 ## Misc
 

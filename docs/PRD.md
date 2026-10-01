@@ -156,41 +156,43 @@ WHO data and licensing (`assets/data/WHO_ATTRIBUTION.md`, C-004); Google Play / 
 | FR-004 | The professional can record weight (kg), length/height (cm), head circumference (cm), arm circumference (cm), and triceps/subscapular skinfolds (mm). | PR-001, US-001 |
 | FR-005 | Measurement input enforces the existing `MeasurementValidation` rules and blocks invalid entries. | PR-001 |
 | FR-006 | The app derives the child's age in months from birth date and measurement date. | PR-002, RN-004 |
+| FR-007 | **The birth date is the only age input the app accepts.** A patient resolved from the roster carries one; for a patient who is not in the roster the app asks for the birth date and the sex in a profile sheet and blocks the calculation while either is missing. No screen offers a free-text age field. | PR-002, RN-004, BRD C-001 |
+| FR-008 | The profile sheet never pre-selects the sex and echoes the age derived from the confirmed birth date as read-only information, so the professional reviews the derived age before calculating. | PR-002, RN-004 |
 
 ### 7.3 WHO calculation (the core slice)
 
 | ID | Requirement | Traces to |
 | --- | --- | --- |
-| FR-007 | For age-based indicators the app selects the WHO LMS row for the child's exact age using **linear interpolation** of `L`, `M`, and `S` between adjacent published rows (§9.2). | PR-002, RN-004 |
-| FR-008 | For length/height-based indicators (`weightForLength`, `weightForHeight`) it selects the row for the measured length/height. | PR-002, RN-005 |
-| FR-009 | The app converts LMS → z-score and → percentile using the existing `LMSCalculator` / `PercentileCalculator` on-device. | PR-002, RN-002 |
-| FR-010 | The app computes BMI-for-age when weight and length/height are present. | PR-002 |
-| FR-011 | The app reports a typed, user-visible error — never a silent empty result — when the patient's age/length falls outside WHO coverage. | PR-002, BRD C-004 |
-| FR-012 | Each result carries the WHO indicator, sex, exact reference position, and the `l`/`m`/`s` values used. | PR-003, RN-004 |
-| FR-013 | Length is used for 0–24 months and height for 24–60 months for the age-based length/height reference (RN-005); the app displays the resulting range. | PR-003, RN-005 |
+| FR-009 | For age-based indicators the app selects the WHO LMS row for the child's exact age using **linear interpolation** of `L`, `M`, and `S` between adjacent published rows (§9.2). | PR-002, RN-004 |
+| FR-010 | For length/height-based indicators (`weightForLength`, `weightForHeight`) it selects the row for the measured length/height. | PR-002, RN-005 |
+| FR-011 | The app converts LMS → z-score and → percentile using the existing `LMSCalculator` / `PercentileCalculator` on-device. | PR-002, RN-002 |
+| FR-012 | The app computes BMI-for-age when weight and length/height are present. | PR-002 |
+| FR-013 | The app reports a typed, user-visible error — never a silent empty result — when the patient's age/length falls outside WHO coverage. | PR-002, BRD C-004 |
+| FR-014 | Each result carries the WHO indicator, sex, exact reference position, and the `l`/`m`/`s` values used. | PR-003, RN-004 |
+| FR-015 | Length is used for 0–24 months and height for 24–60 months for the age-based length/height reference (RN-005); the app displays the resulting range. | PR-003, RN-005 |
 
 ### 7.4 Results presentation
 
 | ID | Requirement | Traces to |
 | --- | --- | --- |
-| FR-014 | The results screen shows, per computed metric: the measured value, z-score, percentile, the WHO reference used, and the corresponding range/band. | PR-002, PR-003, BRD §2.1 |
-| FR-015 | The results screen states the covered age range of the loaded standards. | PR-003, BRD §2.1 |
+| FR-016 | The results screen shows, per computed metric: the measured value, z-score, percentile, the WHO reference used, and the corresponding range/band. | PR-002, PR-003, BRD §2.1 |
+| FR-017 | The results screen states the covered age range of the loaded standards. | PR-003, BRD §2.1 |
 
 ### 7.5 Persistence and history
 
 | ID | Requirement | Traces to |
 | --- | --- | --- |
-| FR-016 | Measurements and computed results are stored locally and survive app restart. | PR-004, RN-001, NFR-003 |
-| FR-017 | The app can list a patient's measurements ordered by date and show a growth trajectory. | PR-005, RN-006 |
-| FR-018 | All core operations work with no network. | PR-001, PR-002, C-001 |
+| FR-018 | Measurements and computed results are stored locally and survive app restart. | PR-004, RN-001, NFR-003 |
+| FR-019 | The app can list a patient's measurements ordered by date and show a growth trajectory. | PR-005, RN-006 |
+| FR-020 | All core operations work with no network. | PR-001, PR-002, C-001 |
 
 ### 7.6 Sharing (read-only result)
 
 | ID | Requirement | Traces to |
 | --- | --- | --- |
-| FR-019 | The app generates a read-only PDF for a result containing patient basics, measurement date, measurements, metrics, percentiles/z-scores, and the WHO reference used. | PR-006, RN-008, BRD §6 |
-| FR-020 | The app shares a result via QR and the device share sheet; the shared content contains no write affordance. | PR-006, BR-004, RN-007, RN-012 |
-| FR-021 | A parent can receive/view a result without a GrowthMD account. | PR-006, BRD §2.4 |
+| FR-021 | The app generates a read-only PDF for a result containing patient basics, measurement date, measurements, metrics, percentiles/z-scores, and the WHO reference used. | PR-006, RN-008, BRD §6 |
+| FR-022 | The app shares a result via QR and the device share sheet; the shared content contains no write affordance. | PR-006, BR-004, RN-007, RN-012 |
+| FR-023 | A parent can receive/view a result without a GrowthMD account. | PR-006, BRD §2.4 |
 
 ## 8. Non-functional requirements
 
@@ -202,7 +204,7 @@ WHO data and licensing (`assets/data/WHO_ATTRIBUTION.md`, C-004); Google Play / 
 | NFR-004 | Local storage stays within the device footprint (C-002); bundled standards plus local records fit typical handset storage. | C-002 |
 | NFR-005 | Patient data stored or backed up off-device is protected (C-006). | C-006 |
 | NFR-006 | WHO-derived data retains its attribution/licensing notice (`assets/data/WHO_ATTRIBUTION.md`). | C-004 |
-| NFR-007 | Calculation correctness is validated against WHO reference percentiles within a defined tolerance (OQ-4). | PR-002 |
+| NFR-009 | Calculation correctness is validated against WHO reference percentiles within a defined tolerance (OQ-4). | PR-002 |
 
 ## 9. WHO calculation specification
 
@@ -236,17 +238,30 @@ Coverage is derived from the value carried by each row, never from the JSON grou
 
 The app supports **0–60 months** (BRD §2.1). The UI currently displays a `0–24 meses` badge in two places — `results_page.dart:16` and `measurement_page.dart:23` — which contradicts both the data and this requirement. These must be corrected to reflect 0–60 months (AC-011).
 
+Because the app captures a birth date and never a typed age (FR-007), this range is enforced at capture time: the date picker is bounded to "today minus 60 months" through today, so a birth date that would place the child outside the published coverage cannot be selected, and the calculation itself stays guarded by the typed out-of-coverage failure (§9.4).
+
 ### 9.4 Out-of-coverage behavior
 
 When an age or length falls outside WHO coverage for the requested indicator, the app surfaces a typed, user-visible error (existing `WhoStandardOutOfRangeException` / `WhoStandardsException`) naming the indicator, sex, requested value, and published coverage. It must never return an empty result or a silently wrong percentile (AGENTS.md; BRD C-004).
 
 ### 9.5 Per-requirement reference display
 
-For each calculation the result records the WHO indicator, the sex, the exact interpolated position, and the `l`/`m`/`s` used, and the UI displays the corresponding range/band (RN-004, FR-012, FR-014).
+For each calculation the result records the WHO indicator, the sex, the exact interpolated position, and the `l`/`m`/`s` used, and the UI displays the corresponding range/band (RN-004, FR-014, FR-016).
 
 ### 9.6 Growth velocity
 
 Absolute growth velocity (cm/month, kg/month) is computable with the existing `GrowthVelocityCalculator`. A velocity **percentile** is not: the bundled tables have no velocity LMS, and reusing the age-based tables for velocity would be clinically wrong. Velocity-as-metric stays out of the WHO pipeline (BRD §2.2) for the MVP.
+
+### 9.7 Age is derived, never typed (decision)
+
+The app never accepts a hand-entered age, and never offers an age field. A typed age is a rounded approximation — "8 months" could be anywhere from 8.0 to 8.99 months — and WHO standards move by month, so a rounded input silently scores the child against the wrong reference band. The only age input is therefore the **birth date**, and the age is derived at calculation time from the birth date and the measurement date (FR-006, FR-007).
+
+Consequences, all of them intentional:
+
+- A patient resolved from the roster is scored from the record: sex from the patient, age from the birth date. Nothing is asked for them.
+- A patient who is not in the roster is captured through a profile sheet that asks for the birth date and the sex. The sheet blocks submission until both are supplied; the sex starts unselected because defaulting it would score the child against the other sex's reference.
+- The age is shown next to the confirmed birth date as read-only derived information, so the professional sees exactly what the percentile was computed at before confirming.
+- There is no fallback path that guesses either value. Missing demographics block the calculation; they are never defaulted, because a wrong-but-plausible percentile is worse than no percentile (BRD C-001).
 
 ## 10. Metric classification (Basic vs. Advanced)
 
@@ -274,8 +289,9 @@ The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscripti
 
 ## 11. Data and persistence requirements
 
-- A local store holds patients, measurements, and computed results; it survives restart and works offline (FR-016, RN-001, NFR-003).
+- A local store holds patients, measurements, and computed results; it survives restart and works offline (FR-018, RN-001, NFR-003).
 - Patients are created in-app (FR-001), not only loaded from the bundled `patients.json` fixture.
+- The birth date is stored per patient and is the sole age input; the age is derived on read and never persisted as a typed value (FR-006, FR-007, §9.7).
 - Local data respects device storage limits (C-002, NFR-004); off-device backup, when added, is protected (C-006, NFR-005).
 - WHO standards are bundled and regenerated only through the Python pipeline; the `scripts/who/` → `assets/data/` copy step is part of the release constraint (§13).
 
@@ -285,19 +301,21 @@ The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscripti
 | --- | --- | --- |
 | AC-001 | Given a new consultation, When the professional creates a patient with name, birth date, and sex, Then the patient is persisted and selectable. | FR-001 |
 | AC-002 | Given a selected patient, When valid measurements are entered, Then they are accepted and bound to that patient. | FR-004, FR-005, FR-003 |
-| AC-003 | Given a patient and a complete measurement set, When calculations run, Then percentile and z-score are produced on-device for each applicable WHO indicator. | FR-007, FR-009, US-002 |
-| AC-004 | Given a measurement at a non-integer age, When calculated, Then LMS values are linearly interpolated from the bracketing WHO rows rather than snapped to the nearest row. | FR-007, §9.1 |
+| AC-003 | Given a patient and a complete measurement set, When calculations run, Then percentile and z-score are produced on-device for each applicable WHO indicator. | FR-009, FR-011, US-002 |
+| AC-004 | Given a measurement at a non-integer age, When calculated, Then LMS values are linearly interpolated from the bracketing WHO rows rather than snapped to the nearest row. | FR-009, §9.1 |
 | AC-005 | Given the device is offline, When the professional records and calculates a measurement, Then the full flow completes without error. | NFR-001, PR-001 |
 | AC-006 | Given the device is offline, When the professional opens history and generates a result, Then all work locally. | NFR-001, PR-005 |
-| AC-007 | Given a recorded measurement, When the app is restarted, Then the measurement and its result are still present. | FR-016, NFR-003 |
-| AC-008 | Given a patient with several measurements over time, When history is opened, Then measurements are listed in date order. | FR-017, RN-006 |
-| AC-009 | Given a measurement outside WHO coverage (e.g., arm circumference at month 1), When calculated, Then a typed, visible error names the coverage gap — never a silent empty or default result. | FR-011, §9.4 |
-| AC-010 | Given a known WHO test case, When calculated, Then the percentile matches the WHO reference within the agreed tolerance. | NFR-007, OQ-4 |
-| AC-011 | Given any results/history screen, When viewed, Then the displayed age range reflects 0–60 months, not 0–24. | FR-015, §9.3 |
-| AC-012 | Given a length ≤24 months, When the length/height reference is chosen, Then the length reference is used; for 24–60 months, the height reference is used. | FR-013, RN-005 |
-| AC-013 | Given a computed result, When viewed, Then it displays the WHO indicator, reference used, z-score, and percentile. | FR-012, FR-014, PR-003 |
-| AC-014 | Given a result, When the professional generates a PDF, Then a read-only PDF contains patient basics, date, measurements, metrics, percentiles/z-scores, and the WHO reference. | FR-019, RN-008 |
-| AC-015 | Given a generated result, When shared via QR or the device share sheet, Then the shared content carries no write capability and needs no parent account to view. | FR-020, FR-021, RN-007, RN-012 |
+| AC-007 | Given a recorded measurement, When the app is restarted, Then the measurement and its result are still present. | FR-018, NFR-003 |
+| AC-008 | Given a patient with several measurements over time, When history is opened, Then measurements are listed in date order. | FR-019, RN-006 |
+| AC-009 | Given a measurement outside WHO coverage (e.g., arm circumference at month 1), When calculated, Then a typed, visible error names the coverage gap — never a silent empty or default result. | FR-013, §9.4 |
+| AC-010 | Given a known WHO test case, When calculated, Then the percentile matches the WHO reference within the agreed tolerance. | NFR-009, OQ-4 |
+| AC-011 | Given any results/history screen, When viewed, Then the displayed age range reflects 0–60 months, not 0–24. | FR-017, §9.3 |
+| AC-012 | Given a length ≤24 months, When the length/height reference is chosen, Then the length reference is used; for 24–60 months, the height reference is used. | FR-015, RN-005 |
+| AC-013 | Given a computed result, When viewed, Then it displays the WHO indicator, reference used, z-score, and percentile. | FR-014, FR-016, PR-003 |
+| AC-014 | Given a result, When the professional generates a PDF, Then a read-only PDF contains patient basics, date, measurements, metrics, percentiles/z-scores, and the WHO reference. | FR-021, RN-008 |
+| AC-015 | Given a generated result, When shared via QR or the device share sheet, Then the shared content carries no write capability and needs no parent account to view. | FR-022, FR-023, RN-007, RN-012 |
+| AC-016 | Given a patient who is not in the roster, When the professional calculates percentiles, Then the app asks for the birth date and the sex — never an age — and only calculates once both are supplied, scoring the WHO rows at the age derived from that birth date. | FR-006, FR-007, FR-008, §9.7 |
+| AC-017 | Given the profile sheet, When the birth date is confirmed, Then the age it displays is derived from that date and cannot be edited, and the sex cannot be defaulted. | FR-008, §9.7 |
 
 ## 13. Technical considerations
 
@@ -306,7 +324,7 @@ These are implementation considerations, **not** product requirements. They refl
 - The offline core is implemented in Flutter/Dart with `provider` for state and `get_it` for dependency injection; view models are `ChangeNotifier`s. Persistence, charting, PDF, and QR libraries are not yet chosen or added.
 - The WHO read path (`WhoStandardJsonDataSource` → `WhoStandardRepositoryImpl` → `WhoStandardRepository`) and the pure calculators already exist and are unit-tested; the new resolver and `GrowthCalculator` layer build on them.
 - **Regeneration trap:** the Python pipeline writes `scripts/who/who_standards.min.json`, but the app reads `assets/data/who_standards.min.json`. These are tracked separately and currently byte-identical (md5 `83a76d11…`). Regeneration requires an explicit `cp`, or stale clinical data ships silently. This must be enforced in the pipeline/release step.
-- The age-range badge (`0–24 meses`) appears in two view files (`results_page.dart:16`, `measurement_page.dart:23`) and must be corrected as part of FR-015/AC-011.
+- The age-range badge (`0–24 meses`) appears in two view files (`results_page.dart:16`, `measurement_page.dart:23`) and must be corrected as part of FR-017/AC-011.
 - WHO data is not under MIT; `assets/data/WHO_ATTRIBUTION.md` must be preserved (C-004, NFR-006).
 
 ## 14. Open questions
@@ -314,7 +332,7 @@ These are implementation considerations, **not** product requirements. They refl
 - **OQ-1 — `S` interpolation space.** The decision is linear interpolation of `L`, `M`, `S` (§9.1). Open nuance: `S` is a multiplicative scale factor, and interpolating it in linear space versus log space differs at midpoints. Which matches the WHO reference implementation should be confirmed before coding; the requirement is written as linear pending that confirmation.
 - **OQ-2 — Commercial validation of §10.** The Basic/Advanced metric split is now defined but is a commercial proposal; the owner must validate it before plan gating is built.
 - **OQ-3 — PDF visual/content design.** The BRD (§7) leaves PDF layout and visual content open. The functional content is fixed by AC-014; the visual design is not.
-- **OQ-4 — Validation tolerance.** The acceptable deviation between the app's percentile and the WHO reference is not yet quantified. Needed to finalize NFR-007 / AC-010.
+- **OQ-4 — Validation tolerance.** The acceptable deviation between the app's percentile and the WHO reference is not yet quantified. Needed to finalize NFR-009 / AC-010.
 - **OQ-5 — Backup and sync infrastructure.** BRD (§7) leaves backup/sync infrastructure open; not needed for the offline MVP.
 - **OQ-6 — Commercial success indicators.** BRD (§7) defers final commercial success metrics; not needed for the MVP.
 
