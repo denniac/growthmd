@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:growthmd/core/logging/app_logger.dart';
 import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
+import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class ResultsPage extends StatelessWidget {
@@ -34,28 +31,45 @@ class ResultsPage extends StatelessWidget {
             return const _EmptyResults();
           }
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            children: [
-              _PatientSummary(
-                label: viewModel.patientLabel ?? 'Paciente no registrado',
-                result: result,
-              ),
+          // One card per indicator the round produced, in the clinical reading
+          // order. The list is built from the collection, so an indicator that
+          // stops being computed disappears from the results on its own.
+          final cards = GrowthResultPresentation.fromResult(result);
 
-              const SizedBox(height: 16),
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: _PatientSummary(
+                    label: viewModel.patientLabel ?? 'Paciente no registrado',
+                    result: result,
 
-              for (final point in result.points)
-                Padding(
-                  key: ValueKey(point.indicator),
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _IndicatorCard(point: point),
+                    // The position every standard in the round was read at, said
+                    // once here instead of under each card: it is the same for
+                    // every age-based indicator, so repeating it per card would
+                    // be eight readings of one fact.
+                    reference: GrowthResultPresentation.referenceSummary(cards),
+                  ),
                 ),
-
-              const Text(
-                'Estándares OMS 2006 · Cálculo local · Sin conexión',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
               ),
+
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverList.separated(
+                  itemCount: cards.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: GrowthResultCard.spacingBelow),
+                  itemBuilder: (context, index) => GrowthResultCard(
+                    key: ValueKey(cards[index].indicator),
+                    result: cards[index],
+                  ),
+                ),
+              ),
+
+              const SliverToBoxAdapter(child: _ProvenanceLine()),
             ],
           );
         },
@@ -64,12 +78,21 @@ class ResultsPage extends StatelessWidget {
   }
 }
 
-/// Who the percentiles belong to, and the demographics they were computed for.
+/// Who the percentiles belong to, the demographics they were computed for and
+/// the reference position they were read at.
 class _PatientSummary extends StatelessWidget {
-  const _PatientSummary({required this.label, required this.result});
+  const _PatientSummary({
+    required this.label,
+    required this.result,
+    required this.reference,
+  });
 
   final String label;
   final GrowthResult result;
+
+  /// The reference the round was scored at, as one line. Empty when the round
+  /// produced nothing to read a reference from.
+  final String reference;
 
   @override
   Widget build(BuildContext context) {
@@ -95,237 +118,42 @@ class _PatientSummary extends StatelessWidget {
           const SizedBox(height: 6),
 
           Text(
-            '${_sexLabel(result.profile.sex)} · ${_ageLabel(result.profile.months)}',
+            '${sexLabel(result.profile.sex)} · ${ageLabel(result.profile.months)}',
             style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
           ),
+
+          // Provenance, in the lightest of the three: the reader needs it to
+          // trust the number below, not to read it.
+          if (reference.isNotEmpty) ...[
+            const SizedBox(height: 4),
+
+            Text(
+              reference,
+              style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// A single indicator: the measured value on the left, how far from the WHO
-/// median it sits on the right, and the reference it was scored against.
-class _IndicatorCard extends StatelessWidget {
-  const _IndicatorCard({required this.point});
-
-  final GrowthPoint point;
+/// Where the numbers came from, and that they were computed on the device.
+class _ProvenanceLine extends StatelessWidget {
+  const _ProvenanceLine();
 
   @override
   Widget build(BuildContext context) {
-    final indicator = point.indicator;
-    final unit = indicator.unit;
-    final status = point.status;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE1E7EC)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  indicator.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
-                    color: Color.fromRGBO(100, 116, 139, 1),
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              _StatusChip(status: status),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  '${point.value.toStringAsFixed(indicator.decimals)} $unit',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: 'JetBrains Mono',
-                    color: Color(0xFF101820),
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 12),
-
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Z  ${_formatZScore(point.zScore)}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'JetBrains Mono',
-                      color: Color(0xFF101820),
-                    ),
-                  ),
-
-                  const SizedBox(height: 2),
-
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        const TextSpan(
-                          text: 'Percentil ',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                        TextSpan(
-                          text: point.percentile.toStringAsFixed(0),
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'JetBrains Mono',
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          Text(
-            'Mediana OMS ${point.m.toStringAsFixed(1)} $unit  ·  '
-            'Referencia ${_referenceLabel(point.referencePosition)}',
-            style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The state of the metric against the WHO distribution, so a glance separates
-/// "in range" from "watch this" without reading the number.
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
-
-  final GrowthStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final (foreground, background) = switch (status) {
-      GrowthStatus.normal => (const Color(0xFF206B7B), const Color(0xFFE0F2FE)),
-      GrowthStatus.watch => (const Color(0xFFB45309), const Color(0xFFFEF3C7)),
-      GrowthStatus.alert => (const Color(0xFFB91C1C), const Color(0xFFFEE2E2)),
-    };
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(8),
-      ),
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Text(
-        status.label,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.4,
-          color: foreground,
-        ),
+        'Estándares OMS 2006 · Cálculo local · Sin conexión',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
       ),
     );
   }
 }
-
-/// Presentation of the WHO indicators: the app-facing label, the unit the
-/// measurement is expressed in, and how many decimals it is read with.
-extension GrowthIndicatorPresentation on GrowthIndicator {
-  String get label => switch (this) {
-    GrowthIndicator.weightForAge => 'PESO / EDAD',
-    GrowthIndicator.lengthForAge => 'TALLA / EDAD',
-    GrowthIndicator.bmiForAge => 'IMC / EDAD',
-    GrowthIndicator.headCircumferenceForAge => 'PERÍMETRO CEFÁLICO / EDAD',
-    GrowthIndicator.weightForLength => 'PESO / TALLA',
-    GrowthIndicator.weightForHeight => 'PESO / ESTATURA',
-    GrowthIndicator.armCircumferenceForAge => 'P. BRAZAL / EDAD',
-    GrowthIndicator.tricepsSkinfoldForAge => 'PLIEGUE TRÍCEPS / EDAD',
-    GrowthIndicator.subscapularSkinfoldForAge => 'PLIEGUE SUBESCAPULAR / EDAD',
-  };
-
-  String get unit => switch (this) {
-    GrowthIndicator.weightForAge ||
-    GrowthIndicator.weightForLength ||
-    GrowthIndicator.weightForHeight => 'kg',
-    GrowthIndicator.lengthForAge ||
-    GrowthIndicator.headCircumferenceForAge ||
-    GrowthIndicator.armCircumferenceForAge => 'cm',
-    GrowthIndicator.bmiForAge => 'kg/m²',
-    GrowthIndicator.tricepsSkinfoldForAge ||
-    GrowthIndicator.subscapularSkinfoldForAge => 'mm',
-  };
-
-  /// BMI is the only derived value, so it is the only one read with two
-  /// decimals; everything else is a direct anthropometric measure.
-  int get decimals => switch (this) {
-    GrowthIndicator.bmiForAge => 2,
-    _ => 1,
-  };
-}
-
-/// A signed z-score, so the direction of the deviation is never ambiguous.
-String _formatZScore(double zScore) =>
-    '${zScore >= 0 ? '+' : '−'}${zScore.abs().toStringAsFixed(2)}';
-
-/// The chip wording, in the state the metric is in.
-extension GrowthStatusPresentation on GrowthStatus {
-  String get label => switch (this) {
-    GrowthStatus.normal => 'NORMAL',
-    GrowthStatus.watch => 'VIGILAR',
-    GrowthStatus.alert => 'ALERTA',
-  };
-}
-
-String _sexLabel(Sex sex) => switch (sex) {
-  Sex.female => 'Femenino',
-  Sex.male => 'Masculino',
-};
-
-/// "9.6 meses" or "2 años 3 meses", whichever reads better for the age.
-String _ageLabel(double months) {
-  final rounded = double.parse(months.toStringAsFixed(1));
-
-  if (rounded < 24) return '$rounded meses';
-
-  final years = (rounded / 12).floor();
-  final remainingMonths = rounded - years * 12;
-
-  return remainingMonths == 0
-      ? '$years años'
-      : '$years años ${remainingMonths.toStringAsFixed(1)} meses';
-}
-
-String _referenceLabel(double position) =>
-    '${NumberFormat('0.#').format(position)} meses';
 
 class _EmptyResults extends StatelessWidget {
   const _EmptyResults();

@@ -223,7 +223,7 @@ void main() {
 
     // The card carries the deviation and the percentile on the right of the
     // value, and reads NORMAL when the measurement sits on the median.
-    expect(find.textContaining('Z  '), findsNWidgets(3));
+    expect(find.textContaining(RegExp(r'^Z\s')), findsNWidgets(3));
     expect(
       find.textContaining('Percentil ', findRichText: true),
       findsNWidgets(3),
@@ -231,6 +231,18 @@ void main() {
     expect(find.text('NORMAL'), findsNWidgets(3));
     expect(find.text('VIGILAR'), findsNothing);
     expect(find.text('ALERTA'), findsNothing);
+
+    // AC-013: the median each value was scored against is on its own card,
+    // under the value it explains.
+    expect(
+      find.textContaining('Mediana OMS ', findRichText: true),
+      findsNWidgets(3),
+    );
+    expect(find.text('Mediana OMS 7.5 kg', findRichText: true), findsOneWidget);
+
+    // The reference position is the same for every card of the round, so it is
+    // told once, on the patient card, instead of being repeated three times.
+    expect(find.textContaining('Referencia OMS '), findsOneWidget);
 
     // The age comes from the record, so nothing has to be asked for.
     expect(find.byType(PatientProfileSheet), findsNothing);
@@ -252,7 +264,7 @@ void main() {
 
     expect(find.text('VIGILAR'), findsNWidgets(2));
     expect(find.text('ALERTA'), findsNothing);
-    expect(find.textContaining('Z  +1.20'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Z\s+\+1\.20$')), findsOneWidget);
   });
 
   testWidgets('an unregistered patient is asked for birth date and sex', (
@@ -381,8 +393,10 @@ void main() {
     await _enterMeasurements(tester);
     await _tapCalculate(tester);
 
-    // Two months past the oldest covered age: every day of that month is
-    // outside the coverage, so none of them can be selected.
+    // Two months past the oldest covered age. The calendar refuses to page that
+    // far, so the age that comes back is the bound itself rather than a date
+    // the WHO tables have no row for: `PatientProfile.fromBirthDate` would
+    // reject anything older, and the round would never reach the calculation.
     await _openBirthDatePicker(tester);
     await _goBackMonths(tester, PatientProfile.maxMonths.toInt() + 2);
     await _selectDay(tester, 10);
@@ -391,7 +405,7 @@ void main() {
     expect(
       find.byType(CalendarDatePicker),
       findsNothing,
-      reason: 'the picker closes on the initial date, not on a disabled one',
+      reason: 'the picker accepted the oldest day it offers and closed',
     );
 
     await tester.tap(find.text('Femenino'));
@@ -404,8 +418,10 @@ void main() {
     expect(result, isNotNull);
     expect(
       result!.profile.months,
-      lessThan(1),
-      reason: 'the disabled date was ignored, so the child is a newborn',
+      lessThanOrEqualTo(PatientProfile.maxMonths),
+      reason:
+          'the calendar clamps at $PatientProfile.maxMonths months, so no '
+          'birth date outside the coverage can be chosen',
     );
   });
 

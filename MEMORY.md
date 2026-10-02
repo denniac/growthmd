@@ -20,11 +20,18 @@ dart format lib test && flutter analyze && flutter test
 
 ## Snapshot
 
-The offline percentile slice is shipped: a measurement whose demographics come from
-the patient record produces WHO percentiles, z-scores and reference medians, and
-the professional is never asked for an age. The two load-bearing gaps for anything
-clinical after it: W4 resolves the nearest published row instead of interpolating,
-and W3's status chip uses symmetric bands. 178 tests pass.
+The offline percentile slice is shipped: a measurement whose demographics come
+from the patient record produces WHO percentiles, z-scores and reference medians,
+and the professional is never asked for an age. RESULTADOS now renders the
+metric cards the mockup defines — one reusable `GrowthResultCard`, a status
+outline, a 4px status bar, a badge and the `Percentil <1` rule — built from a
+`GrowthResultPresentation` mapper so the card holds no WHO arithmetic, and
+tuned after seeing it render: value and z-score on one baseline, WHO median
+under the value, reference position stated once on the patient card, indicator
+label at w600, value w700, and a z-score prefix gap of thin spaces. The two load-bearing gaps for anything clinical after it: W4
+resolves the nearest published row instead of interpolating, and the status
+banding is still symmetric. 228 tests pass, `dart format` and `flutter analyze`
+green.
 
 ## Work items
 
@@ -32,7 +39,7 @@ and W3's status chip uses symmetric bands. 178 tests pass.
 | --- | --- | --- | --- |
 | W1 | WHO percentile slice (MEDIR → RESULTADOS) | Done | `GrowthCalculator`, `PatientProfile`/`GrowthPoint`/`GrowthResult`, typed WHO failures, navigation only on success, end-to-end test against the bundled asset. |
 | W2 | Birth date instead of a typed age | Done | `PatientProfile.fromBirthDate` plus a `showDatePicker` bounded to the coverage; no age field, no stepper (PRD FR-007/008, §9.7, AC-016/017). |
-| W3 | Metric card redesign, `DESIGN.md` | Done | Label + status chip, value left, `Z`/`Percentil` right, WHO median footer; `GrowthStatus` classifies the z-score. Banding decision still open (below). |
+| W3 | Metric card redesign, `DESIGN.md` | Done | Second pass to `RESULTADOS_IMPLEMENTATION.md`: single `GrowthResultCard` (100 tall, 17 radius, 4px status bar, status outline/badge/z-score colour), `GrowthResultPresentation` mapper with `clinicalOrder`, `Percentil <1`, whole values without decimals, 20px horizontal list padding. Verified with 40 tests; the status palette resolves its shades once per state in `GrowthStatusVisuals` (outline `+0.10`, badge `-0.02`, z-score `-0.10` lightness) from the shared `lighten`/`darken` in `core/ui/theme/color_shades.dart`, instead of on every `build`, with a guard test tying each shade to its state; then seven review tweaks: baseline-aligned value/z-score, median under the value on the card, reference position once on the patient card (`referenceSummary`), indicator label w600, value and z prefix weights hand-tuned by the user, tracked badge and a `Z` gap narrowed to thin spaces (`U+2009`), and no gap between the header row and the value block with the body top aligned, instead of the 3px the fixed height happened to leave over (user-set to `SizedBox(height: 0)`). Blurriness was measured, not guessed: Skia antialiases and there is no switch, and a 9px glyph has little ink to antialias, so the captions now print in the muted `#64748B` (4.76:1 on the white card) instead of the mockup's `#9AA7B7` (2.45:1, under the 4.5:1 AA asks at that size). |
 | W4 | Linear interpolation of `L`/`M`/`S` | Not started | `WhoStandardJsonDataSource._rowAt` still snaps to the nearest row. Replace it with a bracket-and-interpolate resolver, keep out-of-range typed, add exact/between/bound tests; resolve OQ-1 first. |
 | W5 | Remaining WHO indicators | Not started | Arm circumference and both skinfolds: add the MEDIR inputs, then emit them. `weightForLength`/`weightForHeight` are blocked until recumbent vs standing is recorded. |
 | W6 | Validation against WHO reference cases | Not started (gating) | Fix the OQ-4 tolerance, build a reproducible fixture table per indicator and both sexes, run it against the bundled asset. |
@@ -41,12 +48,13 @@ and W3's status chip uses symmetric bands. 178 tests pass.
 | W9 | WHO curves for the charts | Not started | P3/P15/P50/P85/P97 from the LMS triples; needs W4 and W7. |
 | W10 | Read-only PDF and QR share | Not started | Blocked by W7; OQ-3 (PDF visual design) still open. |
 | W11 | Integrity validator for the WHO asset | Not started | Fail loudly on a missing indicator/sex/position or a row without `L`/`M`/`S`; wire it into the regeneration step. |
+| W12 | `app_shell_test` birth-date-picker coverage test | Done | The picker was never broken; the test asserted the wrong mechanism. `CalendarDatePicker` clamps at `firstDate`, so the extra taps are no-ops and the round computes at 59.7 months — verified by hammering the chevron 70 times and landing on the `firstDate` month, not one before. Rewritten to assert `profile.months <= PatientProfile.maxMonths`, which is the bound the sheet actually guarantees. |
 
 ## Open decisions
 
 | Decision | Blocks | If unanswered | Where the answer lands |
 | --- | --- | --- | --- |
-| Symmetric ±1/±2 bands or the WHO per-indicator bands for the status chip? | W3 | Children WHO places above the normal range read `VIGILAR` | `GrowthStatus.fromZScore` |
+| Symmetric ±1/±2 bands or the WHO per-indicator bands for the status state? | follow-up to W3 | Children WHO places above the normal range read `VIGILAR` | `GrowthStatus.fromZScore` |
 | `S` interpolated linearly or in log space? (OQ-1) | W4 | Mid-month percentiles are slightly off | the interpolation resolver |
 | Percentile tolerance against the WHO reference (OQ-4) | W6 | Correctness cannot be demonstrated | the validation fixture |
 | How recumbent vs standing is recorded | W5 | 2 of the 9 MVP indicators stay uncomputed | measurement model / MEDIR input |
@@ -60,3 +68,6 @@ and W3's status chip uses symmetric bands. 178 tests pass.
   it was corrected in W1.
 - `docs/PRD.md` §9.1 correctly records interpolation as pending (W4).
 - The original backlog file has every box unchecked and understates W1–W3.
+- `RESULTADOS_IMPLEMENTATION.md` is still untracked, and W3 now departs from it
+  on four points (see `DESIGN.md` §8); it should be committed or moved to
+  `docs/`, updated to what shipped.

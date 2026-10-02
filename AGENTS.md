@@ -17,8 +17,8 @@ GrowthMD: Flutter app (Pediatric percentiles / WHO OMS growth calculator). Dart 
 
 Feature-first layout under `lib/`:
 
-- `lib/core/` — shared: `di/` (get_it), `ui/theme/`, `ui/widgets/`.
-- `lib/features/<feature>/{domain,application,adapter,presentation}` — `domain` (entities + repository interfaces), `application` (repository contracts + feature exceptions), `adapter` (implementations), `presentation` (`viewmodel/` + `view/` with `widgets/`).
+- `lib/core/` — shared: `di/` (get_it), `ui/theme/` (including `color_shades.dart`, the `lighten`/`darken` pair any palette derives its tints with), `ui/widgets/`.
+- `lib/features/<feature>/{domain,application,adapter,presentation}` — `domain` (entities + repository interfaces), `application` (repository contracts + feature exceptions), `adapter` (implementations), `presentation` (`models/` presentation mappers, `viewmodel/` + `view/` with `widgets/`).
 - `lib/core/logging/app_logger.dart` — the single shared `logger`. Never declare a file-local `Logger()`; import this instead.
 
 ### State and dependency injection
@@ -37,9 +37,18 @@ Feature-first layout under `lib/`:
 - **The age is never typed, only derived from the birth date.** A typed age such as "8 months" hides up to a month of uncertainty and the WHO tables move by month, so a rounded input scores the child against the wrong band. `PatientProfileSheet` therefore captures a **birth date** with a `showDatePicker` bounded to `PatientProfile.maxMonths` (60) back through today, shows the derived age read-only next to it, and builds the profile with `PatientProfile.fromBirthDate`. Do not reintroduce an age field or a month stepper.
 - `MeasurementViewModel.calculatePercentiles()` is the only entry point to the calculation. It returns a `GrowthCalculation`: navigate to the results only on `GrowthCalculationSuccess`, show `GrowthCalculationFailure.message` otherwise. A failed round clears `_result` so a stale percentile is never read as the answer for the current measurements.
 
+### Reporting a result
+
+- **One card for every indicator.** `GrowthResultCard` (`presentation/view/widgets/`) is the only result card; there is no per-indicator variant, and there must never be a static list of cards in the results page. Build it from the collection the calculation produced.
+- **The card prints, it does not interpret.** It receives a `GrowthResultPresentation` and nothing else: no `GrowthPoint`, no `l`/`m`/`s`, no z-score as a number, no status decision. Indicator names, units, decimals, the `Percentil <1` rule and the clinical reading order (`GrowthIndicator.clinicalOrder`) live in `presentation/models/growth_result_presentation.dart`; the state→colour mapping lives in `GrowthStatusVisuals`, in one place. Adding a WHO indicator or tightening a clinical limit must not require a change to the card.
+- The results are read in the clinical order, never in the order the calculator emitted the points, so the column does not reshuffle when the calculation grows.
+- **Say a fact once.** The WHO median a value was read against is on its own card, under the value it explains, because it differs per indicator. The reference position the standard was read at is on the patient card, not on the cards: every age-based indicator of a round shares one position, so repeating it per card would print one fact once per indicator. `GrowthResultPresentation.referenceSummary` builds that line, and groups the distinct positions by unit so a round that mixes age-based and length-based indicators reports both.
+
 ### Testing presentation code
 
 - View models are plain Dart, so they are unit-tested directly under `test/features/<feature>/presentation/viewmodel/`. Test the loading states, the error path, and that a failed load reports an error rather than an empty list.
+- Presentation mappers are plain Dart too (`test/features/<feature>/presentation/models/`): assert the formatting itself (whole values lose their decimals, the z-score keeps two decimals and a real minus sign, a percentile under one reads `<1`) and the order, not just that a string came out.
+- Widgets are tested with `WidgetTester` for the geometry and the state-dependent colours a reader relies on: the card is 100 tall with a 17 radius and a 4px status bar whatever it reports, and the outline, the bar, the badge and the z-score all read the same status palette, resolved once per state in `GrowthStatusVisuals` from `lighten`/`darken` (`core/ui/theme/color_shades.dart`) rather than recomputed in `build`.
 - `test/app_shell_test.dart` is the widget smoke test for the provider wiring and the `IndexedStack`; it registers fakes in get_it. Keep it passing: it catches the class of bug where a page silently loses its state.
 
 ## WHO growth data
