@@ -27,10 +27,13 @@ metric cards the mockup defines — one reusable `GrowthResultCard`, a status
 outline, a 4px status bar, a badge and the `Percentil <1` rule — built from a
 `GrowthResultPresentation` mapper so the card holds no WHO arithmetic, and
 tuned after seeing it render: value and z-score on one baseline, WHO median
-under the value, reference position stated once on the patient card, indicator
-label at w600, value w700, and a z-score prefix gap of thin spaces. The two load-bearing gaps for anything clinical after it: W4
+under the value, indicator label at w600, value w700, and a z-score prefix gap
+of thin spaces. The results tab now opens on a fixed teal patient band
+(`ResultsPatientHeader`) carrying the name, sex and calendar age of the
+committed round and the WHO coverage once, so the reference position no longer
+needs a per-card line. The two load-bearing gaps for anything clinical after it: W4
 resolves the nearest published row instead of interpolating, and the status
-banding is still symmetric. 228 tests pass, `dart format` and `flutter analyze`
+banding is still symmetric. 251 tests pass, `dart format` and `flutter analyze`
 green.
 
 ## Work items
@@ -49,6 +52,7 @@ green.
 | W10 | Read-only PDF and QR share | Not started | Blocked by W7; OQ-3 (PDF visual design) still open. |
 | W11 | Integrity validator for the WHO asset | Not started | Fail loudly on a missing indicator/sex/position or a row without `L`/`M`/`S`; wire it into the regeneration step. |
 | W12 | `app_shell_test` birth-date-picker coverage test | Done | The picker was never broken; the test asserted the wrong mechanism. `CalendarDatePicker` clamps at `firstDate`, so the extra taps are no-ops and the round computes at 59.7 months — verified by hammering the chevron 70 times and landing on the `firstDate` month, not one before. Rewritten to assert `profile.months <= PatientProfile.maxMonths`, which is the bound the sheet actually guarantees. |
+| W13 | Results patient header, `DESIGN.md` | Done | `ResultsPatientHeader` replaces `CustomAppBar` on RESULTADOS only: a 138-tall teal band (safe-area inset included) with the committed `result.profile`'s name, sex and calendar age, and a `0–60 meses` WHO-coverage badge (text and style shared with `CustomAppBar`; the subtitle is `FUNDACIÓN SANTA FÉ - PEDIATRÍA` and the title `Percentiles OMS`). Twelve user-set decisions drove it: widget under `measurement/presentation/view/widgets/`, reference label = real coverage, no global status badge yet, `PatientProfile` keeps both an unchecked and a validating constructor, dead reference plumbing (`referenceSummary`/`referencePosition`/`referenceUnit`/`ageLabel`) deleted. Calendar age (`>24 meses` → `años meses y días`, else `meses días`, zero units dropped) exposed a real bug: `_addMonths` rebuilt a local date from a UTC birth date, so the age came out a day short — fixed by preserving the input's zone. A follow-up round made the band mirror `CustomAppBar` exactly: shared subtitle/title/badge styles, `FUNDACIÓN SANTA FÉ - PEDIATRÍA` over `Percentiles OMS` with the `0–60 meses` chip, 16px margins, the theme's `colorScheme.primary` fill, and the badge at the measured `(right 426, top 34)` inside the `AppBar`-equivalent `DefaultTextStyle`. Verified with 252 tests over `dart format` + `flutter analyze`, including one that compares the band's badge `Rect` against a real `CustomAppBar`. The patient card now wears that same translucent wash (`CustomAppBar.badgeFillColor`), and the tests tell the card and the chip apart by corner radius. |
 
 ## Open decisions
 
@@ -68,6 +72,6 @@ green.
   it was corrected in W1.
 - `docs/PRD.md` §9.1 correctly records interpolation as pending (W4).
 - The original backlog file has every box unchecked and understates W1–W3.
-- `RESULTADOS_IMPLEMENTATION.md` is still untracked, and W3 now departs from it
-  on four points (see `DESIGN.md` §8); it should be committed or moved to
-  `docs/`, updated to what shipped.
+- `RESULTADOS_IMPLEMENTATION.md` and `results_patient_header.md` are both still
+  untracked, and W3/W13 departs from them on several points (see `DESIGN.md` §8);
+  they should be committed or moved to `docs/`, updated to what shipped.

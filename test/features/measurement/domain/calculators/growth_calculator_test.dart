@@ -5,7 +5,6 @@ import 'package:growthmd/features/measurement/application/exceptions.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/lms_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/percentile_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
@@ -49,8 +48,13 @@ void main() {
     headCircumference: 43,
   );
 
-  /// 274 days is nine WHO months, the age the fake medians belong to.
-  final profile = PatientProfile(sex: Sex.female, age: Age.fromDays(274));
+  /// The 15th of one month to the 15th of the tenth is nine WHO months, the age
+  /// the fake medians belong to.
+  final profile = PatientProfile(
+    sex: Sex.female,
+    birthDate: DateTime(2024, 1, 15),
+    measurementDate: DateTime(2024, 10, 15),
+  );
 
   group('calculate', () {
     test(
@@ -101,7 +105,11 @@ void main() {
     test('reads every standard for the sex in the profile', () async {
       await calculator.calculate(
         measurements: measurements,
-        profile: PatientProfile(sex: Sex.male, age: Age.fromDays(274)),
+        profile: PatientProfile(
+          sex: Sex.male,
+          birthDate: DateTime(2024, 1, 15),
+          measurementDate: DateTime(2024, 10, 15),
+        ),
       );
 
       expect(

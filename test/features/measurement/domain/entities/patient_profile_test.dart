@@ -35,6 +35,27 @@ void main() {
       expect(profile.months, closeTo(0.33, 0.01));
     });
 
+    test('keeps the dates it was read at, not only the age between them', () {
+      final profile = PatientProfile.fromBirthDate(
+        sex: Sex.female,
+        birthDate: DateTime(2025, 6, 1),
+        measurementDate: measurementDate,
+      );
+
+      expect(profile.birthDate, DateTime(2025, 6, 1));
+      expect(profile.measurementDate, measurementDate);
+      expect(
+        profile.age,
+        Age.fromDates(
+          birthDate: DateTime(2025, 6, 1),
+          measurementDate: measurementDate,
+        ),
+        reason:
+            'the age is derived from the dates and cannot disagree with '
+            'them, which is what lets the header print a calendar age',
+      );
+    });
+
     test('rejects a birth date after the measurement date', () {
       expect(
         () => PatientProfile.fromBirthDate(
@@ -67,5 +88,26 @@ void main() {
 
       expect(profile.months, closeTo(PatientProfile.maxMonths, 0.05));
     });
+  });
+
+  group('PatientProfile', () {
+    test(
+      'can build an uncovered age on purpose, for the WHO layer to report',
+      () {
+        final profile = PatientProfile(
+          sex: Sex.male,
+          birthDate: DateTime(2019, 1, 1),
+          measurementDate: DateTime(2025, 1, 1),
+        );
+
+        expect(
+          profile.months,
+          greaterThan(PatientProfile.maxMonths),
+          reason:
+              'the calculation is the layer that has to report an age the '
+              'data does not cover, not the profile',
+        );
+      },
+    );
   });
 }

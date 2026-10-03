@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:growthmd/core/logging/app_logger.dart';
 import 'package:growthmd/features/measurement/application/exceptions.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
@@ -125,11 +124,13 @@ class MeasurementViewModel extends ChangeNotifier {
 
     if (registered == null) return _capturedProfile;
 
-    final age = _ageFromBirthDate(registered.birthDate);
+    // The unchecked constructor on purpose: an age past the WHO coverage is a
+    // real child in the roster, and the calculation is what has to report it as
+    // a typed failure rather than sending the professional back to ask for a
+    // birth date the record already holds.
+    final fromRecord = _profileFromBirthDate(registered);
 
-    return age == null
-        ? _capturedProfile
-        : PatientProfile(sex: registered.sex, age: age);
+    return fromRecord ?? _capturedProfile;
   }
 
   /// True while the calculation still needs the age and the sex, which is the
@@ -309,15 +310,19 @@ class MeasurementViewModel extends ChangeNotifier {
     }
   }
 
-  /// The age implied by a birth date, or null when that date cannot produce
-  /// one - a record with a future birth date has no usable age, and asking for
-  /// one is better than reporting a negative age.
-  Age? _ageFromBirthDate(DateTime birthDate) {
+  /// The demographics a roster record states, or null when its birth date
+  /// cannot produce them - a record with a future birth date has no usable age,
+  /// and asking for one is better than reporting a negative age.
+  PatientProfile? _profileFromBirthDate(Patient registered) {
     try {
-      return Age.fromDates(birthDate: birthDate, measurementDate: clock());
+      return PatientProfile(
+        sex: registered.sex,
+        birthDate: registered.birthDate,
+        measurementDate: clock(),
+      );
     } on ArgumentError catch (error) {
       logger.w(
-        'Ignoring an unusable birth date ($birthDate): $error',
+        'Ignoring an unusable birth date (${registered.birthDate}): $error',
         error: error,
       );
 

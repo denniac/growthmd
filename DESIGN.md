@@ -59,6 +59,10 @@ exception is the primary button's `elevation: 4`).
 | --- | --- | --- |
 | Primary | `#196B7C` | App bar background, primary button (theme seed) |
 | Teal accent | `#206B7B` | Sheet icons, in-card accents |
+| Results band | `colorScheme.primary` | The fixed header of the results tab, the exact fill every `CustomAppBar` paints (read from the theme, so the two are one colour and not two near-identical teals) |
+| Results patient card | `Colors.white` @ 14% | The patient card inside the results band, the same translucent wash as the coverage chip (`CustomAppBar.badgeFillColor`) |
+| Results demographics | `#D4E5E9` | The sex and age line on the patient card |
+| Results content | `#EEF2F7` | The page background under the results band |
 | Ink | `#101820` | Headings, patient name, measured value |
 | Muted | `#64748B` | Labels, metadata, helper text |
 | Indicator name | `#7A8BA3` | The indicator label on a result card |
@@ -142,7 +146,68 @@ Reuse these instead of composing new ones from scratch.
 - **`CalculateButton`** — full-width 58px `FilledButton.icon`, primary
   background, white label, end-aligned arrow, radius 16, `elevation: 4`.
 - **`CustomAppBar`** — primary background, uppercase institution subtitle above
-  the title, age-range badge on the right as a 14%-white chip with radius 8.
+  the title, age-range badge on the right as a 14%-white chip with radius 8. The
+  results tab does not use it: it has its own band (`ResultsPatientHeader`) that
+  replaces it.
+- **`ResultsPatientHeader`**
+  (`presentation/view/widgets/results_patient_header.dart`) — the fixed band at
+  the top of the results tab, `138` tall including the top safe-area inset, and
+  the only thing that paints the inset teal (the `Scaffold` body paints the same
+  `colorScheme.primary` behind the band, so every pixel above the content is the
+  band's colour):
+
+  ```text
+  ┌──────────────────────────────────────────────────┐
+  │ FUNDACIÓN SANTA FÉ - PEDIATRÍA     [ 0–60 MESES ]│
+  │ Percentiles OMS                                  │
+  │ ┌──────────────────────────────────────────────┐ │
+  │ │ Ana Ruiz                                     │ │
+  │ │ Femenino · 6 meses                           │ │
+  │ └──────────────────────────────────────────────┘ │
+  └──────────────────────────────────────────────────┘
+  ```
+
+  - The page margin is `20` horizontally and the card sits `15` above the band's
+    bottom edge, so the band overlaps the content background by nothing: the
+    content is the `#EEF2F7` area below `138`, and the cards scroll under it.
+  - The institution, the title and the coverage chip print in the **exact**
+    styles `CustomAppBar` uses — they are shared as
+    `CustomAppBar.subtitleStyle` / `titleStyle` / `badgePadding` /
+    `badgeDecoration` / `badgeTextStyle`, so the band cannot drift from MEDIR and
+    HISTORIAL. The subtitle is `FUNDACIÓN SANTA FÉ - PEDIATRÍA`, the title
+    `Percentiles OMS`, and the badge `0–60 meses` (closed-up en dash): the same
+    words, the same 9px w400 white-70% subtitle, the same 20px w400 title and
+    the same 14%-white chip (radius 8, 10/6 padding, 10px white-70% text with
+    0.8 tracking) as the other app bars. On the band the chip is still
+    translucent white over teal, which is why there is no opaque badge colour
+    token here.
+  - The three sit at measured offsets, not eyeballed ones: the subtitle at `17`
+    and the title and the badge at `34`, badge flush to the right margin. The
+    area is wrapped in the same ambient `DefaultTextStyle` an `AppBar` gives its
+    title (`appBarTheme.toolbarTextStyle ?? textTheme.titleLarge`), because the
+    shared styles inherit the line `height` from it; without the wrapper the same
+    words render two pixels taller here than on MEDIR and HISTORIAL, and the
+    badge would not be the same box. `results_patient_header_test.dart` pumps a
+    real `CustomAppBar` and asserts the badge `Rect` is identical.
+  - The patient name is `14px w600` on the card, which wears the coverage
+    chip's translucent wash (`CustomAppBar.badgeFillColor`, radius `10`), and the
+    demographics line is `10px w400` in `#D4E5E9`.
+  - The header only prints the sex and the age of the *committed* round
+    (`result.profile`), never the live `MeasurementViewModel.profile`, which
+    re-derives the age from `clock()` on every read and would drift after the
+    measurement.
+  - The age is a calendar age (`7 años 2 meses y 3 días`; `6 meses` under two
+    years), not a month count: the header is a record, so it says how old the
+    child actually was on the day. Zero units are dropped and singular units
+    read `1 mes` / `1 año` / `1 día`. This is distinct from
+    `GrowthResultPresentation`'s month-based reading, which is what the
+    standards were indexed by.
+  - The header is not rendered at all before the first successful calculation;
+    the empty state holds that space instead.
+  - There is deliberately **no global status badge** yet: the per-card
+    `GrowthStatus` is a per-indicator fact, and there is no agreed way to
+    collapse a round of them into one state. Adding one means deciding that rule
+    first, not inventing a colour for it.
 - **`PatientProfileSheet`** — drag handle, scroll-controlled, 500ms in / 250ms
   out; fields stack vertically at `12`; bottom action is `CalculateButton`
   followed by a `Cancelar` text button.
@@ -201,10 +266,11 @@ Reuse these instead of composing new ones from scratch.
     scale down is then a couple of pixels off the z-score's baseline, which is
     the price of never clipping a number.
   - The exact reference position the standard was read at is **not** on the card:
-    it is the same for every age-based indicator of a round, so the patient card
-    states it once (`Referencia OMS 9 meses`), as
-    `GrowthResultPresentation.referenceSummary`. Repeating it per card would be
-    one fact printed once per indicator.
+    it is the same for every age-based indicator of a round, so a fact repeated
+    per card would be one fact printed once per indicator. The tab states the
+    WHO coverage once instead, in the results band
+    (`ResultsPatientHeader`), and the per-card plumbing for a reference summary
+    was removed rather than left unused.
   - The card prints `GrowthResultPresentation` and nothing else. Naming, units,
     decimals, the `<1` percentile rule and the clinical order are the mapper's
     (`presentation/models/growth_result_presentation.dart`), and the colour is
@@ -256,6 +322,11 @@ means changing `GrowthStatus.fromZScore` and nothing else.
 ## 8. Reference
 
 - `MEDIR` is the reference implementation of this system.
+- The results band is transcribed from `results_patient_header.md` and its
+  reference screenshot: the geometry (band `138`, card at `73` of `50` tall,
+  badge at the top right) is exact, but the palette's teals are the doc's while
+  its `serif` was dropped for DM Sans, because the project ships no serif face
+  and the app already reads in DM Sans.
 - The result card is transcribed from `RESULTADOS_IMPLEMENTATION.md` and the
   reference screenshot
   (`~/Pictures/Screenshots/Screenshot From 2026-09-30 23-07-25.png`): one card per

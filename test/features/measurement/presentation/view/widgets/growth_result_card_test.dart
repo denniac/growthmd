@@ -29,8 +29,6 @@ GrowthResultPresentation _card({
   percentileValue: percentileValue,
   medianCaption: 'Mediana OMS',
   medianValue: medianValue,
-  referencePosition: 9,
-  referenceUnit: 'meses',
   status: status,
 );
 

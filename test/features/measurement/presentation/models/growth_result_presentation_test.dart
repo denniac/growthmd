@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
@@ -180,77 +179,12 @@ void main() {
     );
   });
 
-  group('reference', () {
-    test('carries the position and the unit the score was read at', () {
-      final card = _card(_point(referencePosition: 9.5));
-
-      expect(card.referencePosition, 9.5);
-      expect(card.referenceUnit, 'meses');
-    });
-
-    test('reads a length axis in centimeters, not in months', () {
-      final card = _card(
-        _point(
-          indicator: GrowthIndicator.weightForLength,
-          referencePosition: 60,
-        ),
-      );
-
-      expect(card.referencePosition, 60);
-      expect(card.referenceUnit, 'cm');
-    });
-
-    test('is told once for the round, not once per card', () {
-      final cards = [
-        _card(_point(referencePosition: 9)),
-        _card(
-          _point(indicator: GrowthIndicator.lengthForAge, referencePosition: 9),
-        ),
-        _card(
-          _point(indicator: GrowthIndicator.bmiForAge, referencePosition: 9),
-        ),
-      ];
-
-      expect(
-        GrowthResultPresentation.referenceSummary(cards),
-        'Referencia OMS 9 meses',
-        reason: 'one age for the whole round is one line for the patient card',
-      );
-    });
-
-    test('keeps the fraction of a position the WHO tables move by', () {
-      expect(
-        GrowthResultPresentation.referenceSummary([
-          _card(_point(referencePosition: 9.5)),
-        ]),
-        'Referencia OMS 9.5 meses',
-      );
-    });
-
-    test('reports every position of a mixed round instead of hiding one', () {
-      final cards = [
-        _card(_point(referencePosition: 9)),
-        _card(
-          _point(
-            indicator: GrowthIndicator.weightForLength,
-            referencePosition: 60,
-          ),
-        ),
-      ];
-
-      expect(
-        GrowthResultPresentation.referenceSummary(cards),
-        'Referencias OMS 9 meses  ·  60 cm',
-      );
-    });
-
-    test('has nothing to report for a round with no results', () {
-      expect(GrowthResultPresentation.referenceSummary([]), '');
-    });
-  });
-
   group('fromResult', () {
-    final profile = PatientProfile(sex: Sex.male, age: Age.fromMonths(9));
+    final profile = PatientProfile(
+      sex: Sex.male,
+      birthDate: DateTime(2024, 1, 15),
+      measurementDate: DateTime(2024, 10, 15),
+    );
 
     List<GrowthIndicator> clinicalOrderOf(List<GrowthPoint> points) =>
         GrowthResultPresentation.fromResult(
@@ -302,19 +236,6 @@ void main() {
         clinicalOrderOf(points),
         clinicalOrderOf(points.reversed.toList()),
       );
-    });
-  });
-
-  group('patient summary labels', () {
-    test('names the sex the standards were read for', () {
-      expect(sexLabel(Sex.female), 'Femenino');
-      expect(sexLabel(Sex.male), 'Masculino');
-    });
-
-    test('reads a young age in months and an older one in years', () {
-      expect(ageLabel(9.6), '9.6 meses');
-      expect(ageLabel(24), '2 años');
-      expect(ageLabel(27.4), '2 años 3.4 meses');
     });
   });
 }

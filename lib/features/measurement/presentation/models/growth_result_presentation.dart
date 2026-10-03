@@ -2,8 +2,6 @@ import 'package:growthmd/features/measurement/domain/entities/growth_indicator.d
 import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-import 'package:intl/intl.dart';
 
 /// Everything a result card prints, already formatted for a reader.
 ///
@@ -24,8 +22,6 @@ final class GrowthResultPresentation {
     required this.percentileValue,
     required this.medianCaption,
     required this.medianValue,
-    required this.referencePosition,
-    required this.referenceUnit,
     required this.status,
   });
 
@@ -57,17 +53,6 @@ final class GrowthResultPresentation {
   /// The WHO median the value was read against: `9.1 kg`.
   final String medianValue;
 
-  /// The exact published position the standard row covers: an age in months for
-  /// the age-based indicators, a length in centimeters for the weight-for-length
-  /// and weight-for-height ones.
-  ///
-  /// Every age-based indicator in a round shares one position, so the reader is
-  /// told about it once, on the patient card, instead of under every result.
-  final double referencePosition;
-
-  /// The unit [referencePosition] is read in: `meses` or `cm`.
-  final String referenceUnit;
-
   /// How the metric was classified, decided in the domain before the view saw
   /// it.
   final GrowthStatus status;
@@ -89,36 +74,6 @@ final class GrowthResultPresentation {
     return List.unmodifiable(cards);
   }
 
-  /// The position the whole round was read at, reported once on the patient card.
-  ///
-  /// The age-based indicators all share the child's age, so their positions
-  /// collapse into one and a round reads `Referencia OMS 9 meses`. A
-  /// length-based indicator brings its own position and its own unit, so a mixed
-  /// round reports both instead of hiding one of them.
-  static String referenceSummary(Iterable<GrowthResultPresentation> cards) {
-    final positionsByUnit = <String, Set<double>>{};
-
-    for (final card in cards) {
-      positionsByUnit
-          .putIfAbsent(card.referenceUnit, () => <double>{})
-          .add(card.referencePosition);
-    }
-
-    if (positionsByUnit.isEmpty) return '';
-
-    final read = positionsByUnit.entries
-        .map((entry) {
-          final positions = entry.value.toList()..sort();
-
-          return '${positions.map(_positionLabel).join(', ')} ${entry.key}';
-        })
-        .join('  ·  ');
-
-    final count = positionsByUnit.values.fold(0, (sum, p) => sum + p.length);
-
-    return '${count == 1 ? 'Referencia' : 'Referencias'} OMS $read';
-  }
-
   /// Formats a single scored [GrowthPoint] for a card.
   factory GrowthResultPresentation.fromPoint(GrowthPoint point) {
     final indicator = point.indicator;
@@ -133,8 +88,6 @@ final class GrowthResultPresentation {
       percentileValue: _percentileValue(point.percentile),
       medianCaption: 'Mediana OMS',
       medianValue: '${point.m.toStringAsFixed(1)} ${indicator.unit}',
-      referencePosition: point.referencePosition,
-      referenceUnit: indicator.isAgeBased ? 'meses' : 'cm',
       status: point.status,
     );
   }
@@ -165,15 +118,6 @@ String _zScoreLabel(double zScore) =>
 /// computed percentile is left alone.
 String _percentileValue(double percentile) =>
     percentile < 1 ? '<1' : percentile.toStringAsFixed(0);
-
-/// The reference the score was read at, in the unit of the indicator axis: an
-/// age in months for the age-based indicators, a length in centimeters for the
-/// weight-for-length and weight-for-height ones.
-///
-/// The WHO tables move by a month and by a half month below two years, so the
-/// fraction is kept: `9` and `9.5` are different published rows and the reader
-/// has to be able to tell them apart.
-String _positionLabel(double position) => NumberFormat('0.#').format(position);
 
 /// Presentation of the WHO indicators: the app-facing label, the unit the
 /// measurement is expressed in, the decimals it is read with, and where it sits
@@ -235,24 +179,4 @@ extension GrowthStatusPresentation on GrowthStatus {
     GrowthStatus.watch => 'VIGILAR',
     GrowthStatus.alert => 'ALERTA',
   };
-}
-
-/// The sex the standards were read for, as the summary reports it.
-String sexLabel(Sex sex) => switch (sex) {
-  Sex.female => 'Femenino',
-  Sex.male => 'Masculino',
-};
-
-/// "9.6 meses" or "2 años 3 meses", whichever reads better for the age.
-String ageLabel(double months) {
-  final rounded = double.parse(months.toStringAsFixed(1));
-
-  if (rounded < 24) return '$rounded meses';
-
-  final years = (rounded / 12).floor();
-  final remainingMonths = rounded - years * 12;
-
-  return remainingMonths == 0
-      ? '$years años'
-      : '$years años ${remainingMonths.toStringAsFixed(1)} meses';
 }

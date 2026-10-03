@@ -9,6 +9,7 @@ import 'package:growthmd/features/measurement/domain/calculators/growth_calculat
 import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
@@ -240,9 +241,12 @@ void main() {
     );
     expect(find.text('Mediana OMS 7.5 kg', findRichText: true), findsOneWidget);
 
-    // The reference position is the same for every card of the round, so it is
-    // told once, on the patient card, instead of being repeated three times.
-    expect(find.textContaining('Referencia OMS '), findsOneWidget);
+    // The WHO coverage the round was read from is stated once, on the header
+    // badge. The position each value was scored at is not repeated under every
+    // card.
+    expect(find.byType(ResultsPatientHeader), findsOneWidget);
+    expect(find.text('0–60 meses'), findsOneWidget);
+    expect(find.textContaining('Referencia OMS '), findsNothing);
 
     // The age comes from the record, so nothing has to be asked for.
     expect(find.byType(PatientProfileSheet), findsNothing);

@@ -3,7 +3,6 @@ import 'package:growthmd/features/measurement/adapter/datasources/who_standard_j
 import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
 import 'package:growthmd/features/measurement/application/exceptions.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
@@ -152,7 +151,11 @@ void main() {
           height: 67,
           headCircumference: 43,
         ),
-        profile: PatientProfile(sex: Sex.female, age: Age.fromMonths(9)),
+        profile: PatientProfile(
+          sex: Sex.female,
+          birthDate: DateTime(2024, 1, 15),
+          measurementDate: DateTime(2024, 10, 15),
+        ),
       );
 
       expect(result.points, hasLength(4));
@@ -186,7 +189,11 @@ void main() {
         await expectLater(
           calculator.calculate(
             measurements: const Measurements(weight: 20, height: 110),
-            profile: PatientProfile(sex: Sex.male, age: Age.fromMonths(72)),
+            profile: PatientProfile(
+              sex: Sex.male,
+              birthDate: DateTime(2019, 1, 15),
+              measurementDate: DateTime(2025, 1, 15),
+            ),
           ),
           throwsA(isA<WhoStandardOutOfRangeException>()),
         );

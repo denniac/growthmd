@@ -31,7 +31,11 @@ MeasurementViewModel viewModelWith({
 );
 
 /// What the profile sheet produces for a patient who is not in the roster.
-final _capturedProfile = PatientProfile(sex: Sex.male, age: Age.fromMonths(9));
+final _capturedProfile = PatientProfile(
+  sex: Sex.male,
+  birthDate: DateTime.utc(2024, 4, 1),
+  measurementDate: DateTime.utc(2025, 1, 1),
+);
 
 void main() {
   late MeasurementViewModel viewModel;
