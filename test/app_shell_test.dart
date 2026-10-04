@@ -224,27 +224,34 @@ void main() {
     expect(find.text('RESULTADOS'), findsWidgets);
     expect(find.text('Ana Ruiz'), findsOneWidget);
     expect(find.text('PESO / EDAD'), findsOneWidget);
+    expect(find.text('TALLA / EDAD'), findsOneWidget);
     expect(find.text('IMC / EDAD'), findsOneWidget);
     expect(find.text('7.2 kg'), findsOneWidget);
 
-    // The card carries the deviation and the percentile on the right of the
-    // value, and reads NORMAL when the measurement sits on the median.
-    expect(find.textContaining(RegExp(r'^Z\s')), findsNWidgets(3));
+    // Each card states the two readings of its measurement on one line: the
+    // percentile as `P65` and the z-score beside it, both signed, both read
+    // Normal when the measurement sits on the median.
     expect(
-      find.textContaining('Percentil ', findRichText: true),
+      find.textContaining(RegExp(r'^P\d+\s+Z\s[+−]\d\.\d\d$')),
       findsNWidgets(3),
+      reason:
+          'the percentile is the compact form, so the two readings share a '
+          'line the value can be read against',
     );
-    expect(find.text('NORMAL'), findsNWidgets(3));
-    expect(find.text('VIGILAR'), findsNothing);
-    expect(find.text('ALERTA'), findsNothing);
+    expect(
+      find.textContaining(RegExp(r'Percentil ')),
+      findsNothing,
+      reason:
+          'the caption is what the compact `P65` replaced: the word plus a '
+          'space, so the band title `Percentiles OMS` is not in its way',
+    );
+    expect(find.text('Normal'), findsNWidgets(3));
+    expect(find.text('Vigilar'), findsNothing);
+    expect(find.text('Alerta'), findsNothing);
 
-    // AC-013: the median each value was scored against is on its own card,
-    // under the value it explains.
-    expect(
-      find.textContaining('Mediana OMS ', findRichText: true),
-      findsNWidgets(3),
-    );
-    expect(find.text('Mediana OMS 7.5 kg', findRichText: true), findsOneWidget);
+    // The median each value was scored against is not on the card: it belongs
+    // to the chart, which reads it off the reference month by month.
+    expect(find.textContaining('Mediana'), findsNothing);
 
     // The WHO coverage the round was read from is stated once, on the header
     // badge. The position each value was scored at is not repeated under every
@@ -271,9 +278,9 @@ void main() {
     await _enterMeasurements(tester, weight: '25');
     await _tapCalculate(tester);
 
-    expect(find.text('VIGILAR'), findsNWidgets(2));
-    expect(find.text('ALERTA'), findsNothing);
-    expect(find.textContaining(RegExp(r'^Z\s+\+1\.20$')), findsOneWidget);
+    expect(find.text('Vigilar'), findsNWidgets(2));
+    expect(find.text('Alerta'), findsNothing);
+    expect(find.textContaining(RegExp(r'Z\s\+1\.20$')), findsOneWidget);
   });
 
   testWidgets('an unregistered patient is asked for birth date and sex', (

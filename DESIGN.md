@@ -16,7 +16,7 @@ misaligned number visible at a glance.
 | Family | Use |
 | --- | --- |
 | **DM Sans** | Every piece of copy: titles, labels, units, buttons, empty states, sheet text. Set once globally as `ThemeData.fontFamily` in `lib/core/ui/theme/android_theme.dart`. |
-| **JetBrains Mono** | Every value the professional reads as data: measurement inputs and their hints, percentiles, z-scores, WHO medians, derived ages, weights. |
+| **JetBrains Mono** | Every value the professional reads as data: measurement inputs and their hints, percentiles, z-scores, derived ages, weights. |
 | ~~Inter~~ | Declared in `pubspec.yaml` but unused. Do not introduce it. |
 
 - A numeric style always sets `fontFamily: 'JetBrains Mono'`. A numeric style
@@ -35,15 +35,14 @@ misaligned number visible at a glance.
 | Age-range badge | 10 | w400 | 0.8 | DM Sans | white @ 70% |
 | Field label (uppercase, icon + text) | 11 | w600 | 0.4 | DM Sans | `#64748B` |
 | Field unit | 11 | w400 | – | DM Sans | `#8EA5BC` |
-| Indicator label on a result card | 9 | w600 | 0.8 | DM Sans | `#7A8BA3` |
-| Status badge (`NORMAL`/`VIGILAR`/`ALERTA`) | 9 | w700 | 0.4 | DM Sans | white on the status color |
+| Indicator label on a result card | 12 | w600 | – | DM Sans | `#64748B` |
+| Interpretation on a result card (`Normal`) | 12 | w600 | – | DM Sans | the status color, darkened |
 | Measurement input | 24 | w600 | – | JetBrains Mono | `#101820` |
 | Input hint / placeholder | 24 | w600 | – | JetBrains Mono | `#9AA8B5` |
-| Result primary value | 27 | w700 | – | JetBrains Mono | `#101820` |
+| Result primary value | 24 | w700 | – | JetBrains Mono | `#101820` |
 | Result unit next to the value | 12 | w400 | – | DM Sans | `#526477` |
-| Result z-score prefix (`Z`) | 20 | w600 | – | DM Sans | the status color |
-| Result z-score value (`−1.97`) | 22 | w600 | – | JetBrains Mono | the status color |
-| Result provenance line (`Percentil 22`, `Mediana OMS 7.5 kg`) | 9 | w400 | – | DM Sans caption, JetBrains Mono number | `#64748B` |
+| Result readings line (`P65`, `−1.97`) | 13 | w500 | – | JetBrains Mono | `#526477` |
+| Result prefix (`Z`) | 13 | w500 | – | DM Sans | `#526477` |
 | Patient name | 18 | w700 | – | DM Sans | `#101820` |
 | Primary button label | 15 | w700 | – | DM Sans | white |
 | Secondary metadata (sex · age) | 13 | w400 | – | DM Sans | `#64748B` |
@@ -65,36 +64,33 @@ exception is the primary button's `elevation: 4`).
 | Results content | `#EEF2F7` | The page background under the results band |
 | Ink | `#101820` | Headings, patient name, measured value |
 | Muted | `#64748B` | Labels, metadata, helper text |
-| Indicator name | `#7A8BA3` | The indicator label on a result card |
-| Unit next to a value | `#526477` | The unit on a result card |
+| Unit next to a value | `#526477` | The unit on a result card, and the percentile/z-score line beside the value |
 | Unit / subtle | `#8EA5BC` | Unit next to a field label |
-| Provenance caption | `#64748B` | The median and percentile lines on a result card. Measured, not chosen by eye: a 9px glyph has little ink to antialias, so its edges soften as it lightens, and `#9AA7B7` reached only 2.45:1 on the white card against the 4.5:1 AA asks of text this size. This is the muted token the rest of the metadata already uses. |
+| Muted caption | `#64748B` | The indicator label on a result card. Measured, not chosen by eye: a small glyph has little ink to antialias, so its edges soften as it lightens, and `#9AA7B7` reached only 2.45:1 on the white card against the 4.5:1 AA asks of text this size. This is the muted token the rest of the metadata already uses; it replaced the lighter `#7A8BA3` when the label grew from 9px to 12px, because 12px text is still normal text for AA. |
 | Hint / disabled | `#9AA8B5` | Input placeholders |
 | Chevron / empty icon | `#94A3B8` | Trailing chevrons, empty-state icons |
 | Card border | `#E1E7EC` | 1px outline of every card except a result card |
 | Input border | `#DDE5EC` | 1px outline of every input |
 | Input fill | `#FAFBFC` | Input background (never pure white) |
 | Surface | `#FFFFFF` | Cards, sheets |
-| Status `normal` | `#08A850` | Result card outline, status bar, badge and z-score |
-| Status `watch` | `#E28A00` | Same four, for a metric between 1 and 2 SD |
-| Status `alert` | `#ED1C24` | Same four, for a metric 2 SD or more out |
+| Status `normal` | `#08A850` | Result card outline, status bar and interpretation |
+| Status `watch` | `#E28A00` | Same three, for a metric between 1 and 2 SD |
+| Status `alert` | `#ED1C24` | Same three, for a metric 2 SD or more out |
 | Error | `Theme.of(context).colorScheme.error` | Inline errors, snackbars |
 
 A result card is the one card whose colour is not `#E1E7EC`: its outline, its
-status bar, its badge and its z-score all read the same
-`GrowthStatusVisuals` palette, so a glance sees one state rather than four
-unrelated decorations. Three of the four are shades of the fourth, derived with
-`lighten`/`darken` from `core/ui/theme/color_shades.dart` so changing a state
-colour moves the whole palette with it; they are resolved once per state, not on
-every `build`. `growth_result_card_test.dart` asserts each shade is the shift it
-claims to be.
+status bar and its interpretation all read the same `GrowthStatusVisuals`
+palette, so a glance sees one state rather than three unrelated decorations. Two
+of the three are shades of the third, derived with `lighten`/`darken` from
+`core/ui/theme/color_shades.dart` so changing a state colour moves the whole
+palette with it; they are resolved once per state, not on every `build`.
+`growth_result_card_test.dart` asserts each shade is the shift it claims to be.
 
 | Element | Shift from the state colour |
 |---|---|
 | Status bar | none - it is the state colour |
 | Outline | `+0.10` lightness, so the 1px frame reads as a frame and not as a second bar |
-| Badge fill | `-0.02`, because white 9px uppercase on a saturated fill reads hotter than the fill |
-| z-score | `-0.10`, the deepest read of the four: it is the number that carries the state |
+| Interpretation | `-0.14`, because the state colour is a saturated fill made to sit under white text; as 12px text on white it reaches only 3.12:1 (`normal`) and 2.67:1 (`watch`). At `-0.14` the three states read 6.7:1, 5.2:1 and 7.3:1 |
 
 The consultation badge in `core/ui/widgets/status_badge.dart` has its own,
 unrelated palette and is not part of this.
@@ -125,11 +121,12 @@ Known drift, to be cleaned up rather than propagated:
 - Buttons are full width (`double.infinity`) with the icon at the **end**
   (`IconAlignment.end`), never leading.
 
-The results list is the documented exception to the 16px page padding: it uses
-`20` horizontally and leaves `13` between cards, and a result card is its own
-shape (height `100`, radius `17`, 1px outline, a 4px status bar, padding
-`fromLTRB(23, 15, 17, 10)`). Every card is the same height whatever it reports,
-so the column can be scanned for the one that is flagged.
+The results row is the documented exception to the 16px page padding: it uses
+`20` horizontally and leaves `12` between cards, and a result card is its own
+shape (height `145`, radius `17`, a 1px frame, padding `all(16)`, `8` between its
+four levels). Every card is the same height whatever it reports, so the row can be
+scanned for the one that is flagged, and the height is what lets the page lay the
+row out with `CrossAxisAlignment.stretch`.
 
 ## 5. Component recipes
 
@@ -199,9 +196,9 @@ Reuse these instead of composing new ones from scratch.
   - The age is a calendar age (`7 años 2 meses y 3 días`; `6 meses` under two
     years), not a month count: the header is a record, so it says how old the
     child actually was on the day. Zero units are dropped and singular units
-    read `1 mes` / `1 año` / `1 día`. This is distinct from
-    `GrowthResultPresentation`'s month-based reading, which is what the
-    standards were indexed by.
+    read `1 mes` / `1 año` / `1 día`. Nothing on a card restates the month count
+    the standards were indexed by: it is the same for every indicator of a round,
+    and a calendar age is what the record has to be read against.
   - The header is not rendered at all before the first successful calculation;
     the empty state holds that space instead.
   - There is deliberately **no global status badge** yet: the per-card
@@ -212,82 +209,99 @@ Reuse these instead of composing new ones from scratch.
   out; fields stack vertically at `12`; bottom action is `CalculateButton`
   followed by a `Cancelar` text button.
 - **`GrowthResultCard`** (`presentation/view/widgets/growth_result_card.dart`) —
-  the one card every WHO indicator is reported with, in the results list:
+  the one card every WHO indicator is reported with, in the results row:
 
   ```text
-  █┌─────────────────────────────────────────────┐
-  █│ PESO / EDAD                      [ VIGILAR ]│
-  █│                                             │
-  █│ 9 kg                        Z  −1.97        │
-  █│ Mediana OMS 9.0 kg           Percentil 2   │
-  █└─────────────────────────────────────────────┘
+  █┌───────────────────────┐  █┌───────────────────────┐
+  █│ PESO / EDAD           │  █│ TALLA / EDAD          │
+  █│                       │  █│                       │
+  █│ 9 kg                  │  █│ 67 cm                 │
+  █│                       │  █│                       │
+  █│ P2           Z −1.97  │  █│ P51         Z +0.01  │
+  █│                       │  █│                       │
+  █│ ● Vigilar             │  █│ ● Normal              │
+  █└───────────────────────┘  █└───────────────────────┘
   ```
 
-  - `100` tall for every card, `17` radius, 1px outline, `fromLTRB(23, 15, 17, 10)`
-    padding, `13` below.
-  - Header: the indicator label expanded with ellipsis, the status badge trailing
-    (19 tall, 5 radius, 11px horizontal padding, filled with the status color).
-    The label is `w600`: at 9px the step from 400 to 500 measures 0.6px of glyph
-    width, so the name has to be bolder than the mockup asked for to read as
-    anything but light.
-  - No gap between the header row and the value block, and the body is top
-    aligned rather than `spaceBetween`. The card is a fixed height, so a leftover
-    gap is not a gap: a value too wide to print at full size shortened the block
-    and pushed the header further away on that card alone, and the indicator
-    names of a column stopped lining up. Whatever the value needs, the header
-    keeps the `15` top padding and the slack falls under the value.
-  - Two rows below the header. The first holds the measured value with its unit
-    on the left, as one text so the pair shares a baseline, and the `Z` prefix
-    with the signed z-score on the right. The second holds `Mediana OMS n unit`
-    under the value and `Percentil n` under the z-score, so the two provenance
-    lines sit in the same positions.
-  - The value and the z-score share a baseline through
-    `CrossAxisAlignment.baseline`, not a centred row: at 27px against 22px,
-    centring leaves the value visibly lower than the z-score beside it. The
-    z-score uses U+2212 MINUS SIGN, never a hyphen.
-  - The gap between `Z` and its number is thin spaces (U+2009), not the spaces
-    of the number's own font and not tracking on the prefix. Both were measured
-    against the real fonts, because neither does what it looks like it does:
-    a space of JetBrains Mono at 22px is `13.2`px, which is half the z-score and
-    most of the gap; and `letterSpacing` on a prefix that is a *single glyph*
-    does not open the gap at all, because the engine distributes it around the
-    run and moves the number by the same amount as the prefix. Measured, `Z` and
-    the number stayed `13.2`px apart with the prefix tracked `0` and again with
-    it tracked `7.9` - the tracking only added dead width on the right. The
-    separator character is the only thing that decides this gap.
-  - The badge is tracked `0.4` because at 9px and w700 the uppercase letters
-    closed on each other. That one does work, because the badge holds six
-    letters for the tracking to distribute.
-  - The 4px status bar is `Positioned` over the left edge inside a `ClipRRect`,
-    never a sibling in the row, so it never steals width from the value.
-  - The value never wraps and is never truncated: a `FittedBox(scaleDown)` gives
-    a long reading (a BMI with its unit is the widest) less room instead of a
-    second line, which a fixed-height card cannot hold. A reading that has to
-    scale down is then a couple of pixels off the z-score's baseline, which is
-    the price of never clipping a number.
+  - `145` tall for every card, `17` radius, a 1px frame, `all(16)` padding, `12`
+    to the next card, `8` between its four levels. The height is a constant, not
+    a per-card value, because `ResultsPage` uses it to bound the `Row` and
+    `stretch` every card to the same line. It is the sum of the four levels at
+    the line heights DM Sans and JetBrains Mono actually report for 12, 24, 13 and
+    12px (`17 + 34 + 19 + 17`), the three `8` gaps, the `16` of padding above and
+    below and the `1` of frame above and below - measured against the real faces,
+    which is what `growth_result_card_test.dart` loads them for. Nothing is
+    spare.
+  - **Four levels, in a hierarchy, and nothing else.** The indicator name
+    (12 w600), the measured value with its unit attached (24 w700, the largest
+    thing on the card), the percentile beside the z-score on one line (13 w500),
+    and the interpretation (12 w600). A card is narrow, so it cannot also carry a
+    badge, a second provenance line and a caption per reading.
+  - The value is one `Text.rich` with two styles, not a row of two texts: the
+    pair shares a baseline for free that way, and the unit (`12` w400 `#526477`)
+    can sit attached to a `24` w700 JetBrains Mono value without the row it
+    would take from a card this narrow.
+  - The percentile is the compact `P2` / `P<1` and it shares its line with the
+    z-score (`P2   Z −1.97`), so the two readings of one measurement are read
+    together instead of on opposite sides of the card. `Percentil 2` is the
+    caption the compact form replaced: the card fits one word before the value,
+    not two.
+  - The gaps between the prefix, the sign and the number are thin spaces
+    (U+2009), not the spaces of the number's own font and not tracking. Both were
+    measured against the real fonts, because neither does what it looks like it
+    does: a space of JetBrains Mono is half the z-score and most of the gap, and
+    `letterSpacing` on a prefix that is a *single glyph* does not open the gap at
+    all, because the engine distributes it around the run and moves the number by
+    the same amount as the prefix. The separator character is the only thing that
+    decides this gap. The z-score uses U+2212 MINUS SIGN, never a hyphen.
+  - The interpretation is a painted `7` dot, `6` of gap, and the word in the
+    state colour. The word is `Normal` / `Vigilar` / `Alerta` in sentence case
+    rather than the uppercase of the badge it replaced: at 12 w600 the uppercase
+    closed on itself, and the dot already carries the state, so the word does not
+    have to shout it a second way.
+  - **The frame is uniform.** One 1px border in the state colour on all four
+    edges. It used to carry a 4px status bar down the left edge as well, which was
+    the same state painted twice: a reader scanning a row for the flagged card
+    had to know which edge to look at. The state is in two places now, the frame
+    and the interpretation.
+  - **No level ever wraps or truncates.** Every one is a
+    `FittedBox(scaleDown)`, so a long reading (a BMI with its unit is the
+    widest, `P100   Z +1.97` the longest line) gets less room instead of a
+    second line, which a fixed-height card cannot hold. A clipped number is a
+    wrong number; a scaled one is still the right one.
   - The exact reference position the standard was read at is **not** on the card:
     it is the same for every age-based indicator of a round, so a fact repeated
     per card would be one fact printed once per indicator. The tab states the
     WHO coverage once instead, in the results band
     (`ResultsPatientHeader`), and the per-card plumbing for a reference summary
-    was removed rather than left unused.
+    was removed rather than left unused. The WHO median left the card for the
+    same reason: it is the P50 the chart already draws, read off the reference
+    month by month.
   - The card prints `GrowthResultPresentation` and nothing else. Naming, units,
-    decimals, the `<1` percentile rule and the clinical order are the mapper's
+    decimals, the `P<1` rule and the clinical order are the mapper's
     (`presentation/models/growth_result_presentation.dart`), and the colour is
     `GrowthStatusVisuals`. Adding a WHO calculation must not touch this file.
+
+- **The row** (`ResultsPage`) lays the cards out horizontally: one `Expanded`
+  per indicator inside a `Row`, `CrossAxisAlignment.stretch`, the constant
+  `GrowthResultCard.height` as the height of a `SizedBox` around it. The row never
+  wraps and has no breakpoint: a round is read by comparing its measures
+  horizontally, so a surface too narrow for four cards answers by scaling the
+  numbers down inside them, not by stacking them. `results_page_test.dart`
+  asserts the one line, the equal widths, the uniform `gap` and the order.
 
 ### Metric status
 
 `GrowthStatus` (`domain/entities/growth_status.dart`) classifies a metric from
 its z-score, and `GrowthStatusVisuals` is the only place that turns the state
-into a colour — the outline, the status bar, the badge and the z-score all read
-the same one:
+into a colour — the outline, the status bar and the interpretation all read the
+same one:
 
-| State | Condition | Badge | Color |
+| State | Condition | Word | Color |
 | --- | --- | --- | --- |
-| `normal` | \|z\| < 1 | `NORMAL` | `#08A850` |
-| `watch` | 1 ≤ \|z\| < 2 | `VIGILAR` | `#E28A00` |
-| `alert` | \|z\| ≥ 2 | `ALERTA` | `#ED1C24` |
+| `normal` | \|z\| < 1 | `Normal` | `#08A850` |
+| `watch` | 1 ≤ \|z\| < 2 | `Vigilar` | `#E28A00` |
+| `alert` | \|z\| ≥ 2 | `Alerta` | `#ED1C24` |
 
 The banding is symmetric on purpose: the direction of the deviation is already
 carried by the signed z-score, so the state only answers "how far from the
@@ -309,15 +323,22 @@ means changing `GrowthStatus.fromZScore` and nothing else.
 ## 7. Language
 
 - UI copy is Spanish. Code, identifiers, and this document are English.
-- Clinical values keep their units attached (`7.2 kg`, `kg/m²`) and the decimal
-  convention of the indicator: BMI reads with two decimals, every other measure
-  with one. A whole reading drops its decimals (`9 kg`, not `9.0 kg`).
+- Clinical values keep their units attached (`7.2 kg`, `kg/m²`) and are read with
+  one decimal; a whole reading drops it (`9 kg`, not `9.0 kg`). BMI was the one
+  indicator read with two, and it is also the one whose value is the longest line a
+  card prints (`15.57 kg/m²`): the only line of a round that had to be scaled down
+  to fit, so its value was read a size smaller than every other card's. That is a
+  rounding of the type, not of the measurement, and the tenth it costs is below
+  what the WHO reports BMI to anyway.
 - Indicator names are the slash form (`PESO / EDAD`, `TALLA / EDAD`,
-  `IMC / EDAD`, `PERÍMETRO CEFÁLICO / EDAD`, `PESO / TALLA`,
-  `PESO / ESTATURA`), never a domain enum name.
-- A percentile below one reads `Percentil <1`, not `Percentil 0`: rounding it
-  to zero would claim the measurement is exactly the rarest value of the
-  reference. Presentation only, the computed percentile is untouched.
+  `IMC / EDAD`, `PESO / TALLA`, `PESO / ESTATURA`), never a domain enum name. The
+  two long ones are abbreviated the way a card can hold them (`P. CEF. / EDAD`,
+  `P. BRAZAL / EDAD`): `PERÍMETRO CEFÁLICO / EDAD` is the widest string the app
+  prints and it has to be scaled to fit the card that names it.
+- A percentile reads compact on a card: `P65`, and `P<1` for a percentile below
+  one rather than `P0`, because rounding it to zero would claim the measurement
+  is exactly the rarest value of the reference. Presentation only, the computed
+  percentile is untouched.
 
 ## 8. Reference
 
@@ -327,16 +348,19 @@ means changing `GrowthStatus.fromZScore` and nothing else.
   badge at the top right) is exact, but the palette's teals are the doc's while
   its `serif` was dropped for DM Sans, because the project ships no serif face
   and the app already reads in DM Sans.
-- The result card is transcribed from `RESULTADOS_IMPLEMENTATION.md` and the
+- The result card was transcribed from `RESULTADOS_IMPLEMENTATION.md` and the
   reference screenshot
-  (`~/Pictures/Screenshots/Screenshot From 2026-09-30 23-07-25.png`): one card per
-  indicator with the name, the status badge, the value, the z-score and the
-  percentile. Four points were later changed after seeing it render, and the
-  document above describes what shipped, not what it asked for: the value shares
-  a baseline with the z-score, the WHO median moved onto the card under the
-  value, the reference position moved to the patient card, and the indicator
-  label went to `w600`.
-- The list order is clinical, not computational: `GrowthIndicator.clinicalOrder`
+  (`~/Pictures/Screenshots/Screenshot From 2026-09-30 23-07-25.png`), and was then
+  rebuilt as four compact levels in a horizontal row. Six points changed, and the
+  document above describes what shipped, not what was asked for: the value shares
+  a baseline with its unit instead of with the z-score, the WHO median moved off
+  the card onto the chart that draws it, the status badge became the dot and the
+  word of the interpretation, the percentile became the compact `P65` beside the
+  z-score, the reference position moved to the patient card, the indicator label
+  went to `w600` at 12px, the left status bar was dropped for a uniform frame, and
+  BMI lost its second decimal so its value is read at the same size as the rest.
+- The row order is clinical, not computational: `GrowthIndicator.clinicalOrder`
   in the presentation mapper puts weight and length first, then the derived BMI,
   then the perimetric and skinfold measures, whatever order the calculator
-  happened to emit the points in.
+  happened to emit the points in. Because the row is built from the collection the
+  round produced, an indicator that was not measured is simply absent.

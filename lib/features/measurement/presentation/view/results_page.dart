@@ -42,9 +42,9 @@ class ResultsPage extends StatelessWidget {
       );
     }
 
-    // One card per indicator the round produced, in the clinical reading order.
-    // The list is built from the collection, so an indicator that stops being
-    // computed disappears from the results on its own.
+    // One card per indicator the round produced, in the clinical reading order,
+    // laid out in a single row. The row is built from the collection, so an
+    // indicator that stops being computed leaves the row on its own.
     final cards = GrowthResultPresentation.fromResult(result);
 
     return Column(
@@ -63,25 +63,39 @@ class ResultsPage extends StatelessWidget {
             child: CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                  sliver: SliverList.separated(
-                    itemCount: cards.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: GrowthResultCard.spacingBelow),
-                    itemBuilder: (context, index) => GrowthResultCard(
-                      key: ValueKey(cards[index].indicator),
-                      result: cards[index],
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: SizedBox(
+                      // The height is what lets the row stretch every card to
+                      // the same height, and it is the card's own constant rather
+                      // than a second number here.
+                      height: GrowthResultCard.height,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < cards.length; i++) ...[
+                            if (i > 0)
+                              const SizedBox(width: GrowthResultCard.gap),
+
+                            // Expanded, not a fixed width: the cards take the
+                            // whole width the page gives them and share it, so
+                            // the row reads as one band of equal cards whatever
+                            // the surface is.
+                            Expanded(
+                              child: GrowthResultCard(
+                                key: ValueKey(cards[i].indicator),
+                                result: cards[i],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
 
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    20,
-                    GrowthResultCard.spacingBelow,
-                    20,
-                    24,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   sliver: SliverToBoxAdapter(
                     child: SizedBox(
                       height: 360,

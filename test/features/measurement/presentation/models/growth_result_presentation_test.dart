@@ -35,10 +35,7 @@ void main() {
     test('names the indicators for a reader, never with the enum name', () {
       expect(GrowthIndicator.weightForAge.label, 'PESO / EDAD');
       expect(GrowthIndicator.lengthForAge.label, 'TALLA / EDAD');
-      expect(
-        GrowthIndicator.headCircumferenceForAge.label,
-        'PERÍMETRO CEFÁLICO / EDAD',
-      );
+      expect(GrowthIndicator.headCircumferenceForAge.label, 'P. CEF. / EDAD');
       expect(
         GrowthIndicator.armCircumferenceForAge.label,
         isNot(contains('armCircumferenceForAge')),
@@ -55,10 +52,14 @@ void main() {
       },
     );
 
-    test('reads BMI with two decimals and every other measure with one', () {
-      expect(GrowthIndicator.bmiForAge.decimals, 2);
-      expect(GrowthIndicator.weightForAge.decimals, 1);
-      expect(GrowthIndicator.headCircumferenceForAge.decimals, 1);
+    test('reads every measure with one decimal', () {
+      // BMI was the exception, and the exception cost more than it bought: its
+      // five-character value beside the longest unit in the app was the one line
+      // of a card that had to be scaled down, so its value was read a size
+      // smaller than every other card's.
+      for (final indicator in GrowthIndicator.values) {
+        expect(indicator.decimals, 1, reason: indicator.name);
+      }
     });
   });
 
@@ -87,9 +88,9 @@ void main() {
       );
       expect(
         _card(
-          _point(indicator: GrowthIndicator.bmiForAge, value: 17.333),
+          _point(indicator: GrowthIndicator.bmiForAge, value: 17.33),
         ).valueLabel,
-        '17.33',
+        '17.3',
       );
     });
 
@@ -107,7 +108,7 @@ void main() {
         _point(indicator: GrowthIndicator.bmiForAge, value: 17.33),
       );
 
-      expect(card.valueLabel, '17.33');
+      expect(card.valueLabel, '17.3');
       expect(card.unitLabel, 'kg/m²');
     });
   });
@@ -128,20 +129,26 @@ void main() {
 
   group('percentile', () {
     test('rounds to the whole percentile a reader would say out loud', () {
-      expect(_card(_point(percentile: 22.4)).percentileValue, '22');
-      expect(_card(_point(percentile: 99.7)).percentileValue, '100');
+      expect(_card(_point(percentile: 22.4)).percentileLabel, 'P22');
+      expect(_card(_point(percentile: 99.7)).percentileLabel, 'P100');
     });
 
-    test('reads a percentile below one as <1 instead of 0', () {
+    test('reads a percentile below one as P<1 instead of P0', () {
       expect(
-        _card(_point(zScore: -17.36, percentile: 0.0001)).percentileValue,
-        '<1',
+        _card(_point(zScore: -17.36, percentile: 0.0001)).percentileLabel,
+        'P<1',
         reason: 'rounding it to 0 would claim the rarest value of the standard',
       );
     });
 
-    test('is introduced by the caption the layout uses', () {
-      expect(_card().percentileCaption, 'Percentil');
+    test('is the compact form, so it fits beside the z-score', () {
+      expect(
+        _card().percentileLabel,
+        isNot(contains('Percentil')),
+        reason:
+            'the card prints four readings in a column narrow enough for one '
+            'word before the value, and `Percentil 65` spends it on a caption',
+      );
     });
   });
 
@@ -151,32 +158,12 @@ void main() {
       expect(_card(_point(zScore: -1.97)).status, GrowthStatus.watch);
       expect(_card(_point(zScore: -17.36)).status, GrowthStatus.alert);
     });
-  });
 
-  group('median', () {
-    test(
-      'reports the WHO median the value was read against, with its unit',
-      () {
-        expect(_card(_point(m: 9.1)).medianCaption, 'Mediana OMS');
-        expect(_card(_point(m: 9.1)).medianValue, '9.1 kg');
-      },
-    );
-
-    test('names the unit of the indicator, not the one of the first card', () {
-      expect(
-        _card(
-          _point(indicator: GrowthIndicator.bmiForAge, m: 16.4),
-        ).medianValue,
-        '16.4 kg/m²',
-      );
+    test('is worded as a word, not as the uppercase a filled badge needed', () {
+      expect(GrowthStatus.normal.label, 'Normal');
+      expect(GrowthStatus.watch.label, 'Vigilar');
+      expect(GrowthStatus.alert.label, 'Alerta');
     });
-
-    test(
-      'is read with one decimal, the precision the median is published at',
-      () {
-        expect(_card(_point(m: 9)).medianValue, '9.0 kg');
-      },
-    );
   });
 
   group('fromResult', () {

@@ -21,23 +21,21 @@ dart format lib test && flutter analyze && flutter test
 ## Snapshot
 
 The offline percentile slice is shipped: a measurement whose demographics come
-from the patient record produces WHO percentiles, z-scores and reference medians,
-and the professional is never asked for an age. RESULTADOS now renders the
-metric cards the mockup defines — one reusable `GrowthResultCard`, a status
-outline, a 4px status bar, a badge and the `Percentil <1` rule — built from a
-`GrowthResultPresentation` mapper so the card holds no WHO arithmetic, and
-tuned after seeing it render: value and z-score on one baseline, WHO median
-under the value, indicator label at w600, value w700, and a z-score prefix gap
-of thin spaces. The results tab now opens on a fixed teal patient band
-(`ResultsPatientHeader`) carrying the name, sex and calendar age of the
-committed round and the WHO coverage once, so the reference position no longer
-needs a per-card line. Under the cards, the results tab now draws the real WHO
-reference curves (W9): the P3/P15/P50/P85/P97 bands are read from the bundled
-standards month by month, so the chart is the reference and not a decorative
-mockup. The two load-bearing gaps for anything clinical after it: W4
-resolves the nearest published row instead of interpolating, and the status
-banding is still symmetric. 329 tests pass, `dart format` and `flutter analyze`
-green.
+from the patient record produces WHO percentiles and z-scores, and the
+professional is never asked for an age. RESULTADOS opens on a fixed teal patient
+band (`ResultsPatientHeader`) carrying the name, sex and calendar age of the
+committed round and the WHO coverage once, then the round's metrics as **one
+horizontal row** of cards (W14): one `Expanded` per computed indicator inside a
+`Row`, never wrapping, so a round is comparable across at a glance. A card is four
+levels and nothing else — indicator, value with its unit, percentile beside the
+z-score, interpretation — all of them a `FittedBox(scaleDown)`, because a clipped
+number is a wrong number, inside one uniform 1px frame in the state colour. The
+WHO median left the card for the chart that draws it as P50. Under the row, the results tab draws the real WHO reference curves
+(W9): the P3/P15/P50/P85/P97 bands are read from the bundled standards month by
+month, so the chart is the reference and not a decorative mockup. The two
+load-bearing gaps for anything clinical after it: W4 resolves the nearest
+published row instead of interpolating, and the status banding is still
+symmetric. 339 tests pass, `dart format` and `flutter analyze` green.
 
 ## Work items
 
@@ -45,7 +43,7 @@ green.
 | --- | --- | --- | --- |
 | W1 | WHO percentile slice (MEDIR → RESULTADOS) | Done | `GrowthCalculator`, `PatientProfile`/`GrowthPoint`/`GrowthResult`, typed WHO failures, navigation only on success, end-to-end test against the bundled asset. |
 | W2 | Birth date instead of a typed age | Done | `PatientProfile.fromBirthDate` plus a `showDatePicker` bounded to the coverage; no age field, no stepper (PRD FR-007/008, §9.7, AC-016/017). |
-| W3 | Metric card redesign, `DESIGN.md` | Done | Second pass to `RESULTADOS_IMPLEMENTATION.md`: single `GrowthResultCard` (100 tall, 17 radius, 4px status bar, status outline/badge/z-score colour), `GrowthResultPresentation` mapper with `clinicalOrder`, `Percentil <1`, whole values without decimals, 20px horizontal list padding. Verified with 40 tests; the status palette resolves its shades once per state in `GrowthStatusVisuals` (outline `+0.10`, badge `-0.02`, z-score `-0.10` lightness) from the shared `lighten`/`darken` in `core/ui/theme/color_shades.dart`, instead of on every `build`, with a guard test tying each shade to its state; then seven review tweaks: baseline-aligned value/z-score, median under the value on the card, reference position once on the patient card (`referenceSummary`), indicator label w600, value and z prefix weights hand-tuned by the user, tracked badge and a `Z` gap narrowed to thin spaces (`U+2009`), and no gap between the header row and the value block with the body top aligned, instead of the 3px the fixed height happened to leave over (user-set to `SizedBox(height: 0)`). Blurriness was measured, not guessed: Skia antialiases and there is no switch, and a 9px glyph has little ink to antialias, so the captions now print in the muted `#64748B` (4.76:1 on the white card) instead of the mockup's `#9AA7B7` (2.45:1, under the 4.5:1 AA asks at that size). |
+| W3 | Metric card redesign, `DESIGN.md` | Done | The single reusable `GrowthResultCard` plus the `GrowthResultPresentation` mapper (clinical order, `P<1`, whole values without decimals) that keeps WHO arithmetic out of the card; its geometry and palette were rebuilt twice after, in W14. |
 | W4 | Linear interpolation of `L`/`M`/`S` | Not started | `WhoStandardJsonDataSource._rowAt` still snaps to the nearest row. Replace it with a bracket-and-interpolate resolver, keep out-of-range typed, add exact/between/bound tests; resolve OQ-1 first. |
 | W5 | Remaining WHO indicators | Not started | Arm circumference and both skinfolds: add the MEDIR inputs, then emit them. `weightForLength`/`weightForHeight` are blocked until recumbent vs standing is recorded. |
 | W6 | Validation against WHO reference cases | Not started (gating) | Fix the OQ-4 tolerance, build a reproducible fixture table per indicator and both sexes, run it against the bundled asset. |
@@ -56,12 +54,13 @@ green.
 | W11 | Integrity validator for the WHO asset | Not started | Fail loudly on a missing indicator/sex/position or a row without `L`/`M`/`S`; wire it into the regeneration step. |
 | W12 | `app_shell_test` birth-date-picker coverage test | Done | The picker was never broken; the test asserted the wrong mechanism. `CalendarDatePicker` clamps at `firstDate`, so the extra taps are no-ops and the round computes at 59.7 months — verified by hammering the chevron 70 times and landing on the `firstDate` month, not one before. Rewritten to assert `profile.months <= PatientProfile.maxMonths`, which is the bound the sheet actually guarantees. |
 | W13 | Results patient header, `DESIGN.md` | Done | `ResultsPatientHeader` replaces `CustomAppBar` on RESULTADOS only: a 138-tall teal band (safe-area inset included) with the committed `result.profile`'s name, sex and calendar age, and a `0–60 meses` WHO-coverage badge (text and style shared with `CustomAppBar`; the subtitle is `FUNDACIÓN SANTA FÉ - PEDIATRÍA` and the title `Percentiles OMS`). Twelve user-set decisions drove it: widget under `measurement/presentation/view/widgets/`, reference label = real coverage, no global status badge yet, `PatientProfile` keeps both an unchecked and a validating constructor, dead reference plumbing (`referenceSummary`/`referencePosition`/`referenceUnit`/`ageLabel`) deleted. Calendar age (`>24 meses` → `años meses y días`, else `meses días`, zero units dropped) exposed a real bug: `_addMonths` rebuilt a local date from a UTC birth date, so the age came out a day short — fixed by preserving the input's zone. A follow-up round made the band mirror `CustomAppBar` exactly: shared subtitle/title/badge styles, `FUNDACIÓN SANTA FÉ - PEDIATRÍA` over `Percentiles OMS` with the `0–60 meses` chip, 16px margins, the theme's `colorScheme.primary` fill, and the badge at the measured `(right 426, top 34)` inside the `AppBar`-equivalent `DefaultTextStyle`. Verified with 252 tests over `dart format` + `flutter analyze`, including one that compares the band's badge `Rect` against a real `CustomAppBar`. The patient card now wears that same translucent wash (`CustomAppBar.badgeFillColor`), and the tests tell the card and the chip apart by corner radius. |
+| W14 | Horizontal row of compact metric cards, `DESIGN.md` | Done | `ResultsPage` lays the round out as one `Row` of `Expanded` cards, built from the collection the calculation produced (so an unmeasured indicator is simply absent) and ordered by `GrowthIndicator.clinicalOrder`; it never wraps and has no breakpoint, answering a narrow surface by scaling numbers down inside each level. `GrowthResultCard` is now four levels — indicator (12 w600), value with its unit attached in one `Text.rich` (24 w700), percentile beside the z-score on one line (13 w500, `P65`/`P<1`, thin spaces), and the interpretation as a 7px dot plus the word in sentence case — every one a `FittedBox(scaleDown)`, inside one uniform 1px frame (the 4px status bar went: one state in two voices, and it cost the value the room it needed); 145 tall, 17 radius, 16 padding, 8 between levels, 12 between cards. The WHO median left the card (the chart draws the P50 it was) and the badge with it: `GrowthStatusVisuals` is down to `color`, `outlineColor` (`+0.10`) and `interpretationColor` (`-0.14`, measured: as 12px text on white the state colours reach only 3.12:1 and 2.67:1, now 6.7/5.2/7.3). Every indicator now reads with one decimal and `PERÍMETRO CEFÁLICO / EDAD` is `P. CEF. / EDAD`, because both are the longest line their card prints and the `FittedBox` was reading them a size smaller than every other card's. `test/support/real_fonts.dart` loads the shipped faces so that claim is measured rather than assumed: with the app theme and the real fonts, `145` is the exact sum of the four levels, the gaps, the padding and the frame, and every value of a four-card row is painted at the size it was set at above ~620px of surface. Verified with `dart format lib test` + `flutter analyze` + `flutter test` (341 green), including the row itself (one line, equal widths, uniform gap, clinical order by position, a card missing for an unmeasured indicator). Open: a round computing more than four indicators has to share the width further, which is a W5 conversation, not a wrap. |
 
 ## Open decisions
 
 | Decision | Blocks | If unanswered | Where the answer lands |
 | --- | --- | --- | --- |
-| Symmetric ±1/±2 bands or the WHO per-indicator bands for the status state? | follow-up to W3 | Children WHO places above the normal range read `VIGILAR` | `GrowthStatus.fromZScore` |
+| Symmetric ±1/±2 bands or the WHO per-indicator bands for the status state? | follow-up to W3/W14 | Children WHO places above the normal range read `Vigilar` | `GrowthStatus.fromZScore` |
 | `S` interpolated linearly or in log space? (OQ-1) | W4 | Mid-month percentiles are slightly off | the interpolation resolver |
 | Percentile tolerance against the WHO reference (OQ-4) | W6 | Correctness cannot be demonstrated | the validation fixture |
 | How recumbent vs standing is recorded | W5 | 2 of the 9 MVP indicators stay uncomputed | measurement model / MEDIR input |
@@ -76,5 +75,7 @@ green.
 - `docs/PRD.md` §9.1 correctly records interpolation as pending (W4).
 - The original backlog file has every box unchecked and understates W1–W3.
 - `RESULTADOS_IMPLEMENTATION.md` and `results_patient_header.md` are both still
-  untracked, and W3/W13 departs from them on several points (see `DESIGN.md` §8);
-  they should be committed or moved to `docs/`, updated to what shipped.
+  untracked, and W3/W13/W14 departs from them on several points (see `DESIGN.md`
+  §8); they should be committed or moved to `docs/`, updated to what shipped.
+  `Implementación — Cartas de métricas principales en RESULTADOS.md` is the W14
+  spec, also untracked.
