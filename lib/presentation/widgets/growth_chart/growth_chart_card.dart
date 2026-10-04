@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:growthmd/domain/growth/growth_chart_data.dart';
+import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_indicator_selector.dart';
+import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_legend.dart';
+import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_theme.dart';
+
+/// The frame of the growth chart: header, indicator selector, legend and the
+/// chart area itself.
+///
+/// The chart area is a slot rather than a chart, because the WHO curves may be
+/// loading, unreadable or simply not measured yet, and all three of those are
+/// the reader's answer rather than an empty graph. The frame stays the same in
+/// every one of them.
+class GrowthChartCard extends StatelessWidget {
+  final Widget chart;
+  final GrowthChartIndicator selected;
+  final ValueChanged<GrowthChartIndicator> onIndicatorSelected;
+
+  const GrowthChartCard({
+    super.key,
+    required this.chart,
+    required this.selected,
+    required this.onIndicatorSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: GrowthChartTheme.background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: GrowthChartTheme.border),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Text(
+                'Curvas de crecimiento OMS',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: GrowthChartTheme.title,
+                ),
+              ),
+              Flexible(
+                child: GrowthChartIndicatorSelector(
+                  selected: selected,
+                  onSelected: onIndicatorSelected,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const GrowthChartLegend(),
+          const SizedBox(height: 12),
+          Expanded(child: chart),
+          const SizedBox(height: 8),
+          Center(
+            child: Text(
+              'Meses de edad',
+              style: TextStyle(fontSize: 9, color: GrowthChartTheme.subtleText),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

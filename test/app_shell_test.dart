@@ -6,10 +6,12 @@ import 'package:growthmd/features/consultation/domain/consultation.dart';
 import 'package:growthmd/features/consultation/domain/professional.dart';
 import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
@@ -140,6 +142,9 @@ void main() {
     );
     getIt.registerSingleton<MeasurementViewModel>(
       MeasurementViewModel(GrowthCalculator(FakeWhoStandardRepository())),
+    );
+    getIt.registerSingleton<GrowthChartViewModel>(
+      GrowthChartViewModel(GrowthCurveCalculator(FakeWhoStandardRepository())),
     );
     getIt.registerSingleton<HistoryViewModel>(
       HistoryViewModel(_FakeConsultationRepository()),

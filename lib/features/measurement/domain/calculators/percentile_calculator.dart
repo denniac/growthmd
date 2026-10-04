@@ -7,6 +7,16 @@ import 'dart:math';
 class PercentileCalculator {
   const PercentileCalculator();
 
+  /// The percentile is read on a 0-100 scale, so the two ends of the
+  /// distribution are the open bounds of [zFromPercentile].
+  static const double _lowestPercentile = 0;
+  static const double _highestPercentile = 100;
+
+  /// How many halvings [zFromPercentile] is allowed. Sixty-four is far more
+  /// than a double can resolve, so the search lands on the same z-score every
+  /// time for the same percentile.
+  static const int _bisectionSteps = 64;
+
   /// Returns the percentile (0–100) equivalent of the given `zScore`.
   ///
   /// Uses the Abramowitz & Stegun approximation of the error function for
@@ -14,6 +24,47 @@ class PercentileCalculator {
   double fromZScore(double zScore) {
     return _normalCdf(zScore) * 100;
   }
+
+  /// Returns the `zScore` equivalent of the given percentile: the exact inverse
+  /// of [fromZScore].
+  ///
+  /// This is what reads a WHO percentile band off a published distribution.
+  /// It is solved by bisection on the same CDF rather than by a second,
+  /// independent approximation, so a band read at P3 comes back at P3 instead
+  /// of drifting from it.
+  ///
+  /// Throws [ArgumentError] for a percentile at or beyond either end of the
+  /// distribution: those are the tails, not a position on the curve, and there
+  /// is no finite z-score that reaches them.
+  double zFromPercentile(double percentile) {
+    if (percentile <= _lowestPercentile || percentile >= _highestPercentile) {
+      throw ArgumentError.value(
+        percentile,
+        'percentile',
+        'Percentile must be between $_lowestPercentile and '
+            '$_highestPercentile (both exclusive).',
+      );
+    }
+
+    var low = -_zLimit;
+    var high = _zLimit;
+
+    for (var step = 0; step < _bisectionSteps; step++) {
+      final middle = (low + high) / 2;
+
+      if (fromZScore(middle) < percentile) {
+        low = middle;
+      } else {
+        high = middle;
+      }
+    }
+
+    return (low + high) / 2;
+  }
+
+  /// How far the search in [zFromPercentile] looks. Beyond this the CDF is the
+  /// tails' asymptote, so a wider bracket would only add iterations.
+  static const double _zLimit = 8;
 
   double _normalCdf(double z) {
     return 0.5 * (1 + _erf(z / sqrt(2)));

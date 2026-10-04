@@ -68,4 +68,49 @@ void main() {
       }
     });
   });
+
+  group('zFromPercentile', () {
+    test('maps the 50th percentile to a zero z-score', () {
+      expect(calculator.zFromPercentile(50), closeTo(0, tolerance));
+    });
+
+    test('maps the WHO charted bands', () {
+      expect(calculator.zFromPercentile(3), closeTo(-z97, 1e-3));
+      expect(calculator.zFromPercentile(97), closeTo(z97, 1e-3));
+      expect(calculator.zFromPercentile(15), closeTo(-1.036, 1e-3));
+      expect(calculator.zFromPercentile(85), closeTo(1.036, 1e-3));
+    });
+
+    test('maps the two sided 95% cut points', () {
+      expect(calculator.zFromPercentile(97.5), closeTo(z975, 1e-3));
+      expect(calculator.zFromPercentile(2.5), closeTo(-z975, 1e-3));
+    });
+
+    test('is the exact inverse of fromZScore', () {
+      for (var percentile = 0.5; percentile < 100; percentile += 0.5) {
+        expect(
+          calculator.fromZScore(calculator.zFromPercentile(percentile)),
+          closeTo(percentile, 1e-3),
+          reason: 'percentile=$percentile',
+        );
+      }
+    });
+
+    test('is symmetric around the median', () {
+      for (final percentile in [10.0, 25.0, 40.0, 60.0, 75.0, 90.0]) {
+        expect(
+          calculator.zFromPercentile(percentile) +
+              calculator.zFromPercentile(100 - percentile),
+          closeTo(0, 1e-6),
+        );
+      }
+    });
+
+    test('throws at or beyond either tail of the distribution', () {
+      expect(() => calculator.zFromPercentile(0), throwsArgumentError);
+      expect(() => calculator.zFromPercentile(100), throwsArgumentError);
+      expect(() => calculator.zFromPercentile(-1), throwsArgumentError);
+      expect(() => calculator.zFromPercentile(101), throwsArgumentError);
+    });
+  });
 }

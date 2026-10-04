@@ -53,4 +53,53 @@ class LMSCalculator {
 
     return (pow(value / m, l) - 1) / (l * s);
   }
+
+  /// Computes the measurement a z-score stands for: the exact inverse of
+  /// [calculateZScore] for the same `l`/`m`/`s` triple.
+  ///
+  /// This is what draws a reference curve. WHO publishes the distribution, not
+  /// the values of its percentile bands, so P3/P15/P50/P85/P97 are read by
+  /// inverting the method: the z-score of each band is turned back into the
+  /// measurement it belongs to, month by month.
+  ///
+  /// Formula:
+  /// ```text
+  /// x  =  M · (1 + L·S·z) ^ (1/L)     if L != 0
+  /// x  =  M · exp(S·z)                if L == 0
+  /// ```
+  ///
+  /// Throws [ArgumentError] when `m` (mu/median) or `s` (sigma) is not greater
+  /// than zero, or when `1 + L·S·z` is not positive - which happens when `l` is
+  /// negative and the z-score is far enough from the median that the Box-Cox
+  /// transformation leaves the domain of real powers.
+  double calculateValue({
+    required double zScore,
+    required double l,
+    required double m,
+    required double s,
+  }) {
+    if (m <= 0) {
+      throw ArgumentError.value(m, 'm', 'M must be greater than zero.');
+    }
+
+    if (s <= 0) {
+      throw ArgumentError.value(s, 's', 'S must be greater than zero.');
+    }
+
+    if (l == 0) {
+      return m * exp(s * zScore);
+    }
+
+    final transformed = 1 + l * s * zScore;
+
+    if (transformed <= 0) {
+      throw ArgumentError.value(
+        transformed,
+        'zScore',
+        'The z-score is outside the domain of the L != 0 transformation.',
+      );
+    }
+
+    return m * pow(transformed, 1 / l);
+  }
 }

@@ -6,7 +6,9 @@ import 'package:growthmd/features/measurement/adapter/datasources/who_standard_d
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
@@ -38,6 +40,9 @@ void configureDependencies() {
   getIt.registerLazySingleton<GrowthCalculator>(
     () => GrowthCalculator(getIt<WhoStandardRepository>()),
   );
+  getIt.registerLazySingleton<GrowthCurveCalculator>(
+    () => GrowthCurveCalculator(getIt<WhoStandardRepository>()),
+  );
   getIt.registerFactory<HistoryViewModel>(
     () => HistoryViewModel(getIt<ConsultationRepository>()),
   );
@@ -46,5 +51,8 @@ void configureDependencies() {
   );
   getIt.registerFactory<MeasurementViewModel>(
     () => MeasurementViewModel(getIt<GrowthCalculator>()),
+  );
+  getIt.registerFactory<GrowthChartViewModel>(
+    () => GrowthChartViewModel(getIt<GrowthCurveCalculator>()),
   );
 }

@@ -31,9 +31,12 @@ under the value, indicator label at w600, value w700, and a z-score prefix gap
 of thin spaces. The results tab now opens on a fixed teal patient band
 (`ResultsPatientHeader`) carrying the name, sex and calendar age of the
 committed round and the WHO coverage once, so the reference position no longer
-needs a per-card line. The two load-bearing gaps for anything clinical after it: W4
+needs a per-card line. Under the cards, the results tab now draws the real WHO
+reference curves (W9): the P3/P15/P50/P85/P97 bands are read from the bundled
+standards month by month, so the chart is the reference and not a decorative
+mockup. The two load-bearing gaps for anything clinical after it: W4
 resolves the nearest published row instead of interpolating, and the status
-banding is still symmetric. 251 tests pass, `dart format` and `flutter analyze`
+banding is still symmetric. 329 tests pass, `dart format` and `flutter analyze`
 green.
 
 ## Work items
@@ -48,7 +51,7 @@ green.
 | W6 | Validation against WHO reference cases | Not started (gating) | Fix the OQ-4 tolerance, build a reproducible fixture table per indicator and both sexes, run it against the bundled asset. |
 | W7 | Persistence of measurements and results | Not started | Choose the local store, define the schema, keep `GrowthCalculator` pure. |
 | W8 | History and growth trajectory | Not started | Blocked by W7; `GrowthPoint` still needs the measurement date. |
-| W9 | WHO curves for the charts | Not started | P3/P15/P50/P85/P97 from the LMS triples; needs W4 and W7. |
+| W9 | WHO curves for the charts | Done | `GrowthCurveCalculator` reads the P3/P15/P50/P85/P97 bands month by month (the distribution inverted through the new `LMSCalculator.calculateValue` and `PercentileCalculator.zFromPercentile`), `GrowthChartViewModel` owns the load/selection/error and `GrowthChartSection` renders loading and failure instead of an empty graph. The chart drew **no lines** before: each band was the single committed `GrowthPoint`, and a one-spot series paints nothing. Both axes now follow the curve: X widens past an older child and thins its labels to keep their density, and Y is read off the bands plus the child's own point and rounded to the label interval, because charting the real bands exposed that the fixed 110 cm height ceiling cut the P97 (118.7 cm at 60 months) off the graph while still drawing it as if it ended there. Verified with `dart format` + `flutter analyze` + `flutter test` (329 green), including the published 12-month boy weight bands read from the real asset and the P50 agreeing with the scored round. The readout follows the same conventions: fl_chart's own tooltip can only paint text (it measures rows with a `TextPainter`, which cannot lay a mark out), so `GrowthChart` draws it — each row introduced by `GrowthChartMark`, the same descriptor (`GrowthChartConvention`) the bands, the legend and the dot are built from, so a mark cannot promise a line the graph does not draw. It hangs from the touched spot and is kept inside the chart. The child's own trajectory across rounds is still W8 (needs W7). |
 | W10 | Read-only PDF and QR share | Not started | Blocked by W7; OQ-3 (PDF visual design) still open. |
 | W11 | Integrity validator for the WHO asset | Not started | Fail loudly on a missing indicator/sex/position or a row without `L`/`M`/`S`; wire it into the regeneration step. |
 | W12 | `app_shell_test` birth-date-picker coverage test | Done | The picker was never broken; the test asserted the wrong mechanism. `CalendarDatePicker` clamps at `firstDate`, so the extra taps are no-ops and the round computes at 59.7 months — verified by hammering the chevron 70 times and landing on the `firstDate` month, not one before. Rewritten to assert `profile.months <= PatientProfile.maxMonths`, which is the bound the sheet actually guarantees. |

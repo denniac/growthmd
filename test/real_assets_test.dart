@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:growthmd/domain/growth/growth_chart_data.dart' as chart;
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
 import 'package:growthmd/features/measurement/application/exceptions.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
@@ -10,6 +12,7 @@ import 'package:growthmd/features/measurement/domain/repositories/who_standard_r
 import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_data_builder.dart';
 
 /// These tests deliberately use the real adapters and the real `rootBundle`
 /// instead of fakes.
@@ -199,6 +202,196 @@ void main() {
         );
       },
     );
+  });
+
+  group('the WHO reference curves over the real asset', () {
+    late GrowthCurveCalculator calculator;
+
+    setUp(() {
+      calculator = GrowthCurveCalculator(
+        WhoStandardRepositoryImpl(WhoStandardJsonDataSource()),
+      );
+    });
+
+    test('reads a curve for every charted indicator and both sexes', () async {
+      for (final indicator in [
+        GrowthIndicator.weightForAge,
+        GrowthIndicator.lengthForAge,
+        GrowthIndicator.headCircumferenceForAge,
+      ]) {
+        for (final sex in Sex.values) {
+          final curve = await calculator.calculate(
+            indicator: indicator,
+            sex: sex,
+            fromMonth: 0,
+            toMonth: 24,
+          );
+
+          expect(
+            curve.rows,
+            hasLength(25),
+            reason: '$indicator/$sex charted ${curve.rows.length} months',
+          );
+        }
+      }
+    });
+
+    test(
+      'matches the published weight-for-age bands of a boy at 12 months',
+      () async {
+        final curve = await calculator.calculate(
+          indicator: GrowthIndicator.weightForAge,
+          sex: Sex.male,
+          fromMonth: 12,
+          toMonth: 12,
+        );
+
+        final row = curve.rows.single;
+
+        // WHO Child Growth Standards, boys 0-5 years, weight-for-age at 12 months.
+        expect(row.p3, closeTo(7.7, 0.15));
+        expect(row.p15, closeTo(8.6, 0.15));
+        expect(row.p50, closeTo(9.6, 0.05));
+        expect(row.p85, closeTo(10.8, 0.15));
+        expect(row.p97, closeTo(11.8, 0.15));
+      },
+    );
+
+    test('never crosses its own bands and always rises with age', () async {
+      final curve = await calculator.calculate(
+        indicator: GrowthIndicator.weightForAge,
+        sex: Sex.male,
+        fromMonth: 0,
+        toMonth: 24,
+      );
+
+      for (final row in curve.rows) {
+        expect(row.p3, lessThan(row.p15));
+        expect(row.p15, lessThan(row.p50));
+        expect(row.p50, lessThan(row.p85));
+        expect(row.p85, lessThan(row.p97));
+      }
+
+      for (var month = 1; month < curve.rows.length; month++) {
+        expect(
+          curve.rows[month].p50,
+          greaterThan(curve.rows[month - 1].p50),
+          reason: 'the median weight of a boy cannot fall at month $month',
+        );
+      }
+    });
+
+    test('reads the same median the round is scored against', () async {
+      // Nine months is what the round below is scored at.
+      final result =
+          await GrowthCalculator(
+            WhoStandardRepositoryImpl(WhoStandardJsonDataSource()),
+          ).calculate(
+            measurements: const Measurements(weight: 7.5, height: 67),
+            profile: PatientProfile(
+              sex: Sex.female,
+              birthDate: DateTime(2024, 1, 15),
+              measurementDate: DateTime(2024, 10, 15),
+            ),
+          );
+
+      final curve = await calculator.calculate(
+        indicator: GrowthIndicator.weightForAge,
+        sex: Sex.female,
+        fromMonth: 0,
+        toMonth: 24,
+      );
+
+      final weight = result.points.firstWhere(
+        (point) => point.indicator == GrowthIndicator.weightForAge,
+      );
+
+      expect(
+        curve.rows[9].p50,
+        closeTo(weight.m, 1e-9),
+        reason:
+            'the charted P50 is the median the percentile was scored '
+            'against',
+      );
+    });
+
+    test('stops at the end of the coverage instead of failing', () async {
+      // The bundled tables cover 0-60 months; asking for more is a shorter
+      // chart, not a typed failure.
+      final curve = await calculator.calculate(
+        indicator: GrowthIndicator.weightForAge,
+        sex: Sex.female,
+        fromMonth: 55,
+        toMonth: 72,
+      );
+
+      expect(curve.lastMonth, 60);
+    });
+
+    test('never charts a band outside the value axis', () async {
+      const indicators = {
+        GrowthIndicator.weightForAge: chart.GrowthChartIndicator.weight,
+        GrowthIndicator.lengthForAge: chart.GrowthChartIndicator.height,
+        GrowthIndicator.headCircumferenceForAge:
+            chart.GrowthChartIndicator.headCircumference,
+      };
+
+      for (final entry in indicators.entries) {
+        for (final sex in Sex.values) {
+          final curve = await calculator.calculate(
+            indicator: entry.key,
+            sex: sex,
+            fromMonth: 0,
+            toMonth: 60,
+          );
+
+          final data = GrowthChartDataBuilder.fromCurve(
+            indicator: entry.value,
+            rows: curve.rows,
+          );
+
+          expect(data.maxMonths, 60);
+
+          for (final band in [
+            data.p3,
+            data.p15,
+            data.p50,
+            data.p85,
+            data.p97,
+          ]) {
+            for (final point in band) {
+              expect(
+                point.value,
+                inInclusiveRange(data.minValue, data.maxValue),
+                reason:
+                    '${entry.key}/$sex charts ${point.value} outside '
+                    '${data.minValue}-${data.maxValue}',
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('scales the height axis to the band instead of cutting it', () async {
+      // The height band reaches 118.7 cm by 60 months. A fixed 110 cm ceiling
+      // drew the top of the reference off the chart while still painting it as
+      // if the standard ended there.
+      final curve = await calculator.calculate(
+        indicator: GrowthIndicator.lengthForAge,
+        sex: Sex.male,
+        fromMonth: 0,
+        toMonth: 60,
+      );
+
+      final data = GrowthChartDataBuilder.fromCurve(
+        indicator: chart.GrowthChartIndicator.height,
+        rows: curve.rows,
+      );
+
+      expect(data.maxValue, greaterThanOrEqualTo(118.7));
+      expect(data.maxValue % 10, 0, reason: 'the labels stay round numbers');
+    });
   });
 }
 

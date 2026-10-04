@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 import 'package:provider/provider.dart';
@@ -31,8 +33,15 @@ Future<void> _pumpPage(
   MeasurementViewModel viewModel,
 ) async {
   await tester.pumpWidget(
-    ChangeNotifierProvider<MeasurementViewModel>.value(
-      value: viewModel,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<MeasurementViewModel>.value(value: viewModel),
+        ChangeNotifierProvider<GrowthChartViewModel>(
+          create: (_) => GrowthChartViewModel(
+            GrowthCurveCalculator(FakeWhoStandardRepository()),
+          ),
+        ),
+      ],
       child: const MaterialApp(home: ResultsPage()),
     ),
   );

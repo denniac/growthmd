@@ -3,6 +3,7 @@ import 'package:growthmd/features/measurement/presentation/models/growth_result_
 import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
+import 'package:growthmd/features/measurement/presentation/view/growth_chart_section.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:provider/provider.dart';
 
@@ -74,29 +75,25 @@ class ResultsPage extends StatelessWidget {
                   ),
                 ),
 
-                const SliverToBoxAdapter(child: _ProvenanceLine()),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    20,
+                    GrowthResultCard.spacingBelow,
+                    20,
+                    24,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 360,
+                      child: GrowthChartSection(result: result),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Where the numbers came from, and that they were computed on the device.
-class _ProvenanceLine extends StatelessWidget {
-  const _ProvenanceLine();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, 24),
-      child: Text(
-        'Estándares OMS 2006 · Cálculo local · Sin conexión',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
-      ),
     );
   }
 }

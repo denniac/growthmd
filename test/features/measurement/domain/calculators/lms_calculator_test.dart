@@ -109,4 +109,107 @@ void main() {
       );
     });
   });
+
+  group('calculateValue', () {
+    test('returns the median at a z-score of zero', () {
+      expect(
+        calculator.calculateValue(zScore: 0, l: 0.38, m: 7.5, s: 0.14),
+        closeTo(7.5, 1e-12),
+      );
+    });
+
+    test('matches the log normal branch when L is zero', () {
+      // x = M · exp(S · z)
+      final value = calculator.calculateValue(
+        zScore: 1.1157,
+        l: 0,
+        m: 8,
+        s: 0.2,
+      );
+
+      expect(value, closeTo(10, 1e-3));
+    });
+
+    test('matches the power branch when L is not zero', () {
+      // x = M · (1 + L · S · z) ^ (1 / L)
+      final value = calculator.calculateValue(
+        zScore: 1.3809,
+        l: 0.5,
+        m: 7,
+        s: 0.1,
+      );
+
+      expect(value, closeTo(8, 1e-3));
+    });
+
+    test('is the exact inverse of calculateZScore', () {
+      const triples = [
+        (l: 0.38, m: 7.5, s: 0.14),
+        (l: 0.0, m: 43.2, s: 0.031),
+        (l: -0.2024, m: 8.9481, s: 0.12268),
+        (l: 1.4, m: 16.4, s: 0.09),
+      ];
+
+      for (final triple in triples) {
+        for (final z in [-3.0, -1.96, -1.0, 0.0, 0.5, 1.0, 1.96, 3.0]) {
+          final value = calculator.calculateValue(
+            zScore: z,
+            l: triple.l,
+            m: triple.m,
+            s: triple.s,
+          );
+
+          expect(
+            calculator.calculateZScore(
+              value: value,
+              l: triple.l,
+              m: triple.m,
+              s: triple.s,
+            ),
+            closeTo(z, 1e-9),
+            reason: 'z=$z at l=${triple.l} m=${triple.m} s=${triple.s}',
+          );
+        }
+      }
+    });
+
+    test('increases monotonically with the z-score', () {
+      var previous = double.negativeInfinity;
+
+      for (var z = -3.0; z <= 3.0; z += 0.25) {
+        final value = calculator.calculateValue(
+          zScore: z,
+          l: 0.35,
+          m: 7.5,
+          s: 0.13,
+        );
+
+        expect(value, greaterThan(previous));
+        previous = value;
+      }
+    });
+
+    test('throws when the median is not greater than zero', () {
+      expect(
+        () => calculator.calculateValue(zScore: 1, l: 0.3, m: 0, s: 0.12),
+        throwsArgumentError,
+      );
+    });
+
+    test('throws when sigma is not greater than zero', () {
+      expect(
+        () => calculator.calculateValue(zScore: 1, l: 0.3, m: 7.5, s: 0),
+        throwsArgumentError,
+      );
+    });
+
+    test('throws when the z-score leaves the domain of a negative L', () {
+      // A negative lambda drives 1 + L·S·z through zero at z = 1 / (L · S), and
+      // the WHO bands stay far from that point, so this only guards the edge.
+      expect(
+        () => calculator.calculateValue(zScore: 100, l: -0.5, m: 7.5, s: 0.1),
+        throwsArgumentError,
+      );
+    });
+  });
 }
