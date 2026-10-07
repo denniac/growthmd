@@ -31,8 +31,9 @@ MeasurementViewModel _viewModel() => MeasurementViewModel(
 
 Future<void> _pumpPage(
   WidgetTester tester,
-  MeasurementViewModel viewModel,
-) async {
+  MeasurementViewModel viewModel, {
+  VoidCallback? onNewMeasurement,
+}) async {
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -43,7 +44,7 @@ Future<void> _pumpPage(
           ),
         ),
       ],
-      child: const MaterialApp(home: ResultsPage()),
+      child: MaterialApp(home: ResultsPage(onNewMeasurement: onNewMeasurement)),
     ),
   );
 }
@@ -78,6 +79,11 @@ void main() {
 
     expect(find.byType(ResultsPatientHeader), findsNothing);
     expect(find.text('Aún no hay resultados.'), findsOneWidget);
+
+    // The reference key and the new measurement action belong to a round: a
+    // blank results tab has no chart to read a key under.
+    expect(find.text('REFERENCIA Z-SCORE OMS'), findsNothing);
+    expect(find.text('← Nueva medición'), findsNothing);
   });
 
   testWidgets('heads the results with the patient the round was measured for', (
@@ -228,6 +234,64 @@ void main() {
       expect(find.byType(GrowthResultCard), findsNWidgets(3));
       expect(find.text('P. CEF. / EDAD'), findsNothing);
       expect(find.text('IMC / EDAD'), findsOneWidget);
+    });
+  });
+
+  group('the reference key and the new measurement action', () {
+    Future<void> scrollToBottom(WidgetTester tester) async {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sits under the chart, key first and the button below it', (
+      tester,
+    ) async {
+      final viewModel = _viewModel();
+      await _calculate(viewModel);
+      await _pumpPage(tester, viewModel);
+
+      await scrollToBottom(tester);
+
+      final keyBottom = tester.getBottomLeft(
+        find.text('REFERENCIA Z-SCORE OMS'),
+      );
+      final buttonTop = tester.getTopLeft(find.text('← Nueva medición'));
+
+      expect(find.text('REFERENCIA Z-SCORE OMS'), findsOneWidget);
+      expect(find.text('← Nueva medición'), findsOneWidget);
+      expect(
+        buttonTop.dy,
+        greaterThan(keyBottom.dy),
+        reason: 'the button is the action under the key, not inside it',
+      );
+    });
+
+    testWidgets('Nueva medición clears the round and hands navigation back', (
+      tester,
+    ) async {
+      final viewModel = _viewModel();
+      await _calculate(viewModel);
+      var navigated = 0;
+
+      await _pumpPage(tester, viewModel, onNewMeasurement: () => navigated++);
+      await scrollToBottom(tester);
+
+      await tester.tap(find.text('← Nueva medición'));
+      await tester.pumpAndSettle();
+
+      expect(navigated, 1);
+      expect(
+        viewModel.result,
+        isNull,
+        reason:
+            'the action starts a fresh round rather than leaving the old '
+            'percentiles readable as the answer to it',
+      );
+      expect(
+        viewModel.patient,
+        _patient,
+        reason: 'a new measurement can be taken for the same patient',
+      );
     });
   });
 }

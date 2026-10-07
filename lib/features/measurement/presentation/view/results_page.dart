@@ -4,11 +4,17 @@ import 'package:growthmd/features/measurement/presentation/models/results_patien
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
 import 'package:growthmd/features/measurement/presentation/view/growth_chart_section.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/new_measurement_button.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/z_score_reference_card.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class ResultsPage extends StatelessWidget {
-  const ResultsPage({super.key});
+  const ResultsPage({super.key, this.onNewMeasurement});
+
+  /// Navigation intent only: on `Nueva medición` the results page clears the
+  /// round in the session state and hands the tab change back to the shell.
+  final VoidCallback? onNewMeasurement;
 
   /// The grey the cards are read against, so the teal band and the white cards
   /// do not meet.
@@ -95,11 +101,37 @@ class ResultsPage extends StatelessWidget {
                 ),
 
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                   sliver: SliverToBoxAdapter(
                     child: SizedBox(
                       height: 360,
                       child: GrowthChartSection(result: result),
+                    ),
+                  ),
+                ),
+
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const ZScoreReferenceCard(),
+
+                        const SizedBox(height: 12),
+
+                        // The 20 on each side are the page's; the button's 4
+                        // inset is the one the reference asks for.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: NewMeasurementButton(
+                            onPressed: () {
+                              viewModel.startNewMeasurement();
+                              onNewMeasurement?.call();
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

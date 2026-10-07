@@ -244,6 +244,29 @@ class MeasurementViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Bumped whenever [startNewMeasurement] begins a fresh round, so the input
+  /// widgets can tell a reset from any other state change and drop the previous
+  /// round's text without the view model owning their controllers.
+  int _measurementGeneration = 0;
+
+  /// The generation of the measurement inputs, read by the form to notice that
+  /// a new round was started.
+  int get measurementGeneration => _measurementGeneration;
+
+  /// Starts a new round for the same patient: the committed measurements and the
+  /// result go, the patient selection and any captured profile stay, so the next
+  /// reading can be taken for the same child or after choosing another one.
+  ///
+  /// Nothing stored is touched: the roster and the history are not the round's
+  /// to own.
+  void startNewMeasurement() {
+    _measurements = null;
+    _lastValidation = null;
+    _result = null;
+    _measurementGeneration++;
+    notifyListeners();
+  }
+
   /// Reads the WHO standards for the committed measurements and the current
   /// profile, and publishes the percentiles on success.
   ///

@@ -75,7 +75,9 @@ class _NavigationViewState extends State<NavigationView> {
         index: _currentPageIndex,
         children: [
           MeasurementPage(onCalculate: () => _onDestinationSelected(_results)),
-          const ResultsPage(),
+          ResultsPage(
+            onNewMeasurement: () => _onDestinationSelected(_measurements),
+          ),
           const HistoryPage(),
         ],
       ),

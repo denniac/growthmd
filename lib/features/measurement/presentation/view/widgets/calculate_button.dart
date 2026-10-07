@@ -13,18 +13,8 @@ class CalculateButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: 58,
-      child: FilledButton.icon(
+      child: FilledButton(
         onPressed: onPressed,
-        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-        label: const Text(
-          'Calcular percentiles',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            height: 2,
-          ),
-        ),
-        iconAlignment: IconAlignment.end,
         style: FilledButton.styleFrom(
           backgroundColor: activeColor,
           foregroundColor: Colors.white,
@@ -33,6 +23,10 @@ class CalculateButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
+        ),
+        child: const Text(
+          'Calcular percentiles →',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
     );

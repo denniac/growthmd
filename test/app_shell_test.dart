@@ -9,6 +9,9 @@ import 'package:growthmd/features/measurement/domain/calculators/growth_calculat
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
+import 'package:growthmd/features/measurement/presentation/view/measurement_page.dart';
+import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
@@ -61,7 +64,7 @@ class _FakeConsultationRepository implements ConsultationRepository {
 /// The calculate button sits below the fold on the default test surface, so
 /// it has to be scrolled into view before it can be tapped.
 Future<void> _tapCalculate(WidgetTester tester) async {
-  final button = find.text('Calcular percentiles');
+  final button = find.text('Calcular percentiles →');
   await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
@@ -72,6 +75,11 @@ Future<void> _tapCalculate(WidgetTester tester) async {
 /// controls in the tree.
 Finder _inSheet(Finder matching) =>
     find.descendant(of: find.byType(PatientProfileSheet), matching: matching);
+
+/// Scoped to the result cards, because the z-score key under the chart prints
+/// the same words (`Normal`, `Vigilar`) without being a state of the round.
+Finder _inCards(Finder matching) =>
+    find.descendant(of: find.byType(GrowthResultCard), matching: matching);
 
 /// The birth date the tests capture: [monthsBack] months ago, on a day every
 /// month has.
@@ -245,9 +253,9 @@ void main() {
           'the caption is what the compact `P65` replaced: the word plus a '
           'space, so the band title `Percentiles OMS` is not in its way',
     );
-    expect(find.text('Normal'), findsNWidgets(3));
-    expect(find.text('Vigilar'), findsNothing);
-    expect(find.text('Alerta'), findsNothing);
+    expect(_inCards(find.text('Normal')), findsNWidgets(3));
+    expect(_inCards(find.text('Vigilar')), findsNothing);
+    expect(_inCards(find.text('Alerta')), findsNothing);
 
     // The median each value was scored against is not on the card: it belongs
     // to the chart, which reads it off the reference month by month.
@@ -278,8 +286,8 @@ void main() {
     await _enterMeasurements(tester, weight: '25');
     await _tapCalculate(tester);
 
-    expect(find.text('Vigilar'), findsNWidgets(2));
-    expect(find.text('Alerta'), findsNothing);
+    expect(_inCards(find.text('Vigilar')), findsNWidgets(2));
+    expect(_inCards(find.text('Alerta')), findsNothing);
     expect(find.textContaining(RegExp(r'Z\s\+1\.20$')), findsOneWidget);
   });
 
@@ -318,13 +326,13 @@ void main() {
     await _tapCalculate(tester);
 
     // Neither value yet.
-    await tester.tap(_inSheet(find.text('Calcular percentiles')));
+    await tester.tap(_inSheet(find.text('Calcular percentiles →')));
     await tester.pumpAndSettle();
     expect(find.text('Selecciona la fecha de nacimiento.'), findsOneWidget);
 
     // A birth date alone is not enough: the sex must never be guessed.
     await _pickBirthDate(tester, monthsBack: 9);
-    await tester.tap(_inSheet(find.text('Calcular percentiles')));
+    await tester.tap(_inSheet(find.text('Calcular percentiles →')));
     await tester.pumpAndSettle();
     expect(find.text('Selecciona el sexo del paciente.'), findsOneWidget);
 
@@ -347,7 +355,7 @@ void main() {
     await _pickBirthDate(tester, monthsBack: 9);
     await tester.tap(find.text('Masculino'));
     await tester.pump();
-    await tester.tap(_inSheet(find.text('Calcular percentiles')));
+    await tester.tap(_inSheet(find.text('Calcular percentiles →')));
     await tester.pumpAndSettle();
 
     final result = getIt<MeasurementViewModel>().result;
@@ -426,7 +434,7 @@ void main() {
 
     await tester.tap(find.text('Femenino'));
     await tester.pump();
-    await tester.tap(_inSheet(find.text('Calcular percentiles')));
+    await tester.tap(_inSheet(find.text('Calcular percentiles →')));
     await tester.pumpAndSettle();
 
     final result = getIt<MeasurementViewModel>().result;
@@ -464,4 +472,61 @@ void main() {
     );
     expect(getIt<MeasurementViewModel>().lastValidation, isNotNull);
   });
+
+  testWidgets(
+    'Nueva medición returns to a cleared form with the same patient',
+    (tester) async {
+      await pumpApp(tester);
+
+      getIt<MeasurementViewModel>().selectPatient(
+        SelectedPatientByInstance(_patient),
+      );
+      await tester.pumpAndSettle();
+
+      await _enterMeasurements(tester);
+      await _tapCalculate(tester);
+
+      // The action sits under the chart, below the fold of the test surface, so
+      // the results scroll view has to be taken down to it.
+      final resultsScroll = find.descendant(
+        of: find.byType(ResultsPage),
+        matching: find.byType(CustomScrollView),
+      );
+      await tester.drag(resultsScroll, const Offset(0, -600));
+      await tester.pumpAndSettle();
+
+      expect(find.text('REFERENCIA Z-SCORE OMS'), findsOneWidget);
+      await tester.ensureVisible(find.text('← Nueva medición'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('← Nueva medición'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<IndexedStack>(find.byType(IndexedStack)).index,
+        0,
+        reason: 'the action returns to the MEDIR tab',
+      );
+      expect(find.text('REFERENCIA Z-SCORE OMS'), findsNothing);
+
+      // The form kept the scroll offset `_tapCalculate` left it at, so the top
+      // has to be brought back before the reset fields can be read.
+      final medirScroll = find.descendant(
+        of: find.byType(MeasurementPage),
+        matching: find.byType(CustomScrollView),
+      );
+      await tester.drag(medirScroll, const Offset(0, 600));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TextField, '0.0'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '0'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '7.2'), findsNothing);
+
+      expect(
+        getIt<MeasurementViewModel>().result,
+        isNull,
+        reason: 'a new round must not open on the results of the one before it',
+      );
+      expect(getIt<MeasurementViewModel>().patient, _patient);
+    },
+  );
 }

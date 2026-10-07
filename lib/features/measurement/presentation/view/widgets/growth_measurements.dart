@@ -38,6 +38,11 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
   late final FocusNode _heightFocusNode;
   late final FocusNode _headCircumferenceFocusNode;
 
+  /// The session state, watched for the one signal this widget acts on: a new
+  /// round was started and the fields it owns have to drop what they held.
+  late final MeasurementViewModel _viewModel;
+  late int _generation;
+
   @override
   void initState() {
     super.initState();
@@ -65,6 +70,28 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
     _setupFocusNode(_headCircumferenceFocusNode, _headCircumferenceController);
 
     _headCircumferenceController.addListener(_onHeadCircumferenceChanged);
+
+    _viewModel = context.read<MeasurementViewModel>();
+    _generation = _viewModel.measurementGeneration;
+    _viewModel.addListener(_onMeasurementGenerationChanged);
+  }
+
+  /// The form owns its text, so a new round cannot reach it through the view
+  /// model: it is told the round changed and clears its own controllers.
+  void _onMeasurementGenerationChanged() {
+    if (_viewModel.measurementGeneration == _generation) return;
+
+    _generation = _viewModel.measurementGeneration;
+    _resetFields();
+  }
+
+  /// Returns the fields to the values a first round starts from, so a new
+  /// measurement never opens on the readings of the one before it.
+  void _resetFields() {
+    _weightController.text = widget.initialWeight.toStringAsFixed(1);
+    _heightController.text = widget.initialHeight.toStringAsFixed(0);
+    _headCircumferenceController.text =
+        widget.initialHeadCircumference?.toStringAsFixed(1) ?? '';
   }
 
   /// The head circumference stepper stays disabled while the field is empty,
@@ -84,6 +111,8 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
 
   @override
   void dispose() {
+    _viewModel.removeListener(_onMeasurementGenerationChanged);
+
     _weightController.dispose();
     _heightController.dispose();
     _headCircumferenceController.dispose();

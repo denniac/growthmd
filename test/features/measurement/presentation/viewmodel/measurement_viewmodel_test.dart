@@ -218,6 +218,41 @@ void main() {
     });
   });
 
+  group('startNewMeasurement', () {
+    test('drops the round while keeping the patient', () async {
+      viewModel.selectPatient(SelectedPatientByInstance(_patient));
+      viewModel.validateAndCommit(weightText: '7.2', heightText: '68');
+      await viewModel.calculatePercentiles();
+
+      expect(viewModel.hasResult, isTrue);
+
+      viewModel.startNewMeasurement();
+
+      expect(viewModel.result, isNull);
+      expect(viewModel.measurements, isNull);
+      expect(viewModel.lastValidation, isNull);
+      expect(viewModel.patient, _patient);
+    });
+
+    test('keeps the profile captured for a patient outside the roster', () {
+      viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
+      viewModel.captureProfile(_capturedProfile);
+
+      viewModel.startNewMeasurement();
+
+      expect(viewModel.profile, _capturedProfile);
+      expect(viewModel.requiresProfile, isFalse);
+    });
+
+    test('bumps the generation so the form can drop its text', () {
+      final before = viewModel.measurementGeneration;
+
+      viewModel.startNewMeasurement();
+
+      expect(viewModel.measurementGeneration, before + 1);
+    });
+  });
+
   group('patient selection', () {
     test('a resolved instance exposes the patient', () {
       viewModel.selectPatient(SelectedPatientByInstance(_patient));
