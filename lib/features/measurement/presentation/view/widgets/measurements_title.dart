@@ -8,22 +8,26 @@ class MeasurementsTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(child: Divider(color: Color.fromRGBO(226, 232, 237, 1))),
+        const Expanded(
+          child: Divider(color: Color.fromRGBO(226, 232, 237, 1), height: 0.1),
+        ),
 
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 10),
           child: Text(
             'MEDICIONES',
             style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1.5,
+              fontSize: 10.0,
+              letterSpacing: 1.7,
+              fontWeight: FontWeight.w500,
               color: primaryColorLight,
             ),
           ),
         ),
 
-        const Expanded(child: Divider(color: Color.fromRGBO(226, 232, 237, 1))),
+        const Expanded(
+          child: Divider(color: Color.fromRGBO(226, 232, 237, 1), height: 0.1),
+        ),
       ],
     );
   }

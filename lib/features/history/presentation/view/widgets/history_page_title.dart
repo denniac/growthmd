@@ -10,9 +10,7 @@ class HistoryPageTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-      sliver: SliverToBoxAdapter(
-        child: const PageTitle(title: 'CONSULTAS RECIENTES'),
-      ),
+      sliver: SliverToBoxAdapter(child: PageTitle(title: title)),
     );
   }
 }

@@ -12,8 +12,8 @@ class PageTitle extends StatelessWidget {
       title,
       style: TextStyle(
         fontSize: 10.0,
-        letterSpacing: 1.5,
-        fontWeight: FontWeight.w600,
+        letterSpacing: 1.7,
+        fontWeight: FontWeight.w500,
         color: primaryColorLight,
       ),
     );
