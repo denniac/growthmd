@@ -40,7 +40,7 @@ class MeasurementInput extends StatelessWidget {
 
         style: const TextStyle(
           fontSize: 24,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           fontFamily: 'JetBrains Mono',
           color: Color(0xFF101820),
         ),

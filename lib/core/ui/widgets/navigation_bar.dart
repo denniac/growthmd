@@ -62,12 +62,21 @@ class _NavigationViewState extends State<NavigationView> {
           indicatorColor: Colors.transparent, // Keeps capsule invisible
           selectedIndex: _currentPageIndex,
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.add), label: 'MEDIR'),
+            NavigationDestination(
+              icon: Icon(Icons.add),
+              label: 'MEDIR',
+              tooltip: '',
+            ),
             NavigationDestination(
               icon: Icon(Icons.radio_button_checked),
               label: 'RESULTADOS',
+              tooltip: '',
             ),
-            NavigationDestination(icon: Icon(Icons.menu), label: 'HISTORIAL'),
+            NavigationDestination(
+              icon: Icon(Icons.menu),
+              label: 'HISTORIAL',
+              tooltip: '',
+            ),
           ],
         ),
       ),
