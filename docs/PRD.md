@@ -66,7 +66,7 @@ The codebase has a working UI shell and a tested WHO read path, but the calculat
 - **No production calculation path.** `GrowthCalculator`, `WhoStandardResolver`, `GrowthResult`, `GrowthPoint` do not exist. The four calculator classes are implemented and unit-tested but never invoked from a view model, repository, or UI.
 - **`ResultsPage` shows raw input only** — patient name, weight, height, head circumference. No percentile, no z-score, no WHO reference band (`results_page.dart:38-43`).
 - **No local persistence.** No `sqflite` / `hive` / `shared_preferences` / `drift` / `isar`. Nothing survives app restart; `MeasurementViewModel` takes no repository dependencies.
-- **No patient create/edit/delete.** `PatientRepository` exposes only `getPatient` / `getPatients` against a bundled `patients.json`.
+- **Patient creation is local.** A new installation starts with an empty roster; `PatientRepository` persists patients created in-app on the device.
 - **No PDF, no QR, no share.** No `pdf` / `printing` / `share_plus` / `qr_flutter` dependencies.
 - **No charts** — no `fl_chart` or equivalent. The BRD's "visualización del rango OMS" is unimplemented.
 - **No auth, network, or subscription** code. `ConsultationMockedRepository` hardcodes the logged-in professional.
@@ -145,7 +145,7 @@ WHO data and licensing (`assets/data/WHO_ATTRIBUTION.md`, C-004); Google Play / 
 
 | ID | Requirement | Traces to |
 | --- | --- | --- |
-| FR-001 | The app can create a patient with name, birth date, and sex (`male`/`female`). | PR-008, RN-003 |
+| FR-001 | The app can create a patient with name, NUIP, birth date, and sex (`male`/`female`). | PR-008, RN-003 |
 | FR-002 | The app can list and open existing patients. | PR-005, BRD §2.3.6 |
 | FR-003 | Every measurement and result is bound to exactly one patient. | RN-003 |
 
@@ -290,7 +290,7 @@ The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscripti
 ## 11. Data and persistence requirements
 
 - A local store holds patients, measurements, and computed results; it survives restart and works offline (FR-018, RN-001, NFR-003).
-- Patients are created in-app (FR-001), not only loaded from the bundled `patients.json` fixture.
+- Patients are created in-app (FR-001) and persisted locally.
 - The birth date is stored per patient and is the sole age input; the age is derived on read and never persisted as a typed value (FR-006, FR-007, §9.7).
 - Local data respects device storage limits (C-002, NFR-004); off-device backup, when added, is protected (C-006, NFR-005).
 - WHO standards are bundled and regenerated only through the Python pipeline; the `scripts/who/` → `assets/data/` copy step is part of the release constraint (§13).
@@ -299,7 +299,7 @@ The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscripti
 
 | ID | Criterion (Given / When / Then) | Covers |
 | --- | --- | --- |
-| AC-001 | Given a new consultation, When the professional creates a patient with name, birth date, and sex, Then the patient is persisted and selectable. | FR-001 |
+| AC-001 | Given a new consultation, When the professional creates a patient with name, NUIP, birth date, and sex, Then the patient is persisted and selectable. | FR-001 |
 | AC-002 | Given a selected patient, When valid measurements are entered, Then they are accepted and bound to that patient. | FR-004, FR-005, FR-003 |
 | AC-003 | Given a patient and a complete measurement set, When calculations run, Then percentile and z-score are produced on-device for each applicable WHO indicator. | FR-009, FR-011, US-002 |
 | AC-004 | Given a measurement at a non-integer age, When calculated, Then LMS values are linearly interpolated from the bracketing WHO rows rather than snapped to the nearest row. | FR-009, §9.1 |

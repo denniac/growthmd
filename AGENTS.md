@@ -33,11 +33,11 @@ Feature-first layout under `lib/`:
 
 ### Measuring a patient
 
-- A WHO percentile needs the child's **sex and age** (`PatientProfile`). A patient resolved from the roster already carries them, so `MeasurementViewModel.profile` derives them from the record (sex from the patient, age from the birth date through `Age.fromDates`). A name typed into the autocomplete that matches nobody carries neither: `requiresProfile` is then true and the view must ask, via `PatientProfileSheet`, before calling `calculatePercentiles`.
+- A WHO percentile needs the child's **sex and age** (`PatientProfile`). A patient resolved from the roster already carries them, so `MeasurementViewModel.profile` derives them from the record (sex from the patient, age from the birth date through `Age.fromDates`). A name typed into the autocomplete that matches nobody carries neither: `requiresProfile` is then true and the view must ask, via `PatientProfileSheet`, for the birth date, sex and NUIP before calling `calculatePercentiles`.
 - Never default the sex. Picking one silently scores the child against the wrong reference; the sheet starts unselected and blocks submission until it is chosen.
 - **The age is never typed, only derived from the birth date.** A typed age such as "8 months" hides up to a month of uncertainty and the WHO tables move by month, so a rounded input scores the child against the wrong band. `PatientProfileSheet` therefore captures a **birth date** with a `showDatePicker` bounded to `PatientProfile.maxMonths` (60) back through today, shows the derived age read-only next to it, and builds the profile with `PatientProfile.fromBirthDate`. Do not reintroduce an age field or a month stepper.
 - `MeasurementViewModel.calculatePercentiles()` is the only entry point to the calculation. It returns a `GrowthCalculation`: navigate to the results only on `GrowthCalculationSuccess`, show `GrowthCalculationFailure.message` otherwise. A failed round clears `_result` so a stale percentile is never read as the answer for the current measurements.
-- **A free-text patient becomes a record on their first round.** The profile sheet collects the birth date and sex, and the successful calculation registers the name through `PatientRepository.createPatient`, so every saved measurement is bound to exactly one patient (FR-003). The roster is reloaded after success so the autocomplete offers the new patient immediately.
+- **A free-text patient becomes a record on their first round.** The profile sheet collects the NUIP, birth date and sex, and the successful calculation registers the patient through `PatientRepository.createPatient`, so every saved measurement is bound to exactly one patient (FR-003). The roster is reloaded after success so the autocomplete offers the new patient immediately.
 - **A failed save never hides a valid result.** `calculatePercentiles()` reports the WHO answer even when the store fails; `persistenceError` carries the message the view shows as a snackbar, and `openRecord` restores a saved round without recalculating it against newer standards.
 
 ### Reporting a result
@@ -84,7 +84,7 @@ Feature-first layout under `lib/`:
 
 ## Mock data
 
-- Patients are seeded from `assets/data/patients.json` (integer IDs starting at `1000000001`, ISO `birthDate`, `sex`=`male|female`): `PatientLocalDeviceRepository` copies the bundle into `LocalStore` on first read, then the store is the source of truth and new patients are appended there. Consultations (`ConsultationMockedRepository`) remain generated mock data but no longer feed the history.
+- Patient rosters start empty on a new installation. `PatientLocalDeviceRepository` stores in-app records in `LocalStore` (integer IDs starting at `1000000001`, ISO `birthDate`, `sex`=`male|female`). Consultations (`ConsultationMockedRepository`) remain generated mock data but no longer feed the history.
 - Measurements are saved as JSON under `growthmd.measurements.v1`, with the record's id, patient id, raw readings and the full `GrowthResult` it produced. `getAll()` is newest first; `getForPatient()` is oldest first for the trajectory.
 
 ## Agent skills

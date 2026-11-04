@@ -64,6 +64,7 @@ class _PatientSelectionLayoutState extends State<PatientSelectionLayout> {
     try {
       final patient = await context.read<PatientViewModel>().createPatient(
         fullName: draft.fullName,
+        nuip: draft.nuip,
         birthDate: draft.birthDate,
         sex: draft.sex,
       );

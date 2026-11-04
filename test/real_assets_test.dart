@@ -9,12 +9,8 @@ import 'package:growthmd/features/measurement/domain/entities/growth_indicator.d
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
-import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
-import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_data_builder.dart';
-
-import 'support/fake_local_store.dart';
 
 /// These tests deliberately use the real adapters and the real `rootBundle`
 /// instead of fakes.
@@ -25,43 +21,6 @@ import 'support/fake_local_store.dart';
 /// is the guard against that.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  group('the bundled patients asset', () {
-    late PatientRepository repository;
-
-    setUp(
-      () => repository = PatientLocalDeviceRepository(store: FakeLocalStore()),
-    );
-
-    test('is declared, readable and parses', () async {
-      final patients = await repository.getPatients();
-
-      expect(patients, isNotEmpty);
-    });
-
-    test('every entry has the fields the UI needs', () async {
-      final patients = await repository.getPatients();
-
-      for (final patient in patients) {
-        expect(patient.id, isNot(0));
-        expect(patient.fullName, isNotEmpty);
-        expect(patient.birthDate.year, greaterThan(1900));
-        expect(patient.sex, isIn(Sex.values));
-      }
-    });
-
-    test('resolves a single patient by id', () async {
-      final patients = await repository.getPatients();
-
-      final found = await repository.getPatient(patients.first.id);
-
-      expect(found.id, patients.first.id);
-    });
-
-    test('a missing id raises a typed failure, not an empty patient', () async {
-      await expectLater(repository.getPatient(1), throwsA(isA<Exception>()));
-    });
-  });
 
   group('the bundled WHO standards asset', () {
     late WhoStandardRepository repository;

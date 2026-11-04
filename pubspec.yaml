@@ -27,7 +27,6 @@ flutter:
 
   assets:
     - assets/data/who_standards.min.json
-    - assets/data/patients.json
 
   fonts:
     - family: "DM Sans"

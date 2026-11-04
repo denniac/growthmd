@@ -150,7 +150,9 @@ class _PatientAutocompleteState extends State<PatientAutocomplete> {
                         ),
                       ),
                       subtitle: Text(
-                        '${patient.idType.name.toUpperCase()}: ${patient.id}',
+                        patient.nuip.isEmpty
+                            ? 'NUIP no registrado'
+                            : 'NUIP: ${patient.nuip}',
                         style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFF71808C),

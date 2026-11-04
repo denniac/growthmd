@@ -51,27 +51,28 @@ class MeasurementPage extends StatelessWidget {
     _calculatePercentiles(context);
   }
 
-  /// Asks for the age and the sex of a patient who is not in the roster, then
+  /// Asks for the NUIP and demographics of a patient outside the roster, then
   /// runs the calculation with them.
   Future<void> _confirmProfile(BuildContext context) async {
     final viewModel = context.read<MeasurementViewModel>();
 
-    final profile = await showModalBottomSheet<PatientProfile>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      sheetAnimationStyle: AnimationStyle(
-        duration: const Duration(milliseconds: 500),
-        reverseDuration: const Duration(milliseconds: 250),
-      ),
-      builder: (context) => PatientProfileSheet(
-        patientLabel: viewModel.patientLabel ?? 'Paciente Anónimo',
-      ),
-    );
+    final captured =
+        await showModalBottomSheet<({PatientProfile profile, String nuip})>(
+          context: context,
+          showDragHandle: true,
+          isScrollControlled: true,
+          sheetAnimationStyle: AnimationStyle(
+            duration: const Duration(milliseconds: 500),
+            reverseDuration: const Duration(milliseconds: 250),
+          ),
+          builder: (context) => PatientProfileSheet(
+            patientLabel: viewModel.patientLabel ?? 'Paciente Anónimo',
+          ),
+        );
 
-    if (profile == null) return;
+    if (captured == null) return;
 
-    viewModel.captureProfile(profile);
+    viewModel.captureProfile(captured.profile, nuip: captured.nuip);
 
     if (context.mounted) _calculatePercentiles(context);
   }

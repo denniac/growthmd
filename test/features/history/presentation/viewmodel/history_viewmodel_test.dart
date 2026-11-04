@@ -98,6 +98,7 @@ class _FakePatientRepository implements PatientRepository {
   @override
   Future<Patient> createPatient({
     required String fullName,
+    required String nuip,
     required DateTime birthDate,
     required Sex sex,
   }) => throw UnimplementedError('not used by the history');

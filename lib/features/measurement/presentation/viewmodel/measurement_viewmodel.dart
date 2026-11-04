@@ -116,6 +116,7 @@ class MeasurementViewModel extends ChangeNotifier {
   Measurements? _measurements;
   MeasurementValidation? _lastValidation;
   PatientProfile? _capturedProfile;
+  String? _capturedNuip;
   GrowthResult? _result;
   List<GrowthPoint> _trajectory = const [];
   String? _persistenceError;
@@ -192,6 +193,7 @@ class MeasurementViewModel extends ChangeNotifier {
     // Demographics belong to a specific patient, so a new selection discards
     // whatever was captured for the previous one.
     _capturedProfile = null;
+    _capturedNuip = null;
     _trajectory = const [];
     _persistenceError = null;
 
@@ -201,16 +203,18 @@ class MeasurementViewModel extends ChangeNotifier {
   void clearPatient() {
     _selectedPatient = null;
     _capturedProfile = null;
+    _capturedNuip = null;
     _trajectory = const [];
     _persistenceError = null;
 
     notifyListeners();
   }
 
-  /// Records the age and the sex supplied for a patient who is not in the
-  /// roster, which is what makes a calculation possible for them.
-  void captureProfile(PatientProfile profile) {
+  /// Records demographics and the NUIP supplied for a patient outside the
+  /// roster, enabling calculation and subsequent local registration.
+  void captureProfile(PatientProfile profile, {required String nuip}) {
     _capturedProfile = profile;
+    _capturedNuip = nuip.trim();
 
     notifyListeners();
   }
@@ -463,6 +467,7 @@ class MeasurementViewModel extends ChangeNotifier {
 
     final created = await repository.createPatient(
       fullName: name,
+      nuip: _capturedNuip ?? '',
       birthDate: result.profile.birthDate,
       sex: result.profile.sex,
     );

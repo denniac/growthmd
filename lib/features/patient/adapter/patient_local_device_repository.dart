@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart' show DateUtils;
-import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:growthmd/core/storage/local_store.dart';
 import 'package:growthmd/features/patient/adapter/models/patient_json.dart';
 import 'package:growthmd/features/patient/application/exceptions.dart';
@@ -9,25 +8,15 @@ import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 
 /// The patient roster, kept on the device.
-///
-/// The bundled fixture is a seed, not the roster itself: the first read copies
-/// it into the local store, and from then on every patient - seeded or created
-/// in the app - lives in the same list and survives a restart. Storing the seed
-/// instead of merging it on every read means a patient created in the app can
-/// never displace one that came with the fixture.
 class PatientLocalDeviceRepository implements PatientRepository {
   PatientLocalDeviceRepository({
     required this.store,
-    AssetBundle? bundle,
     this.clock = DateTime.now,
-  }) : bundle = bundle ?? rootBundle;
+  });
 
   static const String _storageKey = 'growthmd.patients.v1';
 
-  static const String _seedAsset = 'assets/data/patients.json';
-
   final LocalStore store;
-  final AssetBundle bundle;
   final DateTime Function() clock;
 
   @override
@@ -49,13 +38,19 @@ class PatientLocalDeviceRepository implements PatientRepository {
   @override
   Future<Patient> createPatient({
     required String fullName,
+    required String nuip,
     required DateTime birthDate,
     required Sex sex,
   }) async {
     final name = fullName.trim();
+    final normalizedNuip = nuip.trim();
 
     if (name.isEmpty) {
       throw ArgumentError.value(fullName, 'fullName', 'The name is required.');
+    }
+
+    if (normalizedNuip.isEmpty) {
+      throw ArgumentError.value(nuip, 'nuip', 'The NUIP is required.');
     }
 
     final birth = DateUtils.dateOnly(birthDate);
@@ -73,6 +68,7 @@ class PatientLocalDeviceRepository implements PatientRepository {
     final patient = Patient(
       id: _nextId(patients),
       fullName: name,
+      nuip: normalizedNuip,
       birthDate: birth,
       sex: sex,
     );
@@ -82,18 +78,15 @@ class PatientLocalDeviceRepository implements PatientRepository {
     return patient;
   }
 
-  /// The first read seeds the local store from the bundled fixture. After that
-  /// the store is the single source of truth, including a deliberately emptied
-  /// roster.
+  /// Initializes an empty roster on first read; afterward the store is the
+  /// single source of truth, including a deliberately emptied roster.
   Future<List<Patient>> _readPatients() async {
     final raw = await store.read(_storageKey);
 
     if (raw == null) {
-      final seeded = await _readSeed();
+      await _writePatients(const []);
 
-      await _writePatients(seeded);
-
-      return seeded;
+      return const [];
     }
 
     try {
@@ -116,28 +109,6 @@ class PatientLocalDeviceRepository implements PatientRepository {
     }
   }
 
-  Future<List<Patient>> _readSeed() async {
-    try {
-      final response = await bundle.loadString(_seedAsset);
-      final decoded = jsonDecode(response);
-
-      if (decoded is! List) {
-        throw const FormatException('The seeded roster is not a list.');
-      }
-
-      return decoded
-          .map(
-            (entry) =>
-                PatientJson.fromJson(Map<String, dynamic>.from(entry as Map)),
-          )
-          .toList();
-    } on Object catch (error) {
-      throw PatientStorageException(
-        'The bundled patient roster could not be read: $error',
-      );
-    }
-  }
-
   Future<void> _writePatients(List<Patient> patients) async {
     try {
       final encoded = jsonEncode(
@@ -152,9 +123,7 @@ class PatientLocalDeviceRepository implements PatientRepository {
     }
   }
 
-  /// Keeps the ten-digit namespace the fixture uses, so a created patient is
-  /// distinguishable from a missing one at a glance and from the seeded ones by
-  /// its position in the roster.
+  /// Starts patient IDs in a ten-digit namespace.
   static int _nextId(List<Patient> patients) {
     if (patients.isEmpty) return 1000000001;
 

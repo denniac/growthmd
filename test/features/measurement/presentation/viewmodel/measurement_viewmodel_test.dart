@@ -37,6 +37,8 @@ final _capturedProfile = PatientProfile(
   measurementDate: DateTime.utc(2025, 1, 1),
 );
 
+const _capturedNuip = '0012345678';
+
 void main() {
   late MeasurementViewModel viewModel;
 
@@ -236,7 +238,7 @@ void main() {
 
     test('keeps the profile captured for a patient outside the roster', () {
       viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
-      viewModel.captureProfile(_capturedProfile);
+      viewModel.captureProfile(_capturedProfile, nuip: _capturedNuip);
 
       viewModel.startNewMeasurement();
 
@@ -295,7 +297,7 @@ void main() {
 
     test('selecting a patient drops the demographics captured for another', () {
       viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
-      viewModel.captureProfile(_capturedProfile);
+      viewModel.captureProfile(_capturedProfile, nuip: _capturedNuip);
       expect(viewModel.profile, _capturedProfile);
 
       viewModel.selectPatient(SelectedPatientByInstance(_patient));
@@ -309,7 +311,7 @@ void main() {
 
     test('clearing the selection drops the captured demographics', () {
       viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
-      viewModel.captureProfile(_capturedProfile);
+      viewModel.captureProfile(_capturedProfile, nuip: _capturedNuip);
 
       viewModel.clearPatient();
 
@@ -351,7 +353,7 @@ void main() {
     test('a captured profile is exposed as captured', () {
       viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
 
-      viewModel.captureProfile(_capturedProfile);
+      viewModel.captureProfile(_capturedProfile, nuip: _capturedNuip);
 
       expect(viewModel.requiresProfile, isFalse);
       expect(viewModel.profile, _capturedProfile);
@@ -361,7 +363,7 @@ void main() {
       var notifications = 0;
       viewModel.addListener(() => notifications++);
 
-      viewModel.captureProfile(_capturedProfile);
+      viewModel.captureProfile(_capturedProfile, nuip: _capturedNuip);
 
       expect(notifications, 1);
     });
@@ -380,7 +382,7 @@ void main() {
           ),
         ),
       );
-      viewModel.captureProfile(_capturedProfile);
+      viewModel.captureProfile(_capturedProfile, nuip: _capturedNuip);
 
       expect(viewModel.profile, _capturedProfile);
     });
@@ -408,7 +410,7 @@ void main() {
 
     test('works for a patient who confirmed their age and sex', () async {
       viewModel.selectPatient(const SelectedPatientByName('Sin Registro'));
-      viewModel.captureProfile(_capturedProfile);
+      viewModel.captureProfile(_capturedProfile, nuip: _capturedNuip);
 
       final calculation = await viewModel.calculatePercentiles();
 

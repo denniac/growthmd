@@ -1,6 +1,53 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
+
+class NuipField extends StatelessWidget {
+  const NuipField({super.key, required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      key: const Key('patient_nuip_field'),
+      controller: controller,
+      keyboardType: TextInputType.number,
+      textInputAction: TextInputAction.next,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFF101820),
+      ),
+      decoration: InputDecoration(
+        labelText: 'NUIP DEL NIÑO',
+        labelStyle: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.4,
+          color: Color.fromRGBO(100, 116, 139, 1),
+        ),
+        filled: true,
+        fillColor: const Color(0xFFFAFBFC),
+        contentPadding: const EdgeInsets.all(14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFFE1E7EC)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFFE1E7EC)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFF206B7B), width: 1.5),
+        ),
+      ),
+    );
+  }
+}
 
 /// The birth date as a read-only field: the date is picked from a calendar and
 /// the age beside it is derived from that date, never typed.
