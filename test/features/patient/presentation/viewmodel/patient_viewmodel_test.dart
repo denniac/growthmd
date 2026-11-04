@@ -15,11 +15,13 @@ final _bruno = _patient(1000000002, 'Bruno Diaz', sex: Sex.male);
 final _carla = _patient(1000000003, 'Carla Nunez');
 
 class _FakePatientRepository implements PatientRepository {
-  _FakePatientRepository({this.result = const [], this.error});
+  _FakePatientRepository({List<Patient> result = const [], this.error})
+    : _stored = [...result];
 
-  final List<Patient> result;
+  final List<Patient> _stored;
   final Object? error;
   int calls = 0;
+  int creates = 0;
 
   @override
   Future<Patient> getPatient(int id) =>
@@ -29,7 +31,27 @@ class _FakePatientRepository implements PatientRepository {
   Future<List<Patient>> getPatients() async {
     calls++;
     if (error != null) throw error!;
-    return result;
+    return List.unmodifiable(_stored);
+  }
+
+  @override
+  Future<Patient> createPatient({
+    required String fullName,
+    required DateTime birthDate,
+    required Sex sex,
+  }) async {
+    creates++;
+
+    final patient = Patient(
+      id: 1000000000 + creates,
+      fullName: fullName,
+      birthDate: birthDate,
+      sex: sex,
+    );
+
+    _stored.add(patient);
+
+    return patient;
   }
 }
 
@@ -112,6 +134,25 @@ void main() {
 
       // The fake keeps failing, but the retry must have been attempted.
       expect(repository.calls, 2);
+    });
+  });
+
+  group('createPatient', () {
+    test('registers the patient and adds it to the loaded roster', () async {
+      final repository = _FakePatientRepository(result: [_ana]);
+      final viewModel = PatientViewModel(repository);
+      await viewModel.loadPatients();
+
+      final created = await viewModel.createPatient(
+        fullName: 'Diego Soto',
+        birthDate: DateTime.utc(2024, 8, 10),
+        sex: Sex.male,
+      );
+
+      expect(created.fullName, 'Diego Soto');
+      expect(created.sex, Sex.male);
+      expect(viewModel.patients, [_ana, created]);
+      expect(repository.creates, 1);
     });
   });
 

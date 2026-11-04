@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/presentation/widgets/growth_chart/growth_chart.dart';
@@ -16,7 +17,15 @@ import 'package:provider/provider.dart';
 class GrowthChartSection extends StatefulWidget {
   final GrowthResult result;
 
-  const GrowthChartSection({super.key, required this.result});
+  /// The patient's saved points, oldest first. It is what turns the single
+  /// round into a trajectory when the history holds more than one.
+  final List<GrowthPoint> trajectory;
+
+  const GrowthChartSection({
+    super.key,
+    required this.result,
+    this.trajectory = const [],
+  });
 
   @override
   State<GrowthChartSection> createState() => _GrowthChartSectionState();
@@ -33,7 +42,8 @@ class _GrowthChartSectionState extends State<GrowthChartSection> {
   void didUpdateWidget(GrowthChartSection oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (!identical(oldWidget.result, widget.result)) {
+    if (!identical(oldWidget.result, widget.result) ||
+        !identical(oldWidget.trajectory, widget.trajectory)) {
       _showCurvesOf(widget.result);
     }
   }
@@ -48,7 +58,12 @@ class _GrowthChartSectionState extends State<GrowthChartSection> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      unawaited(context.read<GrowthChartViewModel>().show(result));
+      unawaited(
+        context.read<GrowthChartViewModel>().show(
+          result,
+          trajectory: widget.trajectory,
+        ),
+      );
     });
   }
 

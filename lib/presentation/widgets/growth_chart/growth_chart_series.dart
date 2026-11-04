@@ -43,11 +43,21 @@ enum GrowthChartConvention {
   };
 
   /// How thick the line is, or zero for the point that has no line.
+  ///
+  /// The child is a dot for a single round; once the history has more than one
+  /// measurement the same convention joins them, because the trajectory is the
+  /// reason the history is read.
   double get strokeWidth => switch (this) {
     GrowthChartConvention.p50 => 2.8,
     GrowthChartConvention.patient => 0,
     _ => 2,
   };
+
+  /// The stroke this convention draws for [data].
+  double strokeWidthFor(GrowthChartData data) =>
+      this == GrowthChartConvention.patient && data.patientTrajectory.length > 1
+      ? 2
+      : strokeWidth;
 
   /// The child's own measurement is a single round marker.
   bool get isDot => this == GrowthChartConvention.patient;
@@ -59,7 +69,10 @@ enum GrowthChartConvention {
     GrowthChartConvention.p50 => data.p50,
     GrowthChartConvention.p85 => data.p85,
     GrowthChartConvention.p97 => data.p97,
-    GrowthChartConvention.patient => [?data.patient],
+    GrowthChartConvention.patient =>
+      data.patientTrajectory.isNotEmpty
+          ? data.patientTrajectory
+          : [?data.patient],
   };
 
   /// The dash the bands are drawn with, in pixels, shared by the chart and by

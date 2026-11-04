@@ -105,7 +105,10 @@ class ResultsPage extends StatelessWidget {
                   sliver: SliverToBoxAdapter(
                     child: SizedBox(
                       height: 360,
-                      child: GrowthChartSection(result: result),
+                      child: GrowthChartSection(
+                        result: result,
+                        trajectory: viewModel.trajectory,
+                      ),
                     ),
                   ),
                 ),

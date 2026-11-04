@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/core/di/injection.dart';
-import 'package:growthmd/features/consultation/application/consultation_repository.dart';
-import 'package:growthmd/features/consultation/domain/consultation.dart';
-import 'package:growthmd/features/consultation/domain/professional.dart';
 import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
+import 'package:growthmd/features/measurement/application/measurement_repository.dart';
 import 'package:growthmd/features/measurement/domain/entities/age.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
+import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
+import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/presentation/view/measurement_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
@@ -31,34 +32,63 @@ final _patient = Patient(
 );
 
 class _FakePatientRepository implements PatientRepository {
+  final List<Patient> _patients = [_patient];
+  int _nextId = 1000000002;
+
   @override
   Future<Patient> getPatient(int id) =>
       throw UnimplementedError('not used here');
 
   @override
-  Future<List<Patient>> getPatients() async => [_patient];
+  Future<List<Patient>> getPatients() async => List.unmodifiable(_patients);
+
+  @override
+  Future<Patient> createPatient({
+    required String fullName,
+    required DateTime birthDate,
+    required Sex sex,
+  }) async {
+    final patient = Patient(
+      id: _nextId++,
+      fullName: fullName,
+      birthDate: birthDate,
+      sex: sex,
+    );
+
+    _patients.add(patient);
+
+    return patient;
+  }
 }
 
-class _FakeConsultationRepository implements ConsultationRepository {
-  @override
-  Future<List<Consultation>> getRecentConsultations(int limit) async => [
-    Consultation(
-      patient: _patient,
-      professional: Professional(
-        id: 1,
-        fullName: 'Dr. House',
-        birthDate: DateTime.utc(1980, 1, 1),
-      ),
-      consultationDate: DateTime.utc(2025, 6, 15, 14, 30),
-      age: '14 meses',
-      weight: '7.4 kg',
-      status: PatientConsultationStatus.normal,
-    ),
-  ];
+class _FakeMeasurementRepository implements MeasurementRepository {
+  final List<MeasurementRecord> _records = [];
+  int _nextId = 1;
 
   @override
-  Future<Professional> getLoggedInProfessional() async =>
-      throw UnimplementedError('not used here');
+  Future<MeasurementRecord> save({
+    required int patientId,
+    required Measurements measurements,
+    required GrowthResult result,
+  }) async {
+    final record = MeasurementRecord(
+      id: 'record-${_nextId++}',
+      patientId: patientId,
+      measurements: measurements,
+      result: result,
+    );
+
+    _records.add(record);
+
+    return record;
+  }
+
+  @override
+  Future<List<MeasurementRecord>> getAll() async => _records.reversed.toList();
+
+  @override
+  Future<List<MeasurementRecord>> getForPatient(int patientId) async =>
+      _records.where((record) => record.patientId == patientId).toList();
 }
 
 /// The calculate button sits below the fold on the default test surface, so
@@ -143,19 +173,27 @@ Future<void> _enterMeasurements(
 void main() {
   setUp(() {
     getIt.reset();
+
+    final patientRepository = _FakePatientRepository();
+    final measurementRepository = _FakeMeasurementRepository();
+
     // Registered as singletons so the test can reach the exact instances the
     // provider tree hands to the pages; a factory would mint a second copy.
     getIt.registerSingleton<PatientViewModel>(
-      PatientViewModel(_FakePatientRepository()),
+      PatientViewModel(patientRepository),
     );
     getIt.registerSingleton<MeasurementViewModel>(
-      MeasurementViewModel(GrowthCalculator(FakeWhoStandardRepository())),
+      MeasurementViewModel(
+        GrowthCalculator(FakeWhoStandardRepository()),
+        patientRepository: patientRepository,
+        measurementRepository: measurementRepository,
+      ),
     );
     getIt.registerSingleton<GrowthChartViewModel>(
       GrowthChartViewModel(GrowthCurveCalculator(FakeWhoStandardRepository())),
     );
     getIt.registerSingleton<HistoryViewModel>(
-      HistoryViewModel(_FakeConsultationRepository()),
+      HistoryViewModel(measurementRepository, patientRepository),
     );
   });
 
@@ -186,7 +224,7 @@ void main() {
     );
   });
 
-  testWidgets('the history tab loads and renders the consultation', (
+  testWidgets('the history tab starts with an explicit empty state', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -194,8 +232,28 @@ void main() {
     await tester.tap(find.text('HISTORIAL'));
     await tester.pumpAndSettle();
 
-    expect(find.text('CONSULTAS RECIENTES'), findsOneWidget);
+    expect(find.text('Todavía no hay mediciones.'), findsOneWidget);
+  });
+
+  testWidgets('a calculated round is saved and listed in the history', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    getIt<MeasurementViewModel>().selectPatient(
+      SelectedPatientByInstance(_patient),
+    );
+    await tester.pumpAndSettle();
+
+    await _enterMeasurements(tester);
+    await _tapCalculate(tester);
+
+    await tester.tap(find.text('HISTORIAL'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('MEDICIONES RECIENTES'), findsOneWidget);
     expect(find.text('Ana Ruiz'), findsOneWidget);
+    expect(find.text('7.2 kg · 68 cm'), findsOneWidget);
     expect(find.text('NORMAL'), findsOneWidget);
   });
 

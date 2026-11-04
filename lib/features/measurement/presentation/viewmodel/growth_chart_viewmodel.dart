@@ -40,6 +40,7 @@ class GrowthChartViewModel extends ChangeNotifier {
   chart.GrowthChartIndicator _selected = chart.GrowthChartIndicator.weight;
   chart.GrowthChartData? _data;
   GrowthResult? _result;
+  List<GrowthPoint> _trajectory = const [];
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -64,12 +65,21 @@ class GrowthChartViewModel extends ChangeNotifier {
 
   /// Reads the curves of [result]'s child.
   ///
-  /// Safe to call on every build of the section: the standards are read again
-  /// only when the round or the indicator on display actually changed.
-  Future<void> show(GrowthResult result) async {
-    if (identical(_result, result) && _errorMessage == null) return;
+  /// [trajectory] is every saved point of the same child, oldest first. The
+  /// reference curve is the same whichever round is opened, so it is read again
+  /// only when the round, the trajectory or the indicator changed.
+  Future<void> show(
+    GrowthResult result, {
+    List<GrowthPoint> trajectory = const [],
+  }) async {
+    if (identical(_result, result) &&
+        identical(_trajectory, trajectory) &&
+        _errorMessage == null) {
+      return;
+    }
 
     _result = result;
+    _trajectory = trajectory;
 
     await _load();
   }
@@ -132,6 +142,7 @@ class GrowthChartViewModel extends ChangeNotifier {
           indicator: _selected,
           rows: curve.rows,
           patient: _patientPoint(result, whoIndicator),
+          trajectory: _trajectoryPoints(whoIndicator),
         ),
         errorMessage: null,
       );
@@ -159,15 +170,40 @@ class GrowthChartViewModel extends ChangeNotifier {
   }
 
   /// The last month the chart has to cover: the default range, widened when the
-  /// child is older than it so their own point stays inside the axes.
-  static int _lastMonth(GrowthResult result, GrowthIndicator indicator) {
-    final patient = _pointFor(result, indicator);
+  /// child is older than it so their own points stay inside the axes.
+  int _lastMonth(GrowthResult result, GrowthIndicator indicator) {
     final defaultMonths = GrowthChartDataBuilder.defaultMaxMonths.ceil();
 
-    return math.max(
-      defaultMonths,
-      patient == null ? 0 : patient.referencePosition.ceil(),
-    );
+    var last = math.max(defaultMonths, _currentPointMonth(result, indicator));
+
+    for (final point in _trajectory) {
+      if (point.indicator != indicator) continue;
+
+      last = math.max(last, point.referencePosition.ceil());
+    }
+
+    return last;
+  }
+
+  static int _currentPointMonth(
+    GrowthResult result,
+    GrowthIndicator indicator,
+  ) {
+    final point = _pointFor(result, indicator);
+
+    return point == null ? 0 : point.referencePosition.ceil();
+  }
+
+  /// Every saved point of [indicator] in the chart's shape, oldest first.
+  List<chart.GrowthPoint> _trajectoryPoints(GrowthIndicator indicator) {
+    return [
+      for (final point in _trajectory)
+        if (point.indicator == indicator)
+          chart.GrowthPoint(
+            ageMonths: point.referencePosition,
+            value: point.value,
+          ),
+    ];
   }
 
   /// The child's own point for [indicator], or null when the round did not

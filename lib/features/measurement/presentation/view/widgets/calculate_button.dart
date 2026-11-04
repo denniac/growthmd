@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 
 class CalculateButton extends StatelessWidget {
-  const CalculateButton({super.key, required this.onPressed});
+  const CalculateButton({
+    super.key,
+    required this.onPressed,
+    this.label = 'Calcular percentiles →',
+  });
 
   final VoidCallback? onPressed;
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +30,9 @@ class CalculateButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        child: const Text(
-          'Calcular percentiles →',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
     );

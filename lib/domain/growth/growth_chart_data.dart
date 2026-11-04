@@ -18,6 +18,13 @@ class GrowthChartData {
 
   final GrowthPoint? patient;
 
+  /// Every saved measurement of the child on this indicator, oldest first.
+  ///
+  /// A single round is one dot; two or more are joined into the child's own
+  /// trajectory, which is what the history is read for. It is empty when the
+  /// child has not been measured for this indicator.
+  final List<GrowthPoint> patientTrajectory;
+
   /// The last month the X axis covers, which is always at least the end of the
   /// curve and past the patient's own age, so a measurement is never plotted
   /// outside the chart.
@@ -49,6 +56,7 @@ class GrowthChartData {
     required this.minValue,
     required this.maxValue,
     this.patient,
+    this.patientTrajectory = const [],
   });
 }
 

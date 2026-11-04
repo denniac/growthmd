@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:growthmd/core/logging/app_logger.dart';
 import 'package:growthmd/features/measurement/application/exceptions.dart';
+import 'package:growthmd/features/measurement/application/measurement_repository.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
+import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
+import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 
 /// Which measurement input a validation failure points at, so the view can
@@ -88,9 +92,21 @@ class GrowthCalculationFailure extends GrowthCalculation {
 /// navigation shell, which meant the results tab silently lost them whenever
 /// it was reached by tapping the tab rather than by calculating.
 class MeasurementViewModel extends ChangeNotifier {
-  MeasurementViewModel(this._calculator, {this.clock = DateTime.now});
+  MeasurementViewModel(
+    this._calculator, {
+    this.clock = DateTime.now,
+    this.patientRepository,
+    this.measurementRepository,
+  });
 
   final GrowthCalculator _calculator;
+
+  /// Registers a patient that was typed into the autocomplete but is not in the
+  /// roster yet, so a round can always be saved against a real patient.
+  final PatientRepository? patientRepository;
+
+  /// Persists a calculated round and reads back the child's trajectory.
+  final MeasurementRepository? measurementRepository;
 
   /// Source of "today" for the age derived from a birth date. Injectable so a
   /// test can pin the measurement date instead of moving with the wall clock.
@@ -101,6 +117,8 @@ class MeasurementViewModel extends ChangeNotifier {
   MeasurementValidation? _lastValidation;
   PatientProfile? _capturedProfile;
   GrowthResult? _result;
+  List<GrowthPoint> _trajectory = const [];
+  String? _persistenceError;
   bool _isCalculating = false;
 
   /// The patient resolved from the roster, if any. A free-text name that was
@@ -148,6 +166,23 @@ class MeasurementViewModel extends ChangeNotifier {
   /// results tab between the empty state and the result.
   bool get hasResult => _result != null;
 
+  /// Every saved point of the patient being measured, oldest first.
+  ///
+  /// A single round is one point; the chart reads this list to draw the child's
+  /// trajectory when the history holds several rounds.
+  List<GrowthPoint> get trajectory => _trajectory;
+
+  /// Why the last calculated round could not be saved, written to be shown
+  /// as-is. The result itself is still valid and stays on screen.
+  String? get persistenceError => _persistenceError;
+
+  void clearPersistenceError() {
+    if (_persistenceError == null) return;
+
+    _persistenceError = null;
+    notifyListeners();
+  }
+
   /// True while the WHO standards are being read.
   bool get isCalculating => _isCalculating;
 
@@ -157,6 +192,8 @@ class MeasurementViewModel extends ChangeNotifier {
     // Demographics belong to a specific patient, so a new selection discards
     // whatever was captured for the previous one.
     _capturedProfile = null;
+    _trajectory = const [];
+    _persistenceError = null;
 
     notifyListeners();
   }
@@ -164,6 +201,8 @@ class MeasurementViewModel extends ChangeNotifier {
   void clearPatient() {
     _selectedPatient = null;
     _capturedProfile = null;
+    _trajectory = const [];
+    _persistenceError = null;
 
     notifyListeners();
   }
@@ -241,6 +280,8 @@ class MeasurementViewModel extends ChangeNotifier {
     _measurements = null;
     _lastValidation = null;
     _result = null;
+    _trajectory = const [];
+    _persistenceError = null;
     notifyListeners();
   }
 
@@ -263,6 +304,8 @@ class MeasurementViewModel extends ChangeNotifier {
     _measurements = null;
     _lastValidation = null;
     _result = null;
+    _trajectory = const [];
+    _persistenceError = null;
     _measurementGeneration++;
     notifyListeners();
   }
@@ -301,6 +344,8 @@ class MeasurementViewModel extends ChangeNotifier {
 
       _result = result;
 
+      await _persistRound(measurements: measurements, result: result);
+
       return GrowthCalculationSuccess(result);
     } on WhoStandardsException catch (error, stackTrace) {
       // An age outside the published coverage is a clinical fact about the
@@ -331,6 +376,129 @@ class MeasurementViewModel extends ChangeNotifier {
       _isCalculating = false;
       notifyListeners();
     }
+  }
+
+  /// Opens a round that was already saved, so the history can show its result
+  /// and the chart can draw the patient's trajectory around it.
+  ///
+  /// The result is read as it was stored: opening a past round never re-scores
+  /// it against current standards, because a saved percentile is a record of
+  /// what was reported to the family.
+  Future<void> openRecord({
+    required Patient patient,
+    required MeasurementRecord record,
+  }) async {
+    _selectedPatient = SelectedPatientByInstance(patient);
+    _capturedProfile = null;
+    _measurements = record.measurements;
+    _lastValidation = null;
+    _result = record.result;
+    _persistenceError = null;
+
+    notifyListeners();
+
+    await _loadTrajectory(patient.id);
+  }
+
+  /// Saves the round and refreshes the trajectory when a store is wired.
+  ///
+  /// A failure is reported through [persistenceError] rather than thrown: the
+  /// percentiles are a valid answer even when the device could not keep them,
+  /// and hiding them would punish the professional for a storage fault.
+  Future<void> _persistRound({
+    required Measurements measurements,
+    required GrowthResult result,
+  }) async {
+    final repository = measurementRepository;
+
+    if (repository == null) return;
+
+    _persistenceError = null;
+
+    try {
+      final owner = await _patientForPersistence(result);
+
+      if (owner == null) {
+        _persistenceError =
+            'La medición se calculó, pero no se pudo asociar a un paciente '
+            'para guardarla en el historial.';
+
+        return;
+      }
+
+      await repository.save(
+        patientId: owner.id,
+        measurements: measurements,
+        result: result,
+      );
+
+      _trajectory = _pointsOf(await repository.getForPatient(owner.id));
+    } on Object catch (error, stackTrace) {
+      logger.e(
+        'Failed to persist the measurement round: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      _persistenceError =
+          'La medición se calculó, pero no se pudo guardar en el historial.';
+    }
+  }
+
+  /// The patient the round belongs to: the resolved record, or one registered
+  /// from the profile the professional just confirmed.
+  ///
+  /// A patient typed into the autocomplete becomes a real record on their first
+  /// round, so FR-003 holds - every measurement belongs to exactly one patient -
+  /// instead of a round existing only in the session.
+  Future<Patient?> _patientForPersistence(GrowthResult result) async {
+    final resolved = patient;
+
+    if (resolved != null) return resolved;
+
+    final repository = patientRepository;
+    final name = patientLabel?.trim();
+
+    if (repository == null || name == null || name.isEmpty) return null;
+
+    final created = await repository.createPatient(
+      fullName: name,
+      birthDate: result.profile.birthDate,
+      sex: result.profile.sex,
+    );
+
+    _selectedPatient = SelectedPatientByInstance(created);
+    _capturedProfile = null;
+
+    return created;
+  }
+
+  Future<void> _loadTrajectory(int patientId) async {
+    final repository = measurementRepository;
+
+    if (repository == null) {
+      _trajectory = const [];
+      notifyListeners();
+
+      return;
+    }
+
+    try {
+      _trajectory = _pointsOf(await repository.getForPatient(patientId));
+    } on Object catch (error, stackTrace) {
+      _trajectory = const [];
+      logger.e(
+        'Failed to read the patient trajectory: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    notifyListeners();
+  }
+
+  static List<GrowthPoint> _pointsOf(List<MeasurementRecord> records) {
+    return [for (final record in records) ...record.result.points];
   }
 
   /// The demographics a roster record states, or null when its birth date

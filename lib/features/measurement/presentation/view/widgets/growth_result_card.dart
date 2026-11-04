@@ -45,22 +45,22 @@ class GrowthResultCard extends StatelessWidget {
   /// and below and the `1` of frame above and below. Nothing is spare, so a
   /// level that has to shrink shrinks rather than pushing the card taller than
   /// the row next to it.
-  static const double height = 114;
+  static const double height = 145;
 
-  static const double cornerRadius = 12;
+  static const double cornerRadius = 17;
   static const double borderWidth = 1;
 
   /// The gap the row leaves between two cards.
   static const double gap = 12;
 
   static const EdgeInsets _padding = EdgeInsets.symmetric(
-    horizontal: 8,
+    horizontal: 16,
     vertical: 16,
   );
 
   /// The gap between two consecutive levels, so a card of four rows reads as
   /// four blocks and not as a paragraph.
-  static const double _levelGap = 0;
+  static const double _levelGap = 8;
 
   final GrowthResultPresentation result;
 
@@ -144,11 +144,10 @@ class _CardBody extends StatelessWidget {
           child: Text(
             result.indicatorLabel,
             maxLines: 1,
-            style: TextStyle(
-              fontSize: 10,
+            style: const TextStyle(
+              fontSize: 12,
               fontWeight: FontWeight.w600,
               color: _labelColor,
-              letterSpacing: 1.2,
             ),
           ),
         ),
@@ -180,7 +179,7 @@ class _CardBody extends StatelessWidget {
         TextSpan(
           text: result.valueLabel,
           style: const TextStyle(
-            fontSize: 18,
+            fontSize: 24,
             fontWeight: FontWeight.w700,
             fontFamily: 'JetBrains Mono',
             color: Color.fromARGB(255, 0, 53, 105),
@@ -195,8 +194,7 @@ class _CardBody extends StatelessWidget {
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w400,
-            fontFamily: 'JetBrains Mono',
-            color: Color(0xFF526477),
+            color: _dataColor,
           ),
         ),
       ],

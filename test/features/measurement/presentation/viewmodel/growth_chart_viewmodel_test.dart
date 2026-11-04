@@ -207,6 +207,56 @@ void main() {
       );
     });
 
+    test('charts the saved trajectory of the indicator on display', () async {
+      await viewModel.show(
+        _roundAt(9),
+        trajectory: [
+          _point(
+            indicator: GrowthIndicator.weightForAge,
+            value: 5,
+            position: 3,
+          ),
+          _point(
+            indicator: GrowthIndicator.lengthForAge,
+            value: 55,
+            position: 3,
+          ),
+          _point(
+            indicator: GrowthIndicator.weightForAge,
+            value: 7.5,
+            position: 9,
+          ),
+        ],
+      );
+
+      final data = viewModel.data!;
+
+      expect(data.patientTrajectory.map((point) => point.ageMonths), [3, 9]);
+      expect(data.patientTrajectory.map((point) => point.value), [5, 7.5]);
+    });
+
+    test('re-reads the curves when the trajectory changes', () async {
+      final repository = FakeWhoStandardRepository();
+      final viewModel = GrowthChartViewModel(GrowthCurveCalculator(repository));
+      final result = _roundAt(9);
+
+      await viewModel.show(result);
+      final afterFirst = repository.requests.length;
+
+      await viewModel.show(
+        result,
+        trajectory: [
+          _point(
+            indicator: GrowthIndicator.weightForAge,
+            value: 5,
+            position: 3,
+          ),
+        ],
+      );
+
+      expect(repository.requests.length, greaterThan(afterFirst));
+    });
+
     test('re-reads the curves for a new round', () async {
       final repository = FakeWhoStandardRepository();
       final viewModel = GrowthChartViewModel(GrowthCurveCalculator(repository));

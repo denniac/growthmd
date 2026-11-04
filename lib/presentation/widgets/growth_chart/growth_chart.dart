@@ -92,7 +92,7 @@ class _GrowthChartState extends State<GrowthChart> {
       spots: _toFlSpots(convention.spotsOf(widget.data)),
       isCurved: false,
       color: color,
-      barWidth: convention.strokeWidth,
+      barWidth: convention.strokeWidthFor(widget.data),
       dashArray: convention.dashArray,
       isStrokeCapRound: false,
       dotData: convention.isDot

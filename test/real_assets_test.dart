@@ -14,6 +14,8 @@ import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_data_builder.dart';
 
+import 'support/fake_local_store.dart';
+
 /// These tests deliberately use the real adapters and the real `rootBundle`
 /// instead of fakes.
 ///
@@ -27,7 +29,9 @@ void main() {
   group('the bundled patients asset', () {
     late PatientRepository repository;
 
-    setUp(() => repository = PatientLocalDeviceRepository());
+    setUp(
+      () => repository = PatientLocalDeviceRepository(store: FakeLocalStore()),
+    );
 
     test('is declared, readable and parses', () async {
       final patients = await repository.getPatients();

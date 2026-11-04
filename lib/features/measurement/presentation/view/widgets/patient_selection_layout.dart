@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:growthmd/core/logging/app_logger.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_autocomplete.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/patient_create_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class PatientSelectionLayout extends StatefulWidget {
@@ -41,6 +45,51 @@ class _PatientSelectionLayoutState extends State<PatientSelectionLayout> {
         );
       }
     });
+  }
+
+  Future<void> _createPatient() async {
+    final draft = await showModalBottomSheet<PatientDraft>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 500),
+        reverseDuration: const Duration(milliseconds: 250),
+      ),
+      builder: (context) => const PatientCreateSheet(),
+    );
+
+    if (draft == null || !mounted) return;
+
+    try {
+      final patient = await context.read<PatientViewModel>().createPatient(
+        fullName: draft.fullName,
+        birthDate: draft.birthDate,
+        sex: draft.sex,
+      );
+
+      if (!mounted) return;
+
+      _patientController.text = patient.fullName;
+      context.read<MeasurementViewModel>().selectPatient(
+        SelectedPatientByInstance(patient),
+      );
+    } on Object catch (error, stackTrace) {
+      logger.e(
+        'Failed to create a patient: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo registrar el paciente.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -102,6 +151,22 @@ class _PatientSelectionLayoutState extends State<PatientSelectionLayout> {
                         ),
                       ),
                     ],
+                  ),
+
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: _createPatient,
+                      icon: const Icon(Icons.person_add_alt_1, size: 16),
+                      label: const Text('Nuevo paciente'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFF206B7B),
+                        textStyle: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),

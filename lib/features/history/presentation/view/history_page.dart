@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:growthmd/core/logging/app_logger.dart';
 import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
+import 'package:growthmd/features/history/presentation/models/measurement_history_row.dart';
 import 'package:growthmd/features/history/presentation/view/widgets/history_page_title.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/recent_consultation_card_list.dart';
+import 'package:growthmd/features/history/presentation/view/widgets/measurement_history_card_list.dart';
 import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class HistoryPage extends StatefulWidget {
-  const HistoryPage({super.key});
+  const HistoryPage({super.key, this.onOpenResult});
+
+  /// Navigation intent only: opening a saved round restores it in the session
+  /// state and the shell decides that RESULTADOS is the tab to show.
+  final VoidCallback? onOpenResult;
 
   @override
   State<HistoryPage> createState() => _HistoryPageState();
@@ -21,8 +27,19 @@ class _HistoryPageState extends State<HistoryPage> {
     // notify the provider while it is still building this subtree.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<HistoryViewModel>().loadRecentConsultations();
+      context.read<HistoryViewModel>().loadMeasurements();
     });
+  }
+
+  Future<void> _open(MeasurementHistoryRow row) async {
+    await context.read<MeasurementViewModel>().openRecord(
+      patient: row.patient,
+      record: row.record,
+    );
+
+    if (!mounted) return;
+
+    widget.onOpenResult?.call();
   }
 
   @override
@@ -31,7 +48,7 @@ class _HistoryPageState extends State<HistoryPage> {
       appBar: CustomAppBar(
         subtitle: 'Fundación Santa Fé - Pediatría',
         title: 'Percentiles OMS',
-        badgeText: '0–24 meses',
+        badgeText: '0–60 meses',
         onBadgePressed: () {
           logger.d('Age filter badge tapped!');
         },
@@ -43,17 +60,17 @@ class _HistoryPageState extends State<HistoryPage> {
           }
 
           if (viewModel.error != null) {
-            return const Center(child: Text('Error cargando las consultas'));
+            return const Center(child: Text('Error cargando el historial'));
           }
 
           if (viewModel.rows.isEmpty) {
-            return const Center(child: Text('Todavía no hay consultas.'));
+            return const Center(child: Text('Todavía no hay mediciones.'));
           }
 
           return CustomScrollView(
             slivers: [
-              const HistoryPageTitle(title: 'CONSULTAS RECIENTES'),
-              RecentConsultationCardList(rows: viewModel.rows),
+              const HistoryPageTitle(title: 'MEDICIONES RECIENTES'),
+              MeasurementHistoryCardList(rows: viewModel.rows, onOpen: _open),
             ],
           );
         },

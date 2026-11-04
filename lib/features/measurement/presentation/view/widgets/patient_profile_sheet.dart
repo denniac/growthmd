@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/calculate_button.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/patient_demographics_fields.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 
 /// Collects the birth date and the sex of a patient who is not in the roster.
@@ -135,7 +136,7 @@ class _PatientProfileSheetState extends State<PatientProfileSheet> {
 
               const SizedBox(height: 20),
 
-              _BirthDateField(
+              BirthDateField(
                 birthDate: _birthDate,
                 derivedAge: derivedAge,
                 onTap: _pickBirthDate,
@@ -143,7 +144,7 @@ class _PatientProfileSheetState extends State<PatientProfileSheet> {
 
               const SizedBox(height: 12),
 
-              _SexSelector(
+              SexSelector(
                 sex: _sex,
                 onChanged: (sex) => setState(() {
                   _sex = sex;
@@ -176,151 +177,6 @@ class _PatientProfileSheetState extends State<PatientProfileSheet> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Read-only birth date field: the date is picked from a calendar bounded to the
-/// WHO coverage, and the age next to it is derived from that date and cannot be
-/// edited.
-class _BirthDateField extends StatelessWidget {
-  const _BirthDateField({
-    required this.birthDate,
-    required this.derivedAge,
-    required this.onTap,
-  });
-
-  final DateTime? birthDate;
-  final Age? derivedAge;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final birthDate = this.birthDate;
-    final age = derivedAge;
-
-    return Material(
-      color: Colors.white,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE1E7EC)),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-        leading: const Icon(Icons.cake_outlined, color: Color(0xFF206B7B)),
-        title: const Text(
-          'FECHA DE NACIMIENTO',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.4,
-            color: Color.fromRGBO(100, 116, 139, 1),
-          ),
-        ),
-        subtitle: Text(
-          birthDate == null ? 'Selecciona la fecha' : _formatDate(birthDate),
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: birthDate == null
-                ? const Color(0xFF94A3B8)
-                : const Color(0xFF0F172A),
-          ),
-        ),
-        trailing: age == null
-            ? const Icon(Icons.chevron_right, color: Color(0xFF94A3B8))
-            : Text(
-                _describe(age),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF206B7B),
-                ),
-              ),
-      ),
-    );
-  }
-
-  static String _formatDate(DateTime date) =>
-      '${date.day.toString().padLeft(2, '0')}/'
-      '${date.month.toString().padLeft(2, '0')}/${date.year}';
-
-  static String _describe(Age age) {
-    if (age.years < 2) return '${age.months.toStringAsFixed(1)} meses';
-
-    final years = age.years.floor();
-    final months = (age.months - years * 12).round();
-
-    return months == 0 ? '$years años' : '$years años $months meses';
-  }
-}
-
-/// The sex cannot be guessed, so the control starts with nothing selected and
-/// blocks the submission until it is.
-class _SexSelector extends StatelessWidget {
-  const _SexSelector({required this.sex, required this.onChanged});
-
-  final Sex? sex;
-  final ValueChanged<Sex> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE1E7EC)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'SEXO',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.4,
-              color: Color.fromRGBO(100, 116, 139, 1),
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<Sex>(
-              segments: const [
-                ButtonSegment(
-                  value: Sex.female,
-                  label: Text('Femenino'),
-                  icon: Icon(Icons.female, size: 18),
-                ),
-                ButtonSegment(
-                  value: Sex.male,
-                  label: Text('Masculino'),
-                  icon: Icon(Icons.male, size: 18),
-                ),
-              ],
-              selected: {?sex},
-              emptySelectionAllowed: true,
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) {
-                if (selection.isNotEmpty) onChanged(selection.first);
-              },
-              style: const ButtonStyle(
-                visualDensity: VisualDensity(vertical: 1),
-                textStyle: WidgetStatePropertyAll(
-                  TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

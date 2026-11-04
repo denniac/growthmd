@@ -31,11 +31,31 @@ final class GrowthChartDataBuilder {
     required GrowthChartIndicator indicator,
     required List<GrowthCurveRow> rows,
     GrowthPoint? patient,
+    List<GrowthPoint> trajectory = const [],
   }) {
     final lastCurveMonth = rows.isEmpty ? 0.0 : rows.last.month;
+
+    // The current round is part of the trajectory even when the caller only
+    // has the one point, so a historical round still charts the child.
+    final patientTrajectory = [...trajectory];
+
+    if (patient != null &&
+        !patientTrajectory.any(
+          (point) =>
+              point.ageMonths == patient.ageMonths &&
+              point.value == patient.value,
+        )) {
+      patientTrajectory.add(patient);
+    }
+
+    final maxPatientMonth = patientTrajectory.fold<double>(
+      0,
+      (highest, point) => math.max(highest, point.ageMonths),
+    );
+
     final maxMonths = math.max(
       math.max(defaultMaxMonths, lastCurveMonth),
-      patient?.ageMonths ?? 0,
+      maxPatientMonth,
     );
 
     List<GrowthPoint> band(double Function(GrowthCurveRow row) value) =>
@@ -55,10 +75,11 @@ final class GrowthChartDataBuilder {
       p85: band((row) => row.p85),
       p97: band((row) => row.p97),
       patient: patient,
+      patientTrajectory: List.unmodifiable(patientTrajectory),
       maxMonths: maxMonths,
       monthInterval: math.max(1, (maxMonths / _maxLabels).ceil()),
-      minValue: _lowerBound(interval, rows, patient),
-      maxValue: _upperBound(interval, rows, patient),
+      minValue: _lowerBound(interval, rows, patientTrajectory),
+      maxValue: _upperBound(interval, rows, patientTrajectory),
     );
   }
 
@@ -71,9 +92,9 @@ final class GrowthChartDataBuilder {
   static double _lowerBound(
     double interval,
     List<GrowthCurveRow> rows,
-    GrowthPoint? patient,
+    List<GrowthPoint> patientTrajectory,
   ) {
-    final lowest = _lowestValue(rows, patient);
+    final lowest = _lowestValue(rows, patientTrajectory);
 
     if (lowest == null) return 0;
 
@@ -83,9 +104,9 @@ final class GrowthChartDataBuilder {
   static double _upperBound(
     double interval,
     List<GrowthCurveRow> rows,
-    GrowthPoint? patient,
+    List<GrowthPoint> patientTrajectory,
   ) {
-    final highest = _highestValue(rows, patient);
+    final highest = _highestValue(rows, patientTrajectory);
 
     // Nothing is plotted, so the axis only has to be one label tall rather
     // than degenerate, which fl_chart cannot divide by.
@@ -94,8 +115,17 @@ final class GrowthChartDataBuilder {
     return (highest / interval).ceil() * interval;
   }
 
-  static double? _lowestValue(List<GrowthCurveRow> rows, GrowthPoint? patient) {
-    var lowest = patient?.value;
+  static double? _lowestValue(
+    List<GrowthCurveRow> rows,
+    List<GrowthPoint> patientTrajectory,
+  ) {
+    var lowest = patientTrajectory.isEmpty
+        ? null
+        : patientTrajectory.first.value;
+
+    for (final point in patientTrajectory) {
+      if (lowest == null || point.value < lowest) lowest = point.value;
+    }
 
     for (final row in rows) {
       for (final value in [row.p3, row.p15, row.p50, row.p85, row.p97]) {
@@ -108,9 +138,15 @@ final class GrowthChartDataBuilder {
 
   static double? _highestValue(
     List<GrowthCurveRow> rows,
-    GrowthPoint? patient,
+    List<GrowthPoint> patientTrajectory,
   ) {
-    var highest = patient?.value;
+    var highest = patientTrajectory.isEmpty
+        ? null
+        : patientTrajectory.first.value;
+
+    for (final point in patientTrajectory) {
+      if (highest == null || point.value > highest) highest = point.value;
+    }
 
     for (final row in rows) {
       for (final value in [row.p3, row.p15, row.p50, row.p85, row.p97]) {

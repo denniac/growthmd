@@ -1,9 +1,15 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/consultation/application/consultation_repository.dart';
-import 'package:growthmd/features/consultation/domain/consultation.dart';
-import 'package:growthmd/features/consultation/domain/professional.dart';
+import 'package:growthmd/features/history/presentation/models/measurement_history_row.dart';
 import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
+import 'package:growthmd/features/measurement/application/measurement_repository.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
+import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
+import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
+import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 
 final _patient = Patient(
@@ -13,85 +19,176 @@ final _patient = Patient(
   sex: Sex.female,
 );
 
-final _professional = Professional(
-  id: 1,
-  fullName: 'Dr. House',
-  birthDate: DateTime.utc(1980, 1, 1),
-);
+GrowthPoint _point(GrowthIndicator indicator, double value, double z) {
+  return GrowthPoint(
+    indicator: indicator,
+    sex: Sex.female,
+    value: value,
+    referencePosition: 15,
+    l: 1,
+    m: value - z,
+    s: 1,
+    zScore: z,
+    percentile: 50,
+  );
+}
 
-final _consultation = Consultation(
-  patient: _patient,
-  professional: _professional,
-  consultationDate: DateTime.utc(2025, 6, 15, 14, 30),
-  age: '14 meses',
-  weight: '7.4 kg',
-  status: PatientConsultationStatus.supervise,
-);
+MeasurementRecord _record({
+  String id = 'record-1',
+  int patientId = 1000000001,
+  DateTime? recordedAt,
+  List<GrowthPoint>? points,
+}) {
+  final profile = PatientProfile(
+    sex: Sex.female,
+    birthDate: _patient.birthDate,
+    measurementDate: recordedAt ?? DateTime.utc(2025, 6, 15, 14, 30),
+  );
 
-class _FakeConsultationRepository implements ConsultationRepository {
-  _FakeConsultationRepository({this.result, this.error});
+  return MeasurementRecord(
+    id: id,
+    patientId: patientId,
+    measurements: const Measurements(weight: 7.4, height: 68),
+    result: GrowthResult(profile: profile, points: points ?? const []),
+  );
+}
 
-  final List<Consultation>? result;
+class _FakeMeasurementRepository implements MeasurementRepository {
+  _FakeMeasurementRepository({this.result = const [], this.error});
+
+  final List<MeasurementRecord> result;
   final Object? error;
   int calls = 0;
 
   @override
-  Future<List<Consultation>> getRecentConsultations(int limit) async {
+  Future<List<MeasurementRecord>> getAll() async {
     calls++;
     if (error != null) throw error!;
-    return result ?? const [];
+    return result;
   }
 
   @override
-  Future<Professional> getLoggedInProfessional() async =>
-      throw UnimplementedError('not needed by these tests');
+  Future<List<MeasurementRecord>> getForPatient(int patientId) =>
+      throw UnimplementedError('not used by the history');
+
+  @override
+  Future<MeasurementRecord> save({
+    required int patientId,
+    required Measurements measurements,
+    required GrowthResult result,
+  }) => throw UnimplementedError('not used by the history');
+}
+
+class _FakePatientRepository implements PatientRepository {
+  _FakePatientRepository({this.result = const [], this.error});
+
+  final List<Patient> result;
+  final Object? error;
+
+  @override
+  Future<Patient> getPatient(int id) =>
+      throw UnimplementedError('not used by the history');
+
+  @override
+  Future<List<Patient>> getPatients() async {
+    if (error != null) throw error!;
+    return result;
+  }
+
+  @override
+  Future<Patient> createPatient({
+    required String fullName,
+    required DateTime birthDate,
+    required Sex sex,
+  }) => throw UnimplementedError('not used by the history');
 }
 
 void main() {
-  group('ConsultationRow', () {
-    test('flattens the domain entity into display data', () {
-      final row = ConsultationRow.fromConsultation(_consultation);
+  group('MeasurementHistoryRow', () {
+    test('flattens the record and its patient into display data', () {
+      final row = MeasurementHistoryRow.fromRecord(
+        record: _record(
+          points: [
+            _point(GrowthIndicator.weightForAge, 7.4, 0.2),
+            _point(GrowthIndicator.lengthForAge, 68, 2.4),
+          ],
+        ),
+        patient: _patient,
+      );
 
       expect(row.patientName, 'Ana Ruiz');
-      expect(row.age, '14 meses');
-      expect(row.weight, '7.4 kg');
+      expect(row.dateLabel, '2025-06-15 14:30');
+      expect(row.ageLabel, isNotEmpty);
+      expect(row.summary, '7.4 kg · 68 cm');
       expect(row.sex, Sex.female);
-      expect(row.status, PatientConsultationStatus.supervise);
     });
 
-    test('formats the consultation date', () {
-      final row = ConsultationRow.fromConsultation(_consultation);
+    test('reports the most severe state of the round', () {
+      final row = MeasurementHistoryRow.fromRecord(
+        record: _record(
+          points: [
+            _point(GrowthIndicator.weightForAge, 7.4, 0.2),
+            _point(GrowthIndicator.lengthForAge, 68, 1.4),
+            _point(GrowthIndicator.headCircumferenceForAge, 42, 2.4),
+          ],
+        ),
+        patient: _patient,
+      );
 
-      expect(row.consultationDate, '2025-06-15 14:30');
+      expect(row.status, GrowthStatus.alert);
     });
 
-    test('carries no widgets, so it is usable without a widget tree', () {
-      // The view model used to return `RecentConsultationCard` instances and
-      // hold a `dart:ui` Color, which forced it to depend on the
-      // presentation layer and made it untestable on its own.
-      final row = ConsultationRow.fromConsultation(_consultation);
+    test('includes the head circumference when it was measured', () {
+      final record = _record();
 
-      expect(row, isNot(isA<Widget>()));
+      final row = MeasurementHistoryRow.fromRecord(
+        record: MeasurementRecord(
+          id: record.id,
+          patientId: record.patientId,
+          measurements: const Measurements(
+            weight: 7.4,
+            height: 68,
+            headCircumference: 42,
+          ),
+          result: record.result,
+        ),
+        patient: _patient,
+      );
+
+      expect(row.summary, '7.4 kg · 68 cm · PC 42 cm');
+    });
+
+    test('falls back to the id when the patient is not in the roster', () {
+      final row = MeasurementHistoryRow.fromRecord(
+        record: _record(patientId: 1000000009),
+      );
+
+      expect(row.patientName, 'Paciente 1000000009');
+      expect(row.patient.id, 1000000009);
     });
   });
 
-  group('loadRecentConsultations', () {
+  group('loadMeasurements', () {
     test('starts empty and not loading', () {
-      final viewModel = HistoryViewModel(_FakeConsultationRepository());
+      final viewModel = HistoryViewModel(
+        _FakeMeasurementRepository(),
+        _FakePatientRepository(),
+      );
 
       expect(viewModel.rows, isEmpty);
       expect(viewModel.isLoading, isFalse);
       expect(viewModel.error, isNull);
     });
 
-    test('maps the consultations and notifies', () async {
+    test('maps the saved rounds and notifies', () async {
       final viewModel = HistoryViewModel(
-        _FakeConsultationRepository(result: [_consultation]),
+        _FakeMeasurementRepository(result: [_record()]),
+        _FakePatientRepository(result: [_patient]),
       );
       var notifications = 0;
       viewModel.addListener(() => notifications++);
 
-      await viewModel.loadRecentConsultations();
+      await viewModel.loadMeasurements();
 
       expect(viewModel.rows, hasLength(1));
       expect(viewModel.rows.single.patientName, 'Ana Ruiz');
@@ -99,20 +196,15 @@ void main() {
       expect(notifications, 2, reason: 'one for loading, one for the result');
     });
 
-    test('requests the recent limit', () async {
-      final repository = _FakeConsultationRepository();
-
-      await HistoryViewModel(repository).loadRecentConsultations();
-
-      expect(repository.calls, 1);
-    });
-
     test('does not reload once rows are present', () async {
-      final repository = _FakeConsultationRepository(result: [_consultation]);
-      final viewModel = HistoryViewModel(repository);
+      final repository = _FakeMeasurementRepository(result: [_record()]);
+      final viewModel = HistoryViewModel(
+        repository,
+        _FakePatientRepository(result: [_patient]),
+      );
 
-      await viewModel.loadRecentConsultations();
-      await viewModel.loadRecentConsultations();
+      await viewModel.loadMeasurements();
+      await viewModel.loadMeasurements();
 
       expect(
         repository.calls,
@@ -122,31 +214,50 @@ void main() {
     });
 
     test('force reloads', () async {
-      final repository = _FakeConsultationRepository(result: [_consultation]);
-      final viewModel = HistoryViewModel(repository);
+      final repository = _FakeMeasurementRepository(result: [_record()]);
+      final viewModel = HistoryViewModel(
+        repository,
+        _FakePatientRepository(result: [_patient]),
+      );
 
-      await viewModel.loadRecentConsultations();
-      await viewModel.loadRecentConsultations(force: true);
+      await viewModel.loadMeasurements();
+      await viewModel.loadMeasurements(force: true);
 
       expect(repository.calls, 2);
     });
 
     test('a failure surfaces as an error, not as an empty list', () async {
       final viewModel = HistoryViewModel(
-        _FakeConsultationRepository(error: Exception('boom')),
+        _FakeMeasurementRepository(error: Exception('boom')),
+        _FakePatientRepository(result: [_patient]),
       );
 
-      await viewModel.loadRecentConsultations();
+      await viewModel.loadMeasurements();
 
       expect(viewModel.error, isNotNull);
       expect(viewModel.rows, isEmpty);
       expect(viewModel.isLoading, isFalse);
     });
 
-    test('an empty history is not an error', () async {
-      final viewModel = HistoryViewModel(_FakeConsultationRepository());
+    test('a patient lookup failure is reported too', () async {
+      final viewModel = HistoryViewModel(
+        _FakeMeasurementRepository(result: [_record()]),
+        _FakePatientRepository(error: Exception('boom')),
+      );
 
-      await viewModel.loadRecentConsultations();
+      await viewModel.loadMeasurements();
+
+      expect(viewModel.error, isNotNull);
+      expect(viewModel.rows, isEmpty);
+    });
+
+    test('an empty history is not an error', () async {
+      final viewModel = HistoryViewModel(
+        _FakeMeasurementRepository(),
+        _FakePatientRepository(result: [_patient]),
+      );
+
+      await viewModel.loadMeasurements();
 
       expect(viewModel.error, isNull);
       expect(viewModel.rows, isEmpty);

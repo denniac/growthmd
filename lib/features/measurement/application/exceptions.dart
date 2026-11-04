@@ -31,3 +31,17 @@ final class WhoStandardNotAvailableException extends WhoStandardsException {
 final class WhoStandardOutOfRangeException extends WhoStandardsException {
   const WhoStandardOutOfRangeException(super.message);
 }
+
+/// A saved measurement round could not be read or written on the device.
+///
+/// A failed write is a real loss and must reach the professional; a failed read
+/// must not masquerade as an empty history, because "nothing was saved" and
+/// "the store could not be opened" call for different answers.
+final class MeasurementStorageException implements Exception {
+  const MeasurementStorageException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'MeasurementStorageException: $message';
+}

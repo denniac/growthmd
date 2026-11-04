@@ -6,6 +6,7 @@ import 'package:growthmd/features/measurement/presentation/view/widgets/growth_m
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_selection_layout.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class MeasurementPage extends StatelessWidget {
@@ -87,6 +88,16 @@ class MeasurementPage extends StatelessWidget {
 
     switch (calculation) {
       case GrowthCalculationSuccess():
+        // A patient typed into the autocomplete is registered on their first
+        // round, so the roster has to offer them from now on.
+        await context.read<PatientViewModel>().loadPatients(force: true);
+
+        if (!context.mounted) return;
+
+        if (viewModel.persistenceError case final error?) {
+          _showError(context, error);
+        }
+
         onCalculate?.call();
       case GrowthCalculationFailure(:final message):
         _showError(context, message);

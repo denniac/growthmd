@@ -1,10 +1,14 @@
 import 'package:get_it/get_it.dart';
+import 'package:growthmd/core/storage/local_store.dart';
+import 'package:growthmd/core/storage/shared_preferences_local_store.dart';
 import 'package:growthmd/features/consultation/adapter/consultation_mocked_repository.dart';
 import 'package:growthmd/features/consultation/application/consultation_repository.dart';
 import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
+import 'package:growthmd/features/measurement/adapter/repositories/measurement_local_device_repository.dart';
 import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
+import 'package:growthmd/features/measurement/application/measurement_repository.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
@@ -23,8 +27,12 @@ final getIt = GetIt.instance;
 /// here and then provided to the widget tree by the `MultiProvider` in
 /// `main.dart`, so no widget ever calls `getIt<T>()`.
 void configureDependencies() {
+  getIt.registerLazySingleton<LocalStore>(() => SharedPreferencesLocalStore());
   getIt.registerLazySingleton<PatientRepository>(
-    () => PatientLocalDeviceRepository(),
+    () => PatientLocalDeviceRepository(store: getIt<LocalStore>()),
+  );
+  getIt.registerLazySingleton<MeasurementRepository>(
+    () => MeasurementLocalDeviceRepository(store: getIt<LocalStore>()),
   );
   getIt.registerLazySingleton<ConsultationRepository>(
     () => ConsultationMockedRepository(
@@ -44,13 +52,20 @@ void configureDependencies() {
     () => GrowthCurveCalculator(getIt<WhoStandardRepository>()),
   );
   getIt.registerFactory<HistoryViewModel>(
-    () => HistoryViewModel(getIt<ConsultationRepository>()),
+    () => HistoryViewModel(
+      getIt<MeasurementRepository>(),
+      getIt<PatientRepository>(),
+    ),
   );
   getIt.registerFactory<PatientViewModel>(
     () => PatientViewModel(getIt<PatientRepository>()),
   );
   getIt.registerFactory<MeasurementViewModel>(
-    () => MeasurementViewModel(getIt<GrowthCalculator>()),
+    () => MeasurementViewModel(
+      getIt<GrowthCalculator>(),
+      patientRepository: getIt<PatientRepository>(),
+      measurementRepository: getIt<MeasurementRepository>(),
+    ),
   );
   getIt.registerFactory<GrowthChartViewModel>(
     () => GrowthChartViewModel(getIt<GrowthCurveCalculator>()),

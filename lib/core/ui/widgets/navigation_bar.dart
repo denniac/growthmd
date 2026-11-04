@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:growthmd/features/history/presentation/view/history_page.dart';
+import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/view/measurement_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
+import 'package:provider/provider.dart';
 
 /// Bottom-navigation shell.
 ///
@@ -19,10 +23,17 @@ class NavigationView extends StatefulWidget {
 class _NavigationViewState extends State<NavigationView> {
   static const _measurements = 0;
   static const _results = 1;
+  static const _history = 2;
 
   int _currentPageIndex = _measurements;
 
   void _onDestinationSelected(int index) {
+    // The history is read from the store, so a round saved since the last visit
+    // has to be picked up when the tab is opened again.
+    if (index == _history) {
+      unawaited(context.read<HistoryViewModel>().loadMeasurements(force: true));
+    }
+
     setState(() => _currentPageIndex = index);
   }
 
@@ -87,7 +98,7 @@ class _NavigationViewState extends State<NavigationView> {
           ResultsPage(
             onNewMeasurement: () => _onDestinationSelected(_measurements),
           ),
-          const HistoryPage(),
+          HistoryPage(onOpenResult: () => _onDestinationSelected(_results)),
         ],
       ),
     );

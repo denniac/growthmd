@@ -49,6 +49,29 @@ class PatientViewModel extends ChangeNotifier {
     }
   }
 
+  /// Registers a new patient and adds it to the loaded roster.
+  ///
+  /// The repository is the one that assigns the identifier and persists the
+  /// record; the view model only mirrors the result so the autocomplete offers
+  /// the new patient immediately.
+  Future<Patient> createPatient({
+    required String fullName,
+    required DateTime birthDate,
+    required Sex sex,
+  }) async {
+    final patient = await _repository.createPatient(
+      fullName: fullName,
+      birthDate: birthDate,
+      sex: sex,
+    );
+
+    _patients = [..._patients, patient];
+    _error = null;
+    notifyListeners();
+
+    return patient;
+  }
+
   /// Filters the roster against a free-text query. An empty query matches
   /// everything, so the autocomplete can offer the full list on focus.
   List<Patient> search(String query) {

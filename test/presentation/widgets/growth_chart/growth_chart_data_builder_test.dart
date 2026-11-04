@@ -138,6 +138,49 @@ void main() {
     expect(data.maxValue, 120);
   });
 
+  test('joins every saved point of the child, oldest first', () {
+    final data = GrowthChartDataBuilder.fromCurve(
+      indicator: chart.GrowthChartIndicator.weight,
+      rows: _curve(_risingMedians(25)),
+      trajectory: [_point(3, 5), _point(9, 7.5), _point(12, 8.2)],
+    );
+
+    expect(data.patientTrajectory.map((point) => point.ageMonths), [3, 9, 12]);
+    expect(data.patientTrajectory.map((point) => point.value), [5, 7.5, 8.2]);
+    expect(data.maxMonths, GrowthChartDataBuilder.defaultMaxMonths);
+  });
+
+  test('counts the trajectory when it reaches outside the band', () {
+    final data = GrowthChartDataBuilder.fromCurve(
+      indicator: chart.GrowthChartIndicator.weight,
+      rows: _curve(_risingMedians(25)),
+      trajectory: [_point(3, 60), _point(40, 20)],
+    );
+
+    expect(data.maxMonths, 40);
+    expect(data.maxValue, 60);
+  });
+
+  test('adds the opened round to the trajectory without duplicating it', () {
+    final point = _point(9, 7.5);
+
+    final once = GrowthChartDataBuilder.fromCurve(
+      indicator: chart.GrowthChartIndicator.weight,
+      rows: _curve(_risingMedians(25)),
+      patient: point,
+      trajectory: [point],
+    );
+    final added = GrowthChartDataBuilder.fromCurve(
+      indicator: chart.GrowthChartIndicator.weight,
+      rows: _curve(_risingMedians(25)),
+      patient: point,
+      trajectory: [_point(3, 5)],
+    );
+
+    expect(once.patientTrajectory, [point]);
+    expect(added.patientTrajectory.map((point) => point.ageMonths), [3, 9]);
+  });
+
   test('counts the patient when the child is outside the band', () {
     // A child under P3 is charted below the band on purpose: clipping the axis
     // at P3 would hide the very distance the reader came for.
