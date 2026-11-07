@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
 import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
@@ -7,6 +8,7 @@ import 'package:growthmd/features/measurement/presentation/view/growth_chart_sec
 import 'package:growthmd/features/measurement/presentation/view/widgets/new_measurement_button.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/z_score_reference_card.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/core/logging/app_logger.dart';
 import 'package:provider/provider.dart';
 
 class ResultsPage extends StatelessWidget {
@@ -42,9 +44,29 @@ class ResultsPage extends StatelessWidget {
     // to say so rather than render a blank page. There is no header either: the
     // round has no patient, age or coverage to name yet.
     if (result == null) {
-      return const ColoredBox(
-        color: _contentBackground,
-        child: _EmptyResults(),
+      return Scaffold(
+        appBar: CustomAppBar(
+          subtitle: 'Fundación Santa Fé - Pediatría',
+          title: 'Percentiles OMS',
+          badgeText: '0–60 meses',
+          onBadgePressed: () {
+            logger.d('Age filter badge tapped!');
+          },
+        ),
+        body: Consumer<MeasurementViewModel>(
+          builder: (context, viewModel, _) {
+            return CustomScrollView(
+              slivers: [
+                _EmptyResults(
+                  onTapForNewMeasurement: () {
+                    viewModel.startNewMeasurement();
+                    onNewMeasurement?.call();
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       );
     }
 
@@ -148,28 +170,36 @@ class ResultsPage extends StatelessWidget {
 }
 
 class _EmptyResults extends StatelessWidget {
-  const _EmptyResults();
+  const _EmptyResults({required this.onTapForNewMeasurement});
+
+  final VoidCallback onTapForNewMeasurement;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return SliverFillRemaining(
+      hasScrollBody: false,
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.insights_outlined, size: 40),
-            SizedBox(height: 12),
-            Text(
+            const Icon(Icons.insights_outlined, size: 40),
+            const SizedBox(height: 12),
+            const Text(
               'Aún no hay resultados.',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
-            SizedBox(height: 6),
-            Text(
+            const SizedBox(height: 6),
+            const Text(
               'Registra las mediciones en la pestaña MEDIR para calcular los '
               'percentiles.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 24),
+              child: NewMeasurementButton(onPressed: onTapForNewMeasurement),
             ),
           ],
         ),
