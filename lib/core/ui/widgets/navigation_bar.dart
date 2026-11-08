@@ -40,7 +40,7 @@ class _NavigationViewState extends State<NavigationView> {
   @override
   Widget build(BuildContext context) {
     final activeColor = Theme.of(context).colorScheme.primary;
-    const inactiveColor = Color(0xFF94A3B8);
+    const inactiveColor = Color.fromARGB(255, 73, 81, 92);
 
     return Scaffold(
       bottomNavigationBar: NavigationBarTheme(
@@ -57,14 +57,14 @@ class _NavigationViewState extends State<NavigationView> {
             if (states.contains(WidgetState.selected)) {
               return TextStyle(
                 color: activeColor,
-                fontWeight: FontWeight.bold,
                 fontSize: 12,
+                fontWeight: FontWeight.bold,
               );
             }
             return const TextStyle(
               color: inactiveColor,
-              fontWeight: FontWeight.bold,
               fontSize: 12,
+              fontWeight: FontWeight.w500,
             );
           }),
         ),
