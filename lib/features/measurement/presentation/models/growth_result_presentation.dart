@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
@@ -26,6 +27,7 @@ final class GrowthResultPresentation {
     required this.zScoreLabel,
     required this.percentileLabel,
     required this.status,
+    required this.icon,
   });
 
   /// The indicator the card reports, kept so the row can key it.
@@ -54,6 +56,8 @@ final class GrowthResultPresentation {
   /// How the metric was classified, decided in the domain before the view saw
   /// it.
   final GrowthStatus status;
+
+  final IconData icon;
 
   /// The cards of a whole round, in the order a professional reads them.
   ///
@@ -84,6 +88,7 @@ final class GrowthResultPresentation {
       zScoreLabel: _zScoreLabel(point.zScore),
       percentileLabel: _percentileLabel(point.percentile),
       status: point.status,
+      icon: indicator.icon,
     );
   }
 }
@@ -126,10 +131,10 @@ extension GrowthIndicatorPresentation on GrowthIndicator {
     GrowthIndicator.weightForAge => 'PESO / EDAD',
     GrowthIndicator.lengthForAge => 'TALLA / EDAD',
     GrowthIndicator.bmiForAge => 'IMC / EDAD',
-    GrowthIndicator.headCircumferenceForAge => 'P. CEF. / EDAD',
+    GrowthIndicator.headCircumferenceForAge => 'PERÍMETRO CEFÁLICO / EDAD',
     GrowthIndicator.weightForLength => 'PESO / TALLA',
     GrowthIndicator.weightForHeight => 'PESO / ESTATURA',
-    GrowthIndicator.armCircumferenceForAge => 'P. BRAZAL / EDAD',
+    GrowthIndicator.armCircumferenceForAge => 'PERÍMETRO BRAZAL / EDAD',
     GrowthIndicator.tricepsSkinfoldForAge => 'PLIEGUE TRÍCEPS / EDAD',
     GrowthIndicator.subscapularSkinfoldForAge => 'PLIEGUE SUBESCAPULAR / EDAD',
   };
@@ -171,6 +176,18 @@ extension GrowthIndicatorPresentation on GrowthIndicator {
     GrowthIndicator.armCircumferenceForAge => 6,
     GrowthIndicator.tricepsSkinfoldForAge => 7,
     GrowthIndicator.subscapularSkinfoldForAge => 8,
+  };
+
+  IconData get icon => switch (this) {
+    GrowthIndicator.weightForAge => Icons.balance,
+    GrowthIndicator.lengthForAge => Icons.height,
+    GrowthIndicator.bmiForAge => Icons.calculate_outlined,
+    GrowthIndicator.headCircumferenceForAge => Icons.circle_outlined,
+    GrowthIndicator.weightForLength => Icons.balance,
+    GrowthIndicator.weightForHeight => Icons.balance,
+    GrowthIndicator.armCircumferenceForAge => Icons.pan_tool_outlined,
+    GrowthIndicator.tricepsSkinfoldForAge => Icons.straighten,
+    GrowthIndicator.subscapularSkinfoldForAge => Icons.straighten,
   };
 }
 

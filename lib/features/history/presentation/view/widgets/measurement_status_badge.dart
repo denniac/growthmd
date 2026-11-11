@@ -33,7 +33,7 @@ class MeasurementStatusBadge extends StatelessWidget {
         style: TextStyle(
           color: status.interpretationColor,
           fontSize: 11.0,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
         ),
       ),

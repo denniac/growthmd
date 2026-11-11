@@ -40,7 +40,7 @@ class GrowthChartCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Text(
-                'Curvas de crecimiento OMS',
+                'Curvas de crecimiento',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

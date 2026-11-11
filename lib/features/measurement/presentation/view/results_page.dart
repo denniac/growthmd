@@ -94,29 +94,16 @@ class ResultsPage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                   sliver: SliverToBoxAdapter(
                     child: SizedBox(
-                      // The height is what lets the row stretch every card to
-                      // the same height, and it is the card's own constant rather
-                      // than a second number here.
-                      height: GrowthResultCard.height,
-                      child: Row(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var i = 0; i < cards.length; i++) ...[
-                            if (i > 0)
-                              const SizedBox(width: GrowthResultCard.gap),
-
-                            // Expanded, not a fixed width: the cards take the
-                            // whole width the page gives them and share it, so
-                            // the row reads as one band of equal cards whatever
-                            // the surface is.
-                            Expanded(
-                              child: GrowthResultCard(
-                                key: ValueKey(cards[i].indicator),
-                                result: cards[i],
-                              ),
+                        children: cards.map((result) {
+                          return Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: GrowthResultCard.gap,
                             ),
-                          ],
-                        ],
+                            child: GrowthResultCard(result: result),
+                          );
+                        }).toList(),
                       ),
                     ),
                   ),
