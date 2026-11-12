@@ -35,9 +35,9 @@ class GrowthChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
                 'Curvas de crecimiento',
@@ -47,11 +47,10 @@ class GrowthChartCard extends StatelessWidget {
                   color: GrowthChartTheme.title,
                 ),
               ),
-              Flexible(
-                child: GrowthChartIndicatorSelector(
-                  selected: selected,
-                  onSelected: onIndicatorSelected,
-                ),
+              const SizedBox(height: 8),
+              GrowthChartIndicatorSelector(
+                selected: selected,
+                onSelected: onIndicatorSelected,
               ),
             ],
           ),
