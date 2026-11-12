@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/domain/growth/growth_chart_data.dart' as chart;
 import 'package:growthmd/features/measurement/domain/entities/growth_curve.dart';

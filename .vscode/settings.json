@@ -6,5 +6,5 @@
     "generateSymbol": true,
     "convertFormatString": true
   },
-  "java.configuration.updateBuildConfiguration": "interactive"
+  "java.configuration.updateBuildConfiguration": "automatic"
 }

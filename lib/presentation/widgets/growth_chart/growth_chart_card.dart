@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/domain/growth/growth_chart_data.dart';
 import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_indicator_selector.dart';
 import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_legend.dart';

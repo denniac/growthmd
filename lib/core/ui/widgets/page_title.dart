@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/core/ui/theme/android_theme.dart';
 
 class PageTitle extends StatelessWidget {

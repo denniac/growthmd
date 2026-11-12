@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 
 class SexIcon extends StatelessWidget {
