@@ -45,14 +45,15 @@ class _NavigationViewState extends State<NavigationView> {
     return Scaffold(
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
-          // 1. Changes the icon color dynamically based on state
+          indicatorColor: activeColor.withValues(alpha: 0.14),
+
           iconTheme: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
               return IconThemeData(color: activeColor);
             }
             return const IconThemeData(color: inactiveColor);
           }),
-          // 2. Changes the label text color dynamically based on state
+
           labelTextStyle: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
               return TextStyle(
@@ -70,7 +71,6 @@ class _NavigationViewState extends State<NavigationView> {
         ),
         child: NavigationBar(
           onDestinationSelected: _onDestinationSelected,
-          indicatorColor: Colors.transparent, // Keeps capsule invisible
           selectedIndex: _currentPageIndex,
           destinations: const [
             NavigationDestination(
