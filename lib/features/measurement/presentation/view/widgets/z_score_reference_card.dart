@@ -37,8 +37,8 @@ class ZScoreReferenceCard extends StatelessWidget {
   static const Color titleColor = Color(0xFF667085);
 
   static const double titleFontSize = 10;
-  static const double rangeFontSize = 12;
-  static const double labelFontSize = 11;
+  static const double rangeFontSize = 11;
+  static const double labelFontSize = 10;
 
   @override
   Widget build(BuildContext context) {

@@ -211,7 +211,7 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Column(
           children: [
-            const MeasurementsTitle(),
+            const MeasurementsTitle(text: 'MEDICIONES'),
 
             const SizedBox(height: 12),
 

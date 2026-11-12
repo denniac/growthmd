@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/core/ui/theme/android_theme.dart';
 
 class MeasurementsTitle extends StatelessWidget {
-  const MeasurementsTitle({super.key});
+  const MeasurementsTitle({super.key, required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +17,7 @@ class MeasurementsTitle extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 10),
           child: Text(
-            'MEDICIONES',
+            text,
             style: TextStyle(
               fontSize: 10.0,
               letterSpacing: 1.7,

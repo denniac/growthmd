@@ -39,12 +39,13 @@ class GrowthChartCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Curvas de crecimiento',
-                style: TextStyle(
-                  fontSize: 13,
+              Text(
+                'CURVAS DE CRECIMIENTO',
+                style: const TextStyle(
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: GrowthChartTheme.title,
+                  letterSpacing: 0.4,
+                  color: Color.fromRGBO(100, 116, 139, 1),
                 ),
               ),
               const SizedBox(height: 8),
@@ -62,7 +63,10 @@ class GrowthChartCard extends StatelessWidget {
           Center(
             child: Text(
               'Meses de edad',
-              style: TextStyle(fontSize: 9, color: GrowthChartTheme.subtleText),
+              style: TextStyle(
+                fontSize: 10,
+                color: GrowthChartTheme.subtleText,
+              ),
             ),
           ),
         ],
