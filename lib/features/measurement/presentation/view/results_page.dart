@@ -1,5 +1,5 @@
+import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
 import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
@@ -8,7 +8,6 @@ import 'package:growthmd/features/measurement/presentation/view/growth_chart_sec
 import 'package:growthmd/features/measurement/presentation/view/widgets/new_measurement_button.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/z_score_reference_card.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/core/logging/app_logger.dart';
 import 'package:provider/provider.dart';
 
 class ResultsPage extends StatelessWidget {
@@ -26,7 +25,7 @@ class ResultsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: ColoredBox(
-        color: ResultsPatientHeader.backgroundColorOf(context),
+        color: Theme.of(context).colorScheme.primary,
         child: SafeArea(
           bottom: false,
           child: Consumer<MeasurementViewModel>(
@@ -44,15 +43,7 @@ class ResultsPage extends StatelessWidget {
     // to say so rather than render a blank page. There is no header either: the
     // round has no patient, age or coverage to name yet.
     if (result == null) {
-      return Scaffold(
-        appBar: CustomAppBar(
-          subtitle: 'Fundación Santa Fé - Pediatría',
-          title: 'Percentiles OMS',
-          badgeText: '0–60 meses',
-          onBadgePressed: () {
-            logger.d('Age filter badge tapped!');
-          },
-        ),
+      return CustomScaffold(
         body: Consumer<MeasurementViewModel>(
           builder: (context, viewModel, _) {
             return CustomScrollView(
@@ -69,31 +60,26 @@ class ResultsPage extends StatelessWidget {
         ),
       );
     }
-
-    // One card per indicator the round produced, in the clinical reading order,
-    // laid out in a single row. The row is built from the collection, so an
-    // indicator that stops being computed leaves the row on its own.
     final cards = GrowthResultPresentation.fromResult(result);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ResultsPatientHeader(
-          header: ResultsPatientHeaderPresentation.fromResult(
-            result: result,
-            patientName: viewModel.patientLabel ?? 'Paciente no registrado',
-          ),
-        ),
+    return CustomScaffold(
+      body: ColoredBox(
+        color: _contentBackground,
+        child: Column(
+          children: [
+            ResultsPatientHeader(
+              header: ResultsPatientHeaderPresentation.fromResult(
+                result: result,
+                patientName: viewModel.patientLabel ?? 'Paciente Anónimo',
+              ),
+            ),
 
-        Expanded(
-          child: ColoredBox(
-            color: _contentBackground,
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                  sliver: SliverToBoxAdapter(
-                    child: SizedBox(
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.all(16),
+                    sliver: SliverToBoxAdapter(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: cards.map((result) {
@@ -107,51 +93,44 @@ class ResultsPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
 
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                  sliver: SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 360,
-                      child: GrowthChartSection(
-                        result: result,
-                        trajectory: viewModel.trajectory,
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: 360,
+                        child: GrowthChartSection(
+                          result: result,
+                          trajectory: viewModel.trajectory,
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const ZScoreReferenceCard(),
-
-                        const SizedBox(height: 12),
-
-                        // The 20 on each side are the page's; the button's 4
-                        // inset is the one the reference asks for.
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: NewMeasurementButton(
+                  SliverPadding(
+                    padding: const EdgeInsets.all(16),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const ZScoreReferenceCard(),
+                          const SizedBox(height: 12),
+                          NewMeasurementButton(
                             onPressed: () {
                               viewModel.startNewMeasurement();
                               onNewMeasurement?.call();
                             },
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

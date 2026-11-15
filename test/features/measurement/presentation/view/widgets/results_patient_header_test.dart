@@ -1,7 +1,8 @@
+import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/core/ui/theme/android_theme.dart';
-import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
+import 'package:growthmd/core/ui/widgets/custom_app_bar.dart';
 import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
 
@@ -93,12 +94,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: material3Theme,
-        home: Scaffold(
-          appBar: CustomAppBar(
-            subtitle: 'Fundación Santa Fé - Pediatría',
-            title: 'Percentiles OMS',
-            badgeText: '0–60 meses',
-          ),
+        home: CustomScaffold(
+          body: const SizedBox.shrink(),
         ),
       ),
     );
@@ -191,12 +188,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: material3Theme,
-        home: Scaffold(
-          appBar: CustomAppBar(
-            subtitle: 'Fundación Santa Fé - Pediatría',
-            title: 'Percentiles OMS',
-            badgeText: '0–60 meses',
-          ),
+        home: CustomScaffold(
+          body: const SizedBox.shrink(),
         ),
       ),
     );

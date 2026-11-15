@@ -1,6 +1,5 @@
+import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/core/ui/widgets/custom_appbar.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_measurements.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
@@ -18,16 +17,7 @@ class MeasurementPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        subtitle: 'Fundación Santa Fé - Pediatría',
-        title: 'Percentiles OMS',
-        badgeText: '0–60 meses',
-        onBadgePressed: () {
-          logger.d('Age filter badge tapped!');
-        },
-      ),
-
+    return CustomScaffold(
       body: CustomScrollView(
         slivers: [
           const PatientSelectionLayout(),

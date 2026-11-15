@@ -1,18 +1,10 @@
+import 'package:growthmd/core/ui/widgets/user_profile_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String subtitle;
-  final String title;
-  final String badgeText;
-  final VoidCallback? onBadgePressed;
+  final VoidCallback onBadgePressed;
 
-  const CustomAppBar({
-    super.key,
-    required this.subtitle,
-    required this.title,
-    required this.badgeText,
-    this.onBadgePressed,
-  });
+  const CustomAppBar({super.key, required this.onBadgePressed});
 
   /// The subtitle over the title, shared with the results band
   /// (`ResultsPatientHeader`) so both headers state the institution identically.
@@ -52,7 +44,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     fontSize: 10.0,
     letterSpacing: 0.8,
   );
-
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
@@ -61,50 +52,35 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: primaryColor,
       elevation: 0,
       toolbarHeight: 90.0,
-      titleSpacing: 0,
-      automaticallyImplyLeading:
-          false, // Prevents default back button formatting issues
-      title: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // Left Content Panel
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    subtitle.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: subtitleStyle,
-                  ),
-                  const SizedBox(height: 6.0),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: titleStyle,
-                  ),
-                ],
-              ),
-            ),
+      titleSpacing: 16.0,
+      automaticallyImplyLeading: false,
 
-            // Right Action Badge
-            GestureDetector(
-              onTap: onBadgePressed,
-              child: Container(
-                padding: badgePadding,
-                decoration: badgeDecoration,
-                child: Text(badgeText, style: badgeTextStyle),
-              ),
-            ),
-          ],
-        ),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'PERCENTILES OMS (0–5 AÑOS)',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: subtitleStyle,
+          ),
+          const SizedBox(height: 6.0),
+          Text(
+            'GrowthMD',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: titleStyle,
+          ),
+        ],
       ),
+
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 16.0),
+          child: UserProfileBadge(onBadgePressed: onBadgePressed),
+        ),
+      ],
     );
   }
 
