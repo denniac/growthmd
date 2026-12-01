@@ -231,11 +231,8 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class _DrawerItem extends StatelessWidget {
-  const _DrawerItem({
-    required this.icon,
-    required this.label,
-    this.onPressed,
-  }) : trailing = null;
+  const _DrawerItem({required this.icon, required this.label, this.onPressed})
+    : trailing = null;
 
   final IconData icon;
   final String label;

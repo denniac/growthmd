@@ -82,7 +82,7 @@ void main() {
 
     expect(find.byType(GrowthChartCard), findsOneWidget);
     expect(find.byType(GrowthChartIndicatorSelector), findsOneWidget);
-    expect(find.text('Curvas de crecimiento'), findsOneWidget);
+    expect(find.text('CURVAS DE CRECIMIENTO'), findsOneWidget);
     expect(find.text('Meses de edad'), findsOneWidget);
   });
 

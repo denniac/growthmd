@@ -301,38 +301,34 @@ void main() {
     expect(find.text('PESO / EDAD'), findsOneWidget);
     expect(find.text('TALLA / EDAD'), findsOneWidget);
     expect(find.text('IMC / EDAD'), findsOneWidget);
-    expect(find.text('7.2 kg'), findsOneWidget);
+    expect(_inCards(find.textContaining('7.2 kg')), findsOneWidget);
 
-    // Each card states the two readings of its measurement on one line: the
-    // percentile as `P65` and the z-score beside it, both signed, both read
-    // Normal when the measurement sits on the median.
+    // Each card prints the measured value, compact percentile (`P65`) and
+    // signed z-score on one line, with a NORMAL status badge on the right.
     expect(
-      find.textContaining(RegExp(r'^P\d+\s+Z\s[+−]\d\.\d\d$')),
+      _inCards(find.textContaining(RegExp(r'·\s+P\d+\s+Z\s+[+−]\d\.\d\d$'))),
       findsNWidgets(3),
       reason:
-          'the percentile is the compact form, so the two readings share a '
-          'line the value can be read against',
+          'the percentile is the compact form, so the measured value, '
+          'percentile and z-score share one scannable line',
     );
     expect(
       find.textContaining(RegExp(r'Percentil ')),
       findsNothing,
-      reason:
-          'the caption is what the compact `P65` replaced: the word plus a '
-          'space, so the band title `Percentiles OMS` is not in its way',
+      reason: 'the compact `P65` replaced the longer `Percentil ` caption',
     );
-    expect(_inCards(find.text('Normal')), findsNWidgets(3));
-    expect(_inCards(find.text('Vigilar')), findsNothing);
-    expect(_inCards(find.text('Alerta')), findsNothing);
+    expect(_inCards(find.text('NORMAL')), findsNWidgets(3));
+    expect(_inCards(find.text('VIGILAR')), findsNothing);
+    expect(_inCards(find.text('ALERTA')), findsNothing);
 
     // The median each value was scored against is not on the card: it belongs
     // to the chart, which reads it off the reference month by month.
     expect(find.textContaining('Mediana'), findsNothing);
 
-    // The WHO coverage the round was read from is stated once, on the header
-    // badge. The position each value was scored at is not repeated under every
-    // card.
+    // The WHO coverage the round was read from is stated once, in the app bar.
+    // The position each value was scored at is not repeated under every card.
     expect(find.byType(ResultsPatientHeader), findsOneWidget);
-    expect(find.text('0–60 meses'), findsOneWidget);
+    expect(find.text('PERCENTILES OMS (0–5 AÑOS)'), findsOneWidget);
     expect(find.textContaining('Referencia OMS '), findsNothing);
 
     // The age comes from the record, so nothing has to be asked for.
@@ -353,8 +349,8 @@ void main() {
     await _enterMeasurements(tester, weight: '25');
     await _tapCalculate(tester);
 
-    expect(_inCards(find.text('Vigilar')), findsNWidgets(2));
-    expect(_inCards(find.text('Alerta')), findsNothing);
+    expect(_inCards(find.text('VIGILAR')), findsNWidgets(2));
+    expect(_inCards(find.text('ALERTA')), findsNothing);
     expect(find.textContaining(RegExp(r'Z\s\+1\.20$')), findsOneWidget);
   });
 
@@ -461,7 +457,7 @@ void main() {
     );
     expect(find.text('PESO / EDAD'), findsOneWidget);
     expect(
-      find.text('7.2 kg'),
+      _inCards(find.textContaining('7.2 kg')),
       findsOneWidget,
       reason: 'the percentile of the weight was computed and published',
     );

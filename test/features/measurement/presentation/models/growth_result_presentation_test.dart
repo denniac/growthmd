@@ -35,7 +35,14 @@ void main() {
     test('names the indicators for a reader, never with the enum name', () {
       expect(GrowthIndicator.weightForAge.label, 'PESO / EDAD');
       expect(GrowthIndicator.lengthForAge.label, 'TALLA / EDAD');
-      expect(GrowthIndicator.headCircumferenceForAge.label, 'P. CEF. / EDAD');
+      expect(
+        GrowthIndicator.headCircumferenceForAge.label,
+        'PERÍMETRO CEFÁLICO / EDAD',
+      );
+      expect(
+        GrowthIndicator.armCircumferenceForAge.label,
+        'PERÍMETRO BRAZAL / EDAD',
+      );
       expect(
         GrowthIndicator.armCircumferenceForAge.label,
         isNot(contains('armCircumferenceForAge')),

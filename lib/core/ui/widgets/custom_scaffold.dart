@@ -2,7 +2,7 @@ import 'package:growthmd/core/ui/widgets/custom_app_bar.dart';
 import 'package:growthmd/core/ui/widgets/user_profile_drawer.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CustomScaffold extends StatelessWidget {
+class CustomScaffold extends StatefulWidget {
   const CustomScaffold({
     super.key,
     required this.body,
@@ -26,26 +26,31 @@ class CustomScaffold extends StatelessWidget {
   final VoidCallback? onLogoutPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final scaffoldKey = GlobalKey<ScaffoldState>();
+  State<CustomScaffold> createState() => _CustomScaffoldState();
+}
 
+class _CustomScaffoldState extends State<CustomScaffold> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      key: scaffoldKey,
+      key: _scaffoldKey,
       appBar: CustomAppBar(
         onBadgePressed: () {
-          scaffoldKey.currentState?.openEndDrawer();
+          _scaffoldKey.currentState?.openEndDrawer();
         },
       ),
       endDrawer: UserProfileDrawer(
-        userName: userName,
-        email: email,
-        onProfilePressed: onProfilePressed,
-        onSettingsPressed: onSettingsPressed,
-        onLogoutPressed: onLogoutPressed,
+        userName: widget.userName,
+        email: widget.email,
+        onProfilePressed: widget.onProfilePressed,
+        onSettingsPressed: widget.onSettingsPressed,
+        onLogoutPressed: widget.onLogoutPressed,
       ),
-      body: body,
-      floatingActionButton: floatingActionButton,
-      bottomNavigationBar: bottomNavigationBar,
+      body: widget.body,
+      floatingActionButton: widget.floatingActionButton,
+      bottomNavigationBar: widget.bottomNavigationBar,
     );
   }
 }

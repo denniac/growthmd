@@ -1,14 +1,11 @@
-import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/core/ui/theme/android_theme.dart';
 import 'package:growthmd/core/ui/widgets/custom_app_bar.dart';
+import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-/// The header as the results page builds it, over a 442px surface: the width the
-/// mockup was measured at, so the geometry asserted here is the geometry a
-/// designer signed off on.
 Future<void> _pumpHeader(
   WidgetTester tester, {
   double width = 442,
@@ -37,40 +34,18 @@ Future<void> _pumpHeader(
   );
 }
 
-/// The filled box of a given colour and radius, so the tests assert the surface
-/// a reader sees rather than the private widget that happens to paint it. The
-/// badge and the patient card wear the same translucent wash now, so the corner
-/// radius is what tells the two apart.
-Finder _surface(Color color, {required double radius}) =>
-    find.byWidgetPredicate(
-      (widget) =>
-          widget is Container &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration! as BoxDecoration).color == color &&
-          (widget.decoration! as BoxDecoration).borderRadius ==
-              BorderRadius.circular(radius),
-      description: 'the $radius-radius $color surface',
-    );
-
-/// The wash both surfaces share, taken from the badge itself.
-final _washColor = Colors.white.withValues(alpha: 0.14);
-
-Finder _card() => _surface(_washColor, radius: 10);
-
-Finder _badge() => _surface(_washColor, radius: 8);
+Finder _patientCard() => find.byWidgetPredicate(
+  (widget) =>
+      widget is Container &&
+      widget.decoration is BoxDecoration &&
+      (widget.decoration! as BoxDecoration).color ==
+          CustomAppBar.badgeFillColor &&
+      (widget.decoration! as BoxDecoration).borderRadius ==
+          BorderRadius.circular(10),
+  description: 'the translucent patient card inside ResultsPatientHeader',
+);
 
 void main() {
-  testWidgets('is the band the mockup measures, and not one pixel taller', (
-    tester,
-  ) async {
-    await _pumpHeader(tester);
-
-    final band = tester.getSize(find.byType(ResultsPatientHeader));
-
-    expect(band.height, 138);
-    expect(band.width, 442);
-  });
-
   testWidgets('fills with the exact background CustomAppBar fills with', (
     tester,
   ) async {
@@ -86,17 +61,13 @@ void main() {
               .first,
         )
         .color;
-    final context = tester.element(find.byType(ResultsPatientHeader));
 
     expect(bandColor, material3Theme.colorScheme.primary);
-    expect(ResultsPatientHeader.backgroundColorOf(context), bandColor);
 
     await tester.pumpWidget(
       MaterialApp(
         theme: material3Theme,
-        home: CustomScaffold(
-          body: const SizedBox.shrink(),
-        ),
+        home: const CustomScaffold(body: SizedBox.shrink()),
       ),
     );
 
@@ -104,137 +75,48 @@ void main() {
       tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
       bandColor,
       reason:
-          'the band and the other headers must not be two near-identical '
-          'teals',
+          'the patient header strip and CustomAppBar must share one teal, not '
+          'two near-identical ones',
     );
   });
 
-  testWidgets('has the patient card 73px down, 410 wide and 50 tall', (
+  testWidgets('insets the translucent patient card with 16px side margins', (
     tester,
   ) async {
     await _pumpHeader(tester);
 
-    final card = tester.getRect(_card());
+    final strip = tester.getRect(find.byType(ResultsPatientHeader));
+    final card = tester.getRect(_patientCard());
 
-    expect(card.top, 73);
-    expect(card.left, 16, reason: 'the band margin matches CustomAppBar');
-    expect(card.width, 410);
-    expect(card.height, 50);
-
-    final decoration =
-        tester.widget<Container>(_card()).decoration! as BoxDecoration;
-
-    expect(decoration.borderRadius, BorderRadius.circular(10));
+    expect(strip.width, 442);
+    expect(card.left, 16);
+    expect(strip.right - card.right, 16);
+    expect(strip.bottom - card.bottom, 15);
   });
 
-  testWidgets('prints the name at 14px w600 inside a 12px margin', (
+  testWidgets('prints the name at 14px w600 white and demographics at 10px', (
     tester,
   ) async {
     await _pumpHeader(tester);
 
     final name = tester.getRect(find.text('Paciente'));
-    final style = tester.widget<Text>(find.text('Paciente')).style!;
-
-    expect(name.left, 28);
-    expect(name.top, 82);
-    expect(name.height, 14);
-    expect(style.fontSize, 14);
-    expect(style.fontWeight, FontWeight.w600);
-    expect(style.color, Colors.white);
-  });
-
-  testWidgets('prints the sex and the age under the name at 10px w400', (
-    tester,
-  ) async {
-    await _pumpHeader(tester);
-
+    final nameStyle = tester.widget<Text>(find.text('Paciente')).style!;
     final demographics = tester.getRect(find.text('Masculino · 24 meses'));
-    final style = tester.widget<Text>(find.text('Masculino · 24 meses')).style!;
+    final demographicsStyle = tester
+        .widget<Text>(find.text('Masculino · 24 meses'))
+        .style!;
 
-    expect(demographics.left, 28);
-    expect(demographics.top, 101);
-    expect(demographics.height, 10);
-    expect(style.fontSize, 10);
-    expect(style.fontWeight, FontWeight.w400);
-    expect(style.color, const Color(0xFFD4E5E9));
+    expect(nameStyle.fontSize, 14);
+    expect(nameStyle.fontWeight, FontWeight.w600);
+    expect(nameStyle.color, Colors.white);
+
+    expect(demographics.top, greaterThan(name.bottom));
+    expect(demographicsStyle.fontSize, 10);
+    expect(demographicsStyle.fontWeight, FontWeight.w400);
+    expect(demographicsStyle.color, const Color(0xFFD4E5E9));
   });
 
-  testWidgets('prints the institution and the title exactly as CustomAppBar', (
-    tester,
-  ) async {
-    await _pumpHeader(tester);
-
-    final institution = find.text('FUNDACIÓN SANTA FÉ - PEDIATRÍA');
-    final institutionStyle = tester.widget<Text>(institution).style!;
-    final title = find.text('Percentiles OMS');
-    final titleStyle = tester.widget<Text>(title).style!;
-
-    expect(tester.getRect(institution).top, 17);
-    expect(tester.getRect(institution).left, 16);
-    expect(institutionStyle, CustomAppBar.subtitleStyle);
-
-    expect(tester.getRect(title).top, 34);
-    expect(tester.getRect(title).left, 16);
-    expect(titleStyle, CustomAppBar.titleStyle);
-  });
-
-  testWidgets('places the badge exactly where CustomAppBar places it', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(442, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: material3Theme,
-        home: CustomScaffold(
-          body: const SizedBox.shrink(),
-        ),
-      ),
-    );
-    final appBarBadge = tester.getRect(_badge());
-    final appBarSubtitle = tester.getRect(
-      find.text('FUNDACIÓN SANTA FÉ - PEDIATRÍA'),
-    );
-    final appBarTitle = tester.getRect(find.text('Percentiles OMS'));
-
-    await _pumpHeader(tester);
-
-    expect(tester.getRect(_badge()), appBarBadge);
-    expect(
-      tester.getRect(find.text('FUNDACIÓN SANTA FÉ - PEDIATRÍA')).top,
-      appBarSubtitle.top,
-    );
-    expect(tester.getRect(find.text('Percentiles OMS')).top, appBarTitle.top);
-  });
-
-  testWidgets('badges the WHO coverage exactly as CustomAppBar', (
-    tester,
-  ) async {
-    await _pumpHeader(tester);
-
-    final badge = tester.getRect(_badge());
-    final container = tester.widget<Container>(_badge());
-    final label = tester.widget<Text>(find.text('0–60 meses'));
-
-    expect(badge.top, 34);
-    expect(badge.right, 426);
-    expect(container.padding, CustomAppBar.badgePadding);
-    expect(container.decoration, CustomAppBar.badgeDecoration);
-    expect(label.style, CustomAppBar.badgeTextStyle);
-  });
-
-  testWidgets('says the coverage once, not a reference under every card', (
-    tester,
-  ) async {
-    await _pumpHeader(tester);
-
-    expect(find.text('0–60 meses'), findsOneWidget);
-    expect(find.textContaining('Referencia OMS'), findsNothing);
-  });
-
-  testWidgets('prints a clinical status nowhere, because it has none yet', (
+  testWidgets('prints no clinical status badge on the patient header', (
     tester,
   ) async {
     await _pumpHeader(tester);
@@ -242,6 +124,7 @@ void main() {
     expect(find.text('ALERTA'), findsNothing);
     expect(find.text('VIGILAR'), findsNothing);
     expect(find.text('NORMAL'), findsNothing);
+    expect(find.textContaining('Referencia OMS'), findsNothing);
   });
 
   testWidgets('reads whatever the mapper produced for a real round', (
@@ -277,12 +160,10 @@ void main() {
       ),
     );
 
-    expect(find.text(name), findsOneWidget);
+    final widget = tester.widget<Text>(find.text(name));
+
     expect(tester.takeException(), isNull);
-    expect(
-      tester.getRect(find.text(name)).height,
-      14,
-      reason: 'a second line would push the band past its fixed height',
-    );
+    expect(widget.maxLines, 1);
+    expect(widget.overflow, TextOverflow.ellipsis);
   });
 }

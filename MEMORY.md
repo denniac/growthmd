@@ -21,12 +21,12 @@ curves (P3–P97) with the child's trajectory (W8/W9), z-score legend and
 `ResultsPatientHeader`, a vertical list of compact 70px `GrowthResultCard`
 strips, the growth chart, `ZScoreReferenceCard`, and `NewMeasurementButton`.
 
-Open gaps before MVP acceptance: `flutter test` currently has **15 failing
-tests** left behind by the RESULTADOS UI redesign (W17); `L`/`M`/`S` lookup
-still snaps to the nearest row (W4); five of nine indicators are missing (W5);
-WHO reference validation is pending (W6); PDF/QR sharing is not built (W10);
-`lib/features/profile/` is still placeholder files and the profile drawer uses
-hardcoded placeholder user data.
+Open gaps before MVP acceptance: `L`/`M`/`S` lookup still snaps to the nearest
+row (W4); five of nine indicators are missing (W5); WHO reference validation is
+pending (W6); PDF/QR sharing is not built (W10); `lib/features/profile/` is
+still placeholder files and the profile drawer uses hardcoded placeholder user
+data. `dart format lib test`, `flutter analyze` and `flutter test` (353 tests)
+are green.
 
 ## Work items
 
@@ -48,7 +48,7 @@ hardcoded placeholder user data.
 | W14 | Compact metric cards in RESULTADOS | Done | Rebuilt as vertical stack of 70px `GrowthResultCard` strips with `MeasurementStatusBadge` and full indicator names (`DESIGN.md` §5). |
 | W15 | Z-score reference key + `Nueva medición` | Done | `ZScoreReferenceCard` (5 bands from `GrowthStatus` thresholds) and 58px `NewMeasurementButton` wired to `startNewMeasurement`. |
 | W16 | Physical Android device validation | Not started | Install on real Android device; verify registration, calculation, persistence across restart, offline mode, and sharing; log in `docs/MVP_COMPLETION_CHECKLIST.md`. |
-| W17 | Align tests with RESULTADOS redesign | Not started | Fix 15 failing tests in `app_shell_test.dart`, `growth_result_presentation_test.dart`, `growth_chart_section_test.dart`, `results_page_test.dart`, `growth_result_card_test.dart`, and `results_patient_header_test.dart` (316/331 passing as of 2026-12-01). |
+| W17 | Align tests with RESULTADOS redesign | Done | Fixed `CustomScaffold` recreating `GlobalKey<ScaffoldState>` on every build (preserving tab state), removed dead `_StatusIndicator`, aligned all 6 presentation/widget/shell suites with the vertical compact layout. Verified with `dart format lib test`, `flutter analyze` and `flutter test` (353 passing). |
 
 ## Open decisions
 

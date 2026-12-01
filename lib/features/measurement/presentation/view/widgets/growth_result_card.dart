@@ -146,41 +146,6 @@ class _MeasurementLine extends StatelessWidget {
   }
 }
 
-class _StatusIndicator extends StatelessWidget {
-  const _StatusIndicator({required this.status});
-
-  final GrowthStatus status;
-
-  static const double _dotSize = 7;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: _dotSize,
-          height: _dotSize,
-          decoration: BoxDecoration(
-            color: status.interpretationColor,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          status.label,
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: status.interpretationColor,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Centralizes the visual palette for each clinical status.
 extension GrowthStatusVisuals on GrowthStatus {
   Color get color => switch (this) {

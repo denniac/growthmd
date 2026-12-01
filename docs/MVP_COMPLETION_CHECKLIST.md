@@ -17,10 +17,9 @@ subscription-plan features are outside this checklist.
 
 ## Required before MVP acceptance
 
-- [ ] **Restore a green test suite.** The RESULTADOS redesign (compact cards
-  stacked vertically, patient card under the shared app bar) left 15 widget
-  tests asserting the old horizontal row and results band. Update them to the
-  shipped layout described in `DESIGN.md`.
+- [x] **Restore a green test suite.** Updated the 6 affected suites to the
+  shipped RESULTADOS layout and fixed `CustomScaffold` resetting tab state on
+  rebuild (`dart format lib test`, `flutter analyze`, `flutter test`: 353 green).
 
 - [ ] **Validate clinical calculation accuracy.**
   - Resolve the WHO interpolation behavior, including the interpolation space

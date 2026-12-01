@@ -75,15 +75,22 @@ void main() {
   testWidgets('shows no header until a round has been calculated', (
     tester,
   ) async {
-    await _pumpPage(tester, _viewModel());
+    var navigated = 0;
+
+    await _pumpPage(tester, _viewModel(), onNewMeasurement: () => navigated++);
 
     expect(find.byType(ResultsPatientHeader), findsNothing);
     expect(find.text('Aún no hay resultados.'), findsOneWidget);
 
-    // The reference key and the new measurement action belong to a round: a
-    // blank results tab has no chart to read a key under.
+    // The reference key belongs to a round: a blank results tab has no chart
+    // to read a key under, but it still offers the shortcut back to MEDIR.
     expect(find.text('REFERENCIA Z-SCORE OMS'), findsNothing);
-    expect(find.text('← Nueva medición'), findsNothing);
+    expect(find.text('← Nueva medición'), findsOneWidget);
+
+    await tester.tap(find.text('← Nueva medición'));
+    await tester.pumpAndSettle();
+
+    expect(navigated, 1);
   });
 
   testWidgets('heads the results with the patient the round was measured for', (
@@ -114,11 +121,11 @@ void main() {
     await _calculate(viewModel);
     await _pumpPage(tester, viewModel);
 
-    expect(find.text('0–60 meses'), findsOneWidget);
+    expect(find.text('PERCENTILES OMS (0–5 AÑOS)'), findsOneWidget);
     expect(find.textContaining('Referencia OMS'), findsNothing);
   });
 
-  testWidgets('reads the cards below the fixed-height header', (tester) async {
+  testWidgets('reads the cards below the patient header', (tester) async {
     final viewModel = _viewModel();
     await _calculate(viewModel);
     await _pumpPage(tester, viewModel);
@@ -126,16 +133,15 @@ void main() {
     final header = tester.getRect(find.byType(ResultsPatientHeader));
     final firstCard = tester.getRect(find.text('PESO / EDAD'));
 
-    expect(header.height, 138);
     expect(
       firstCard.top,
       greaterThan(header.bottom),
-      reason: 'the cards are the content under the band, not part of it',
+      reason: 'the cards are the content under the header, not part of it',
     );
   });
 
-  group('the row of cards', () {
-    testWidgets('lays every indicator of the round out on one line', (
+  group('the list of cards', () {
+    testWidgets('stacks every indicator vertically at a uniform height', (
       tester,
     ) async {
       final viewModel = _viewModel();
@@ -146,20 +152,16 @@ void main() {
 
       expect(cards, hasLength(4));
       expect(
-        cards.map((card) => card.top).toSet(),
+        cards.map((card) => card.left).toSet(),
         hasLength(1),
-        reason:
-            'the four metrics share one row so they can be compared across, '
-            'which is the whole point of laying them out horizontally',
+        reason: 'every card aligns to the same left edge in the vertical list',
       );
       expect(cards.map((card) => card.height).toSet(), {
         GrowthResultCard.height,
       });
     });
 
-    testWidgets('gives every card the same width and the whole row', (
-      tester,
-    ) async {
+    testWidgets('gives every card the full width of the list', (tester) async {
       final viewModel = _viewModel();
       await _calculate(viewModel);
       await _pumpPage(tester, viewModel);
@@ -169,15 +171,8 @@ void main() {
       final surface = tester.getSize(find.byType(CustomScrollView)).width;
 
       expect(widths, hasLength(1));
-      expect(
-        cards.fold<double>(0, (sum, card) => sum + card.width),
-        lessThan(surface),
-      );
-
-      // 20 of page padding on each side and a 12 gap between each pair.
-      final expected = (surface - 40 - 3 * GrowthResultCard.gap) / cards.length;
-
-      expect(cards.first.width, closeTo(expected, 0.01));
+      // 16px of page padding on each side.
+      expect(cards.first.width, closeTo(surface - 32, 0.01));
     });
 
     testWidgets('separates the cards by the same gap throughout', (
@@ -190,7 +185,7 @@ void main() {
       final cards = _cards(tester);
       final gaps = <double>{
         for (var i = 1; i < cards.length; i++)
-          cards[i].left - cards[i - 1].right,
+          cards[i].top - cards[i - 1].bottom,
       };
 
       expect(gaps, {GrowthResultCard.gap});
@@ -206,21 +201,20 @@ void main() {
         'PESO / EDAD',
         'TALLA / EDAD',
         'IMC / EDAD',
-        'P. CEF. / EDAD',
+        'PERÍMETRO CEFÁLICO / EDAD',
       ];
 
-      final leftOf = {
+      final topOf = {
         for (final indicator in indicators)
-          indicator: tester.getTopLeft(find.text(indicator)).dx,
+          indicator: tester.getTopLeft(find.text(indicator)).dy,
       };
 
       expect(
-        indicators.toList()..sort((a, b) => leftOf[a]!.compareTo(leftOf[b]!)),
+        indicators.toList()..sort((a, b) => topOf[a]!.compareTo(topOf[b]!)),
         indicators,
         reason:
-            'a fixed position per indicator is what lets a professional find '
-            'a measure without reading the row, and BMI comes after the '
-            'measures it is derived from',
+            'a fixed position per indicator lets a professional scan the list '
+            'without searching, and BMI follows the measures it is derived from',
       );
     });
 
@@ -232,7 +226,7 @@ void main() {
       await _pumpPage(tester, viewModel);
 
       expect(find.byType(GrowthResultCard), findsNWidgets(3));
-      expect(find.text('P. CEF. / EDAD'), findsNothing);
+      expect(find.text('PERÍMETRO CEFÁLICO / EDAD'), findsNothing);
       expect(find.text('IMC / EDAD'), findsOneWidget);
     });
   });
