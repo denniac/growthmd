@@ -23,6 +23,10 @@ final class MeasurementRecordJson {
       'weight': record.measurements.weight,
       'height': record.measurements.height,
       'headCircumference': ?record.measurements.headCircumference,
+      'armCircumference': ?record.measurements.armCircumference,
+      'tricepsSkinfold': ?record.measurements.tricepsSkinfold,
+      'subscapularSkinfold': ?record.measurements.subscapularSkinfold,
+      'lengthPosition': ?record.measurements.lengthPosition?.name,
     },
     'result': {
       'sex': record.result.profile.sex.name,
@@ -50,6 +54,16 @@ final class MeasurementRecordJson {
         height: (measurements['height'] as num).toDouble(),
         headCircumference: (measurements['headCircumference'] as num?)
             ?.toDouble(),
+        armCircumference: (measurements['armCircumference'] as num?)
+            ?.toDouble(),
+        tricepsSkinfold: (measurements['tricepsSkinfold'] as num?)?.toDouble(),
+        subscapularSkinfold: (measurements['subscapularSkinfold'] as num?)
+            ?.toDouble(),
+        lengthPosition: measurements['lengthPosition'] is String
+            ? LengthMeasurementPosition.values.byName(
+                measurements['lengthPosition'] as String,
+              )
+            : null,
       ),
       result: GrowthResult(
         profile: profile,

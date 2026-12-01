@@ -142,6 +142,57 @@ void main() {
         reason: 'the first offending field should win',
       );
     });
+
+    test('validates optional advanced measurements and posture', () {
+      final valid = viewModel.validate(
+        weightText: '9.5',
+        heightText: '75',
+        headCircumferenceText: '46',
+        armCircumferenceText: '14.5',
+        tricepsSkinfoldText: '8.2',
+        subscapularSkinfoldText: '6.4',
+        lengthPosition: LengthMeasurementPosition.recumbent,
+      );
+
+      expect(valid, isA<MeasurementValidationSuccess>());
+      final m = (valid as MeasurementValidationSuccess).measurements;
+      expect(m.armCircumference, 14.5);
+      expect(m.tricepsSkinfold, 8.2);
+      expect(m.subscapularSkinfold, 6.4);
+      expect(m.lengthPosition, LengthMeasurementPosition.recumbent);
+    });
+
+    test('rejects invalid non-empty optional measurement fields', () {
+      final armFail = viewModel.validate(
+        weightText: '9.5',
+        heightText: '75',
+        armCircumferenceText: '0',
+      );
+      expect(
+        (armFail as MeasurementValidationFailure).field,
+        MeasurementField.armCircumference,
+      );
+
+      final tricepsFail = viewModel.validate(
+        weightText: '9.5',
+        heightText: '75',
+        tricepsSkinfoldText: 'abc',
+      );
+      expect(
+        (tricepsFail as MeasurementValidationFailure).field,
+        MeasurementField.tricepsSkinfold,
+      );
+
+      final subscapularFail = viewModel.validate(
+        weightText: '9.5',
+        heightText: '75',
+        subscapularSkinfoldText: '-2',
+      );
+      expect(
+        (subscapularFail as MeasurementValidationFailure).field,
+        MeasurementField.subscapularSkinfold,
+      );
+    });
   });
 
   group('validateAndCommit', () {

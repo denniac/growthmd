@@ -16,12 +16,6 @@ import 'package:growthmd/features/patient/domain/patient.dart';
 /// and [PercentileCalculator] are pure functions over an `l`/`m`/`s` triple,
 /// and this supplies the triple by reading the bundled standards through
 /// [WhoStandardRepository].
-///
-/// Only the age-based indicators are computed, because those are the ones the
-/// bundled tables cover from 0 to 60 months and the ones a measurement round
-/// always has enough data for. The length-based ones (`weightForLength`,
-/// `weightForHeight`) need to know whether the child was measured lying down or
-/// standing, which is not recorded yet.
 class GrowthCalculator {
   const GrowthCalculator(this._standards);
 
@@ -31,79 +25,139 @@ class GrowthCalculator {
   static const PercentileCalculator _percentiles = PercentileCalculator();
   static const BMICalculator _bmi = BMICalculator();
 
-  /// Computes every age-based indicator the recorded measurements support.
+  /// First day at which WHO switches from recumbent length (`0..730` days) to
+  /// standing height (`731..1856` days).
+  static const int recumbentCutoffDays = 731;
+
+  /// WHO adjustment applied when measurement posture differs from the child's
+  /// age-standard posture (`+0.7 cm` when standing under 24 months; `-0.7 cm`
+  /// when recumbent at 24 months or older).
+  static const double postureAdjustmentCm = 0.7;
+
+  /// Computes every applicable WHO indicator the recorded measurements support.
   ///
-  /// Head circumference only produces a point when it was measured; the rest is
-  /// data a measurement round always requires.
-  ///
-  /// Throws a `WhoStandardsException` when the child's age falls outside the
-  /// published coverage, rather than returning a partial or wrong percentile.
+  /// Throws a `WhoStandardsException` when an indicator falls outside the
+  /// published WHO coverage, rather than returning a partial or wrong
+  /// percentile.
   Future<GrowthResult> calculate({
     required Measurements measurements,
     required PatientProfile profile,
   }) async {
-    final dayPosition = profile.age.days.toDouble();
+    final ageDays = profile.age.days;
+    final dayPosition = ageDays.toDouble();
     final monthPosition = profile.months;
+    final effectiveHeightCm = _adjustedHeightCm(measurements, ageDays);
 
     final points = <GrowthPoint>[
       await _pointFor(
         indicator: GrowthIndicator.weightForAge,
         value: measurements.weight,
         sex: profile.sex,
-        dayPosition: dayPosition,
-        referenceMonths: monthPosition,
+        queryPosition: dayPosition,
+        referencePosition: monthPosition,
       ),
-
       await _pointFor(
         indicator: GrowthIndicator.lengthForAge,
-        value: measurements.height,
+        value: effectiveHeightCm,
         sex: profile.sex,
-        dayPosition: dayPosition,
-        referenceMonths: monthPosition,
+        queryPosition: dayPosition,
+        referencePosition: monthPosition,
       ),
-
+      if (measurements.lengthPosition != null)
+        await _pointFor(
+          indicator: ageDays < recumbentCutoffDays
+              ? GrowthIndicator.weightForLength
+              : GrowthIndicator.weightForHeight,
+          value: measurements.weight,
+          sex: profile.sex,
+          queryPosition: effectiveHeightCm,
+          referencePosition: effectiveHeightCm,
+        ),
       await _pointFor(
         indicator: GrowthIndicator.bmiForAge,
         value: _bmi.calculate(
           weightKg: measurements.weight,
-          heightCm: measurements.height,
+          heightCm: effectiveHeightCm,
         ),
         sex: profile.sex,
-        dayPosition: dayPosition,
-        referenceMonths: monthPosition,
+        queryPosition: dayPosition,
+        referencePosition: monthPosition,
       ),
-
       if (measurements.headCircumference case final headCircumference?)
         await _pointFor(
           indicator: GrowthIndicator.headCircumferenceForAge,
           value: headCircumference,
           sex: profile.sex,
-          dayPosition: dayPosition,
-          referenceMonths: monthPosition,
+          queryPosition: dayPosition,
+          referencePosition: monthPosition,
+        ),
+      if (measurements.armCircumference case final armCircumference?)
+        await _pointFor(
+          indicator: GrowthIndicator.armCircumferenceForAge,
+          value: armCircumference,
+          sex: profile.sex,
+          queryPosition: dayPosition,
+          referencePosition: monthPosition,
+        ),
+      if (measurements.tricepsSkinfold case final tricepsSkinfold?)
+        await _pointFor(
+          indicator: GrowthIndicator.tricepsSkinfoldForAge,
+          value: tricepsSkinfold,
+          sex: profile.sex,
+          queryPosition: dayPosition,
+          referencePosition: monthPosition,
+        ),
+      if (measurements.subscapularSkinfold case final subscapularSkinfold?)
+        await _pointFor(
+          indicator: GrowthIndicator.subscapularSkinfoldForAge,
+          value: subscapularSkinfold,
+          sex: profile.sex,
+          queryPosition: dayPosition,
+          referencePosition: monthPosition,
         ),
     ];
 
     return GrowthResult(profile: profile, points: List.unmodifiable(points));
   }
 
-  /// Scores a single measurement against the published daily row for
-  /// [dayPosition], recording [referenceMonths] for charting and history.
+  /// Applies the WHO `0.7 cm` conversion when measurement posture differs from
+  /// the child's age-standard posture.
+  static double _adjustedHeightCm(Measurements measurements, int ageDays) {
+    final position = measurements.lengthPosition;
+
+    if (position == null) return measurements.height;
+
+    if (ageDays < recumbentCutoffDays &&
+        position == LengthMeasurementPosition.standing) {
+      return measurements.height + postureAdjustmentCm;
+    }
+
+    if (ageDays >= recumbentCutoffDays &&
+        position == LengthMeasurementPosition.recumbent) {
+      return measurements.height - postureAdjustmentCm;
+    }
+
+    return measurements.height;
+  }
+
+  /// Scores a single measurement against the published standard at
+  /// [queryPosition], recording [referencePosition] for charting and history.
   Future<GrowthPoint> _pointFor({
     required GrowthIndicator indicator,
     required double value,
     required Sex sex,
-    required double dayPosition,
-    required double referenceMonths,
+    required double queryPosition,
+    required double referencePosition,
   }) async {
     final rows = await _standards.getStandards(
       indicator: indicator,
       sex: sex,
-      position: dayPosition,
+      position: queryPosition,
     );
 
-    // The repository resolves the published row for the exact day and raises a
-    // typed failure when none covers the position, so a row is always here. An
-    // empty list would mean a broken implementation, not a missing standard.
+    // The repository resolves the published row and raises a typed failure when
+    // none covers the position, so a row is always here. An empty list would
+    // mean a broken implementation, not a missing standard.
     final row = rows.first;
 
     final zScore = _lms.calculateZScore(
@@ -118,7 +172,7 @@ class GrowthCalculator {
       indicator: indicator,
       sex: sex,
       value: value,
-      referencePosition: referenceMonths,
+      referencePosition: referencePosition,
       l: row.l,
       m: row.m,
       s: row.s,

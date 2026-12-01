@@ -132,7 +132,10 @@ Reuse these instead of composing new ones from scratch.
 - **`MeasurementCard`** (`widgets/measurement_card.dart`) — white card, 1px
   border, radius 16; header row with a 11px icon, uppercase 11px label, unit at
   the right; body row with `ControlButton` / input / `ControlButton` separated by
-  `8`.
+  `8`. On `MEDIR`, a posture selector (`Acostado` / `De pie`, radius `12`,
+  suggested from age with a `±0.7 cm` helper when overridden) sits under `TALLA`,
+  and `MEDICIONES AVANZADAS (OPCIONAL)` collapses arm circumference and both
+  skinfolds under `PERÍMETRO CEFÁLICO`.
 - **`MeasurementInput`** (`widgets/measurement_input.dart`) — 48px tall, centered
   text, `FAFBFC` fill, 12px radius, focus ring `#206B7B` at 1.5px. Numeric
   keyboards only, with `DecimalInputFormatter`.
@@ -228,22 +231,22 @@ Reuse these instead of composing new ones from scratch.
 ### Metric status
 
 `GrowthStatus` (`domain/entities/growth_status.dart`) classifies a metric from
-its z-score, and `GrowthStatusVisuals` is the only place that turns the state
-into a colour — the card outline, the `MeasurementStatusBadge` (shared with
-HISTORIAL) and the `ZScoreReferenceCard` legend all read the same one:
+its z-score and `GrowthIndicator` using WHO / Res. 2465 per-indicator cutoffs,
+and `GrowthStatusVisuals` is the only place that turns the state into a colour
+— the card outline, the `MeasurementStatusBadge` (shared with HISTORIAL) and
+the `ZScoreReferenceCard` legend all read the same one:
 
-| State | Condition | Badge | Color |
+| Indicator | `NORMAL` | `VIGILAR` | `ALERTA` |
 | --- | --- | --- | --- |
-| `normal` | \|z\| < 1 | `NORMAL` | `#08A850` |
-| `watch` | 1 ≤ \|z\| < 2 | `VIGILAR` | `#E28A00` |
-| `alert` | \|z\| ≥ 2 | `ALERTA` | `#ED1C24` |
+| `lengthForAge` | `z > -1` (incl. tall) | `-2 < z <= -1` | `z <= -2` |
+| `headCircumferenceForAge` | `\|z\| < 2` | — | `\|z\| >= 2` |
+| Weight, BMI, weight-for-length/height, MUAC, skinfolds | `\|z\| < 1` | `1 <= \|z\| < 2` | `\|z\| >= 2` |
 
-The banding is symmetric on purpose: the direction of the deviation is already
-carried by the signed z-score, so the state only answers "how far from the
-median". This is the coarse banding of the result cards, not the full WHO
-per-indicator band set (weight-for-age and BMI-for-age put their upper boundary
-at +1 SD; head circumference is symmetric at ±2 SD). Tightening it per indicator
-means changing `GrowthStatus.fromZScore` and nothing else.
+| State | Badge | Color |
+| --- | --- | --- |
+| `normal` | `NORMAL` | `#08A850` |
+| `watch` | `VIGILAR` | `#E28A00` |
+| `alert` | `ALERTA` | `#ED1C24` |
 
 ## 6. Feedback and state
 

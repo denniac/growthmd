@@ -300,14 +300,15 @@ void main() {
     expect(find.text('Ana Ruiz'), findsOneWidget);
     expect(find.text('PESO / EDAD'), findsOneWidget);
     expect(find.text('TALLA / EDAD'), findsOneWidget);
+    expect(find.text('PESO / ESTATURA'), findsOneWidget);
     expect(find.text('IMC / EDAD'), findsOneWidget);
-    expect(_inCards(find.textContaining('7.2 kg')), findsOneWidget);
+    expect(_inCards(find.textContaining('7.2 kg')), findsNWidgets(2));
 
     // Each card prints the measured value, compact percentile (`P65`) and
     // signed z-score on one line, with a NORMAL status badge on the right.
     expect(
       _inCards(find.textContaining(RegExp(r'·\s+P\d+\s+Z\s+[+−]\d\.\d\d$'))),
-      findsNWidgets(3),
+      findsNWidgets(4),
       reason:
           'the percentile is the compact form, so the measured value, '
           'percentile and z-score share one scannable line',
@@ -317,7 +318,7 @@ void main() {
       findsNothing,
       reason: 'the compact `P65` replaced the longer `Percentil ` caption',
     );
-    expect(_inCards(find.text('NORMAL')), findsNWidgets(3));
+    expect(_inCards(find.text('NORMAL')), findsNWidgets(4));
     expect(_inCards(find.text('VIGILAR')), findsNothing);
     expect(_inCards(find.text('ALERTA')), findsNothing);
 
@@ -349,10 +350,61 @@ void main() {
     await _enterMeasurements(tester, weight: '25');
     await _tapCalculate(tester);
 
-    expect(_inCards(find.text('VIGILAR')), findsNWidgets(2));
+    expect(_inCards(find.text('VIGILAR')), findsNWidgets(3));
     expect(_inCards(find.text('ALERTA')), findsNothing);
-    expect(find.textContaining(RegExp(r'Z\s\+1\.20$')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'Z\s\+1\.20$')), findsNWidgets(2));
   });
+
+  testWidgets(
+    'posture selector suggests by age, applies ±0.7 cm hint and advanced section works',
+    (tester) async {
+      await pumpApp(tester);
+
+      // Patient >= 24m suggests De pie, toggling Acostado shows -0.7 cm hint.
+      getIt<MeasurementViewModel>().selectPatient(
+        SelectedPatientByInstance(_patient),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Acostado'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Acostado'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años)',
+        ),
+        findsOneWidget,
+      );
+
+      // Expand optional advanced measurements and enter all three.
+      final toggle = find.byKey(const Key('advanced_measurements_toggle'));
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(find.text('PERÍMETRO BRAZAL'), findsOneWidget);
+      expect(find.text('PLIEGUE TRÍCEPS'), findsOneWidget);
+      expect(find.text('PLIEGUE SUBESCAPULAR'), findsOneWidget);
+
+      await _enterMeasurements(tester);
+      final optionalInputs = find.widgetWithText(TextField, '—');
+      for (final (index, value) in [(1, '14.5'), (2, '8.5'), (3, '6.5')]) {
+        await tester.ensureVisible(optionalInputs.at(index));
+        await tester.pumpAndSettle();
+        await tester.enterText(optionalInputs.at(index), value);
+      }
+      await tester.pump();
+
+      await _tapCalculate(tester);
+
+      expect(find.text('PERÍMETRO BRAZAL / EDAD'), findsOneWidget);
+      expect(find.text('PLIEGUE TRÍCEPS / EDAD'), findsOneWidget);
+      expect(find.text('PLIEGUE SUBESCAPULAR / EDAD'), findsOneWidget);
+      expect(find.text('PESO / ESTATURA'), findsOneWidget);
+    },
+  );
 
   testWidgets('an unregistered patient is asked for NUIP and demographics', (
     tester,
@@ -456,9 +508,10 @@ void main() {
       reason: 'the age is derived from the birth date, never typed',
     );
     expect(find.text('PESO / EDAD'), findsOneWidget);
+    expect(find.text('PESO / TALLA'), findsOneWidget);
     expect(
       _inCards(find.textContaining('7.2 kg')),
-      findsOneWidget,
+      findsNWidgets(2),
       reason: 'the percentile of the weight was computed and published',
     );
   });

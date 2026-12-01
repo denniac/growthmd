@@ -83,6 +83,18 @@ String _summaryOf(Measurements measurements) {
     parts.add('PC ${_number(head, 1)} cm');
   }
 
+  if (measurements.armCircumference case final arm?) {
+    parts.add('PB ${_number(arm, 1)} cm');
+  }
+
+  if (measurements.tricepsSkinfold case final triceps?) {
+    parts.add('PT ${_number(triceps, 1)} mm');
+  }
+
+  if (measurements.subscapularSkinfold case final subscapular?) {
+    parts.add('PS ${_number(subscapular, 1)} mm');
+  }
+
   return parts.join(' · ');
 }
 

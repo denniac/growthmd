@@ -21,8 +21,13 @@ final class FakeWhoStandardRepository implements WhoStandardRepository {
   static const Map<GrowthIndicator, double> defaultMedians = {
     GrowthIndicator.weightForAge: 7.5,
     GrowthIndicator.lengthForAge: 67.0,
+    GrowthIndicator.weightForLength: 7.5,
+    GrowthIndicator.weightForHeight: 7.5,
     GrowthIndicator.bmiForAge: 16.0,
     GrowthIndicator.headCircumferenceForAge: 43.0,
+    GrowthIndicator.armCircumferenceForAge: 14.5,
+    GrowthIndicator.tricepsSkinfoldForAge: 8.5,
+    GrowthIndicator.subscapularSkinfoldForAge: 6.5,
   };
 
   final Map<GrowthIndicator, double> medians;

@@ -1,36 +1,129 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
 
 void main() {
   group('GrowthStatus.fromZScore', () {
-    test('reads a child on the median as normal', () {
-      expect(GrowthStatus.fromZScore(0), GrowthStatus.normal);
+    test('reads symmetric indicators with ±1 / ±2 SD bands', () {
+      for (final indicator in [
+        GrowthIndicator.weightForAge,
+        GrowthIndicator.bmiForAge,
+        GrowthIndicator.weightForLength,
+        GrowthIndicator.weightForHeight,
+        GrowthIndicator.armCircumferenceForAge,
+        GrowthIndicator.tricepsSkinfoldForAge,
+        GrowthIndicator.subscapularSkinfoldForAge,
+      ]) {
+        expect(
+          GrowthStatus.fromZScore(0, indicator: indicator),
+          GrowthStatus.normal,
+        );
+        expect(
+          GrowthStatus.fromZScore(-0.99, indicator: indicator),
+          GrowthStatus.normal,
+        );
+        expect(
+          GrowthStatus.fromZScore(1.0, indicator: indicator),
+          GrowthStatus.watch,
+        );
+        expect(
+          GrowthStatus.fromZScore(-1.97, indicator: indicator),
+          GrowthStatus.watch,
+        );
+        expect(
+          GrowthStatus.fromZScore(2.0, indicator: indicator),
+          GrowthStatus.alert,
+        );
+        expect(
+          GrowthStatus.fromZScore(-3.5, indicator: indicator),
+          GrowthStatus.alert,
+        );
+      }
+    });
+
+    test('keeps default (null indicator) symmetric at ±1 / ±2 SD', () {
       expect(GrowthStatus.fromZScore(0.5), GrowthStatus.normal);
-      expect(GrowthStatus.fromZScore(-0.99), GrowthStatus.normal);
-    });
-
-    test('reads one to two deviations as watch', () {
-      expect(GrowthStatus.fromZScore(1), GrowthStatus.watch);
-      expect(GrowthStatus.fromZScore(-1.97), GrowthStatus.watch);
-      expect(GrowthStatus.fromZScore(1.99), GrowthStatus.watch);
-    });
-
-    test('reads two or more deviations as alert', () {
-      expect(GrowthStatus.fromZScore(2), GrowthStatus.alert);
-      expect(GrowthStatus.fromZScore(-17.36), GrowthStatus.alert);
+      expect(GrowthStatus.fromZScore(1.2), GrowthStatus.watch);
+      expect(GrowthStatus.fromZScore(-1.2), GrowthStatus.watch);
+      expect(GrowthStatus.fromZScore(2.5), GrowthStatus.alert);
+      expect(GrowthStatus.fromZScore(-2.5), GrowthStatus.alert);
     });
 
     test(
-      'is symmetric, because the sign is already reported as a signed z',
+      'reads lengthForAge as normal above -1 SD (including tall children)',
       () {
-        for (final zScore in [0.4, 1.2, 3.5]) {
-          expect(
-            GrowthStatus.fromZScore(zScore),
-            GrowthStatus.fromZScore(-zScore),
-            reason: 'a deviation of $zScore must read the same on both sides',
-          );
-        }
+        expect(
+          GrowthStatus.fromZScore(2.5, indicator: GrowthIndicator.lengthForAge),
+          GrowthStatus.normal,
+        );
+        expect(
+          GrowthStatus.fromZScore(1.5, indicator: GrowthIndicator.lengthForAge),
+          GrowthStatus.normal,
+        );
+        expect(
+          GrowthStatus.fromZScore(0.0, indicator: GrowthIndicator.lengthForAge),
+          GrowthStatus.normal,
+        );
+        expect(
+          GrowthStatus.fromZScore(
+            -1.0,
+            indicator: GrowthIndicator.lengthForAge,
+          ),
+          GrowthStatus.watch,
+        );
+        expect(
+          GrowthStatus.fromZScore(
+            -1.5,
+            indicator: GrowthIndicator.lengthForAge,
+          ),
+          GrowthStatus.watch,
+        );
+        expect(
+          GrowthStatus.fromZScore(
+            -2.0,
+            indicator: GrowthIndicator.lengthForAge,
+          ),
+          GrowthStatus.alert,
+        );
+        expect(
+          GrowthStatus.fromZScore(
+            -2.5,
+            indicator: GrowthIndicator.lengthForAge,
+          ),
+          GrowthStatus.alert,
+        );
       },
     );
+
+    test('reads headCircumferenceForAge as normal inside ±2 SD', () {
+      expect(
+        GrowthStatus.fromZScore(
+          -1.8,
+          indicator: GrowthIndicator.headCircumferenceForAge,
+        ),
+        GrowthStatus.normal,
+      );
+      expect(
+        GrowthStatus.fromZScore(
+          1.8,
+          indicator: GrowthIndicator.headCircumferenceForAge,
+        ),
+        GrowthStatus.normal,
+      );
+      expect(
+        GrowthStatus.fromZScore(
+          -2.0,
+          indicator: GrowthIndicator.headCircumferenceForAge,
+        ),
+        GrowthStatus.alert,
+      );
+      expect(
+        GrowthStatus.fromZScore(
+          2.0,
+          indicator: GrowthIndicator.headCircumferenceForAge,
+        ),
+        GrowthStatus.alert,
+      );
+    });
   });
 }

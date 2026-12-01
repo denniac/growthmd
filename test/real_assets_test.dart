@@ -165,6 +165,94 @@ void main() {
         );
       },
     );
+
+    test('scores all 8 simultaneous indicators for <24m (weightForLength) and '
+        '>=24m (weightForHeight)', () async {
+      final calculator = GrowthCalculator(
+        WhoStandardRepositoryImpl(WhoStandardJsonDataSource()),
+      );
+
+      final underTwo = await calculator.calculate(
+        measurements: const Measurements(
+          weight: 9.6,
+          height: 75.7,
+          headCircumference: 46.0,
+          armCircumference: 14.6,
+          tricepsSkinfold: 8.1,
+          subscapularSkinfold: 6.5,
+          lengthPosition: LengthMeasurementPosition.recumbent,
+        ),
+        profile: PatientProfile.fromBirthDate(
+          sex: Sex.male,
+          birthDate: DateTime.utc(2024, 1, 1),
+          measurementDate: DateTime.utc(2024, 12, 31), // 365 days
+        ),
+      );
+
+      expect(underTwo.points.map((p) => p.indicator), [
+        GrowthIndicator.weightForAge,
+        GrowthIndicator.lengthForAge,
+        GrowthIndicator.weightForLength,
+        GrowthIndicator.bmiForAge,
+        GrowthIndicator.headCircumferenceForAge,
+        GrowthIndicator.armCircumferenceForAge,
+        GrowthIndicator.tricepsSkinfoldForAge,
+        GrowthIndicator.subscapularSkinfoldForAge,
+      ]);
+
+      final overTwo = await calculator.calculate(
+        measurements: const Measurements(
+          weight: 14.2,
+          height: 96.0,
+          headCircumference: 49.5,
+          armCircumference: 15.8,
+          tricepsSkinfold: 8.0,
+          subscapularSkinfold: 6.0,
+          lengthPosition: LengthMeasurementPosition.standing,
+        ),
+        profile: PatientProfile.fromBirthDate(
+          sex: Sex.female,
+          birthDate: DateTime.utc(2022, 1, 1),
+          measurementDate: DateTime.utc(2025, 1, 1), // 1096 days
+        ),
+      );
+
+      expect(overTwo.points.map((p) => p.indicator), [
+        GrowthIndicator.weightForAge,
+        GrowthIndicator.lengthForAge,
+        GrowthIndicator.weightForHeight,
+        GrowthIndicator.bmiForAge,
+        GrowthIndicator.headCircumferenceForAge,
+        GrowthIndicator.armCircumferenceForAge,
+        GrowthIndicator.tricepsSkinfoldForAge,
+        GrowthIndicator.subscapularSkinfoldForAge,
+      ]);
+    });
+
+    test(
+      'arm circumference before day 91 raises WhoStandardOutOfRangeException',
+      () async {
+        final calculator = GrowthCalculator(
+          WhoStandardRepositoryImpl(WhoStandardJsonDataSource()),
+        );
+
+        await expectLater(
+          calculator.calculate(
+            measurements: const Measurements(
+              weight: 4.5,
+              height: 54.0,
+              armCircumference: 11.0,
+            ),
+            profile: PatientProfile.fromBirthDate(
+              sex: Sex.male,
+              birthDate: DateTime.utc(2025, 1, 1),
+              measurementDate: DateTime.utc(2025, 1, 31), // 30 days (< 91)
+            ),
+          ),
+          throwsA(isA<WhoStandardOutOfRangeException>()),
+        );
+      },
+    );
   });
 
   group('the WHO reference curves over the real asset', () {

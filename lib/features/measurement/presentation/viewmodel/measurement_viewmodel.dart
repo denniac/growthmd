@@ -13,7 +13,14 @@ import 'package:growthmd/features/patient/domain/patient.dart';
 
 /// Which measurement input a validation failure points at, so the view can
 /// move focus to the offending field.
-enum MeasurementField { weight, height, headCircumference }
+enum MeasurementField {
+  weight,
+  height,
+  headCircumference,
+  armCircumference,
+  tricepsSkinfold,
+  subscapularSkinfold,
+}
 
 /// The autocomplete yields either a free-text name that may not match any
 /// stored patient, or a resolved [Patient]. The distinction drives what
@@ -226,11 +233,19 @@ class MeasurementViewModel extends ChangeNotifier {
     required String weightText,
     required String heightText,
     String? headCircumferenceText,
+    String? armCircumferenceText,
+    String? tricepsSkinfoldText,
+    String? subscapularSkinfoldText,
+    LengthMeasurementPosition? lengthPosition,
   }) {
     final validation = validate(
       weightText: weightText,
       heightText: heightText,
       headCircumferenceText: headCircumferenceText,
+      armCircumferenceText: armCircumferenceText,
+      tricepsSkinfoldText: tricepsSkinfoldText,
+      subscapularSkinfoldText: subscapularSkinfoldText,
+      lengthPosition: lengthPosition,
     );
 
     _lastValidation = validation;
@@ -250,6 +265,10 @@ class MeasurementViewModel extends ChangeNotifier {
     required String weightText,
     required String heightText,
     String? headCircumferenceText,
+    String? armCircumferenceText,
+    String? tricepsSkinfoldText,
+    String? subscapularSkinfoldText,
+    LengthMeasurementPosition? lengthPosition,
   }) {
     final weight = parseMeasurementValue(weightText);
 
@@ -269,13 +288,69 @@ class MeasurementViewModel extends ChangeNotifier {
       );
     }
 
+    final head = _parseOptionalPositive(
+      headCircumferenceText,
+      field: MeasurementField.headCircumference,
+      errorMessage: 'Ingresa un perímetro cefálico válido.',
+    );
+    if (head.failure case final failure?) return failure;
+
+    final arm = _parseOptionalPositive(
+      armCircumferenceText,
+      field: MeasurementField.armCircumference,
+      errorMessage: 'Ingresa un perímetro braquial válido.',
+    );
+    if (arm.failure case final failure?) return failure;
+
+    final triceps = _parseOptionalPositive(
+      tricepsSkinfoldText,
+      field: MeasurementField.tricepsSkinfold,
+      errorMessage: 'Ingresa un pliegue tricipital válido.',
+    );
+    if (triceps.failure case final failure?) return failure;
+
+    final subscapular = _parseOptionalPositive(
+      subscapularSkinfoldText,
+      field: MeasurementField.subscapularSkinfold,
+      errorMessage: 'Ingresa un pliegue subescapular válido.',
+    );
+    if (subscapular.failure case final failure?) return failure;
+
     return MeasurementValidationSuccess(
       Measurements(
         weight: weight,
         height: height,
-        headCircumference: parseMeasurementValue(headCircumferenceText),
+        headCircumference: head.value,
+        armCircumference: arm.value,
+        tricepsSkinfold: triceps.value,
+        subscapularSkinfold: subscapular.value,
+        lengthPosition: lengthPosition,
       ),
     );
+  }
+
+  static ({double? value, MeasurementValidationFailure? failure})
+  _parseOptionalPositive(
+    String? raw, {
+    required MeasurementField field,
+    required String errorMessage,
+  }) {
+    if (raw == null || raw.trim().isEmpty) {
+      return (value: null, failure: null);
+    }
+
+    final parsed = parseMeasurementValue(raw);
+    if (parsed == null || parsed <= 0) {
+      return (
+        value: null,
+        failure: MeasurementValidationFailure(
+          field: field,
+          message: errorMessage,
+        ),
+      );
+    }
+
+    return (value: parsed, failure: null);
   }
 
   /// Clears the committed result and the last validation, keeping the patient

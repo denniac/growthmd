@@ -50,9 +50,11 @@ final class GrowthPoint {
   /// Percentile equivalent of [zScore], in the 0-100 range.
   final double percentile;
 
-  /// How far this point sits from the median, derived from [zScore] so it can
-  /// never disagree with the number printed next to it.
-  GrowthStatus get status => GrowthStatus.fromZScore(zScore);
+  /// Clinical status of this point against the WHO / Res. 2465 cutoffs for
+  /// [indicator], derived from [zScore] so it never disagrees with the printed
+  /// number.
+  GrowthStatus get status =>
+      GrowthStatus.fromZScore(zScore, indicator: indicator);
 
   @override
   String toString() =>

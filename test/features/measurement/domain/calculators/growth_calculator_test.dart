@@ -253,6 +253,121 @@ void main() {
     );
 
     test(
+      'computes weightForLength under 731 days and weightForHeight from 731 days',
+      () async {
+        final youngResult = await calculator.calculate(
+          measurements: const Measurements(
+            weight: 7.5,
+            height: 67,
+            lengthPosition: LengthMeasurementPosition.recumbent,
+          ),
+          profile: profile,
+        );
+        expect(
+          youngResult.points.map((point) => point.indicator),
+          contains(GrowthIndicator.weightForLength),
+        );
+        expect(
+          youngResult.points.map((point) => point.indicator),
+          isNot(contains(GrowthIndicator.weightForHeight)),
+        );
+
+        final olderResult = await calculator.calculate(
+          measurements: const Measurements(
+            weight: 12.5,
+            height: 88,
+            lengthPosition: LengthMeasurementPosition.standing,
+          ),
+          profile: PatientProfile(
+            sex: Sex.female,
+            birthDate: DateTime(2022, 1, 1),
+            measurementDate: DateTime(2024, 1, 2), // 731 days
+          ),
+        );
+        expect(
+          olderResult.points.map((point) => point.indicator),
+          contains(GrowthIndicator.weightForHeight),
+        );
+        expect(
+          olderResult.points.map((point) => point.indicator),
+          isNot(contains(GrowthIndicator.weightForLength)),
+        );
+      },
+    );
+
+    test('applies WHO +0.7 cm when standing under 731 days', () async {
+      final result = await calculator.calculate(
+        measurements: const Measurements(
+          weight: 9.0,
+          height: 80.0,
+          lengthPosition: LengthMeasurementPosition.standing,
+        ),
+        profile: profile, // 274 days (< 731)
+      );
+
+      final lengthPoint = pointFor(result, GrowthIndicator.lengthForAge);
+      final wflPoint = pointFor(result, GrowthIndicator.weightForLength);
+      final bmiPoint = pointFor(result, GrowthIndicator.bmiForAge);
+
+      expect(lengthPoint.value, closeTo(80.7, 1e-9));
+      expect(wflPoint.referencePosition, closeTo(80.7, 1e-9));
+      expect(bmiPoint.value, closeTo(9.0 / (0.807 * 0.807), 1e-9));
+    });
+
+    test('applies WHO -0.7 cm when recumbent at or above 731 days', () async {
+      final result = await calculator.calculate(
+        measurements: const Measurements(
+          weight: 12.5,
+          height: 90.0,
+          lengthPosition: LengthMeasurementPosition.recumbent,
+        ),
+        profile: PatientProfile(
+          sex: Sex.male,
+          birthDate: DateTime(2022, 1, 1),
+          measurementDate: DateTime(2024, 1, 2), // 731 days
+        ),
+      );
+
+      final heightPoint = pointFor(result, GrowthIndicator.lengthForAge);
+      final wfhPoint = pointFor(result, GrowthIndicator.weightForHeight);
+      final bmiPoint = pointFor(result, GrowthIndicator.bmiForAge);
+
+      expect(heightPoint.value, closeTo(89.3, 1e-9));
+      expect(wfhPoint.referencePosition, closeTo(89.3, 1e-9));
+      expect(bmiPoint.value, closeTo(12.5 / (0.893 * 0.893), 1e-9));
+    });
+
+    test('computes arm circumference and skinfolds when provided', () async {
+      final result = await calculator.calculate(
+        measurements: const Measurements(
+          weight: 7.5,
+          height: 67,
+          headCircumference: 43,
+          armCircumference: 14.5,
+          tricepsSkinfold: 8.5,
+          subscapularSkinfold: 6.5,
+          lengthPosition: LengthMeasurementPosition.recumbent,
+        ),
+        profile: profile,
+      );
+
+      expect(
+        result.points.map((point) => point.indicator),
+        containsAll([
+          GrowthIndicator.weightForAge,
+          GrowthIndicator.lengthForAge,
+          GrowthIndicator.weightForLength,
+          GrowthIndicator.bmiForAge,
+          GrowthIndicator.headCircumferenceForAge,
+          GrowthIndicator.armCircumferenceForAge,
+          GrowthIndicator.tricepsSkinfoldForAge,
+          GrowthIndicator.subscapularSkinfoldForAge,
+        ]),
+      );
+      expect(result.points, hasLength(8));
+    });
+
+    test(
       'a zero weight is rejected by the BMI step instead of scored',
       () async {
         expect(

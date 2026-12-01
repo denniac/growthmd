@@ -51,15 +51,16 @@ Commercial metrics (conversion, retention) are out of scope for the MVP and rema
 
 This section is a snapshot, not the status of record: work-item status lives in `MEMORY.md` and the MVP acceptance list in `docs/MVP_COMPLETION_CHECKLIST.md`. Audited 2026-12-01.
 
-The offline core of the flow — patient → measurement → WHO calculation (daily Expanded tables, `SD23` tails, validated) → result → history — works on-device. The remaining MVP gaps are five of the nine indicators, per-indicator status bands (follow-up), and the shareable result.
+The offline core of the flow — patient → measurement → WHO calculation (all 9 MVP indicators, posture `±0.7 cm`, daily Expanded tables, `SD23` tails, per-indicator WHO / Res. 2465 clinical bands, validated) → result → history — works on-device. The remaining MVP gap is the shareable result (PDF / QR).
 
 ### 3.1 Implemented
 
 | Area | Evidence |
 | --- | --- |
 | WHO standards read path (data source → repository → domain) with binary-search daily lookup & linear interpolation | `who_standard_json_data_source.dart`, `who_standard_repository_impl.dart` |
-| Production calculation: `GrowthCalculator` scores exact-day age with WHO `SD23` restricted tails (`\|z\| > 3`) into `GrowthPoint`s inside `GrowthResult` | `lib/features/measurement/domain/calculators/growth_calculator.dart` |
-| Pure calculators: `LMSCalculator` (including `SD23`), `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age` (UTC calendar days) | `lib/features/measurement/domain/` |
+| Production calculation: `GrowthCalculator` computes all 9 WHO indicators (`weightForLength`/`weightForHeight` via posture, `±0.7 cm` WHO adjustment, exact-day lookup, `SD23` tails) | `lib/features/measurement/domain/calculators/growth_calculator.dart` |
+| Pure calculators & entities: `LMSCalculator` (`SD23`), `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age` (UTC calendar days), `GrowthStatus` (WHO / Res. 2465 per-indicator cutoffs) | `lib/features/measurement/domain/` |
+| Measurement capture: weight, length/height, posture (`Acostado`/`De pie` auto-suggested by age), head circumference, and collapsible advanced section (arm circumference, triceps/subscapular skinfolds) | `GrowthMeasurements`, `MeasurementViewModel` |
 | Patient creation (name, NUIP, birth date, sex) persisted on the device, empty roster on a new install | `PatientLocalDeviceRepository` over `LocalStore` (`shared_preferences`) |
 | Age derived from the birth date only; the profile sheet never defaults the sex | `PatientProfileSheet`, `PatientProfile.fromBirthDate` |
 | Results: one card per indicator with value, percentile, z-score and status; the 0–5 year coverage stated in the app bar | `ResultsPage`, `GrowthResultCard`, `CustomAppBar` |
@@ -69,8 +70,6 @@ The offline core of the flow — patient → measurement → WHO calculation (da
 
 ### 3.2 Not implemented yet
 
-- **Five of the nine indicators (W5).** Only weight-, length/height-, BMI- and head-circumference-for-age are computed. Arm circumference and both skinfolds have no MEDIR input yet; `weightForLength`/`weightForHeight` need the recumbent-vs-standing position recorded (FR-010).
-- **Per-indicator WHO status bands (follow-up).** `GrowthStatus.fromZScore` still uses symmetric `±1` / `±2` SD thresholds across all indicators.
 - **No PDF, no QR, no share (FR-021–FR-023).** No `pdf` / `printing` / `share_plus` / `qr_flutter` dependency; the visual design is open (OQ-3).
 - **No auth, network, or subscription code.** The profile drawer shows placeholder user data, and `ConsultationMockedRepository` still hardcodes the logged-in professional.
 

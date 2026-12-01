@@ -10,8 +10,9 @@ subscription-plan features are outside this checklist.
 ## Implemented
 
 - [x] Register patients locally with NUIP, birth date, and sex.
-- [x] Capture measurements and calculate the four age-based WHO indicators
-  (weight, length/height, BMI and head circumference for age).
+- [x] Capture measurements (including posture `±0.7 cm` and optional MUAC/skinfolds)
+  and calculate all nine WHO MVP indicators with WHO / Res. 2465 per-indicator
+  clinical status bands.
 - [x] Show WHO reference curves and the measurement result.
 - [x] Save results locally and review them in patient history.
 
@@ -31,11 +32,11 @@ subscription-plan features are outside this checklist.
     future tightening review) and verified all 9 indicators × 2 sexes in
     `who_anthro_validation_test.dart` (`371` tests passing).
 
-- [ ] **Complete all nine MVP indicators.**
-  - Add measurement inputs and calculation for arm circumference, triceps
-    skinfold, and subscapular skinfold.
-  - Capture whether length was measured recumbent or standing, then calculate
-    weight-for-length and weight-for-height using the appropriate reference.
+- [x] **Complete all nine MVP indicators.**
+  - Added measurement inputs (collapsible advanced section) and calculation
+    for arm circumference, triceps skinfold, and subscapular skinfold.
+  - Added age-suggested recumbent/standing posture selector with WHO `±0.7 cm`
+    adjustment and `weightForLength`/`weightForHeight` calculation.
 
 - [ ] **Generate and share a read-only result.**
   - Produce a PDF containing patient details, measurement date and values,
@@ -68,15 +69,19 @@ subscription-plan features are outside this checklist.
 - [x] Update the PRD current-state audit to reflect the features already
   implemented and keep it consistent with this checklist.
 
-## Planned next steps (post-validation)
+## Planned next steps
 
-- [ ] **Clinical per-indicator status bands:** decide whether `GrowthStatus`
-  moves from symmetric `±1` / `±2` SD to WHO per-indicator cutoffs (so tall
-  children in `TALLA / EDAD` up to `+2` SD are not labeled `Vigilar`).
-- [ ] **Revisit OQ-4 tolerance gap:** review whether the `±0.01` SD / `±0.1`
-  percentile bound in `who_anthro_validation_test.dart` can be tightened.
-- [ ] Complete the remaining 5 indicators and posture capture (W5), PDF/QR
-  sharing (W10), and physical Android device validation (W16).
+- [x] **Clinical per-indicator status bands:** moved `GrowthStatus` to WHO /
+  Res. 2465 per-indicator cutoffs (`lengthForAge` normal above `−1` SD,
+  `headCircumferenceForAge` normal within `±2` SD, weight/BMI/MUAC/skinfolds
+  `±1`/`±2` SD).
+- [ ] **1. W10 — Read-only PDF + QR / share:** resolve OQ-3 PDF visual design,
+  then generate and share the report offline.
+- [ ] **2. W16 — Physical Android validation & profile drawer cleanup:** validate
+  end-to-end on a real Android device and replace or hide placeholder user data
+  and unwired entries in `CustomScaffold` / `UserProfileDrawer`.
+- [ ] **3. Post-W6 audit (OQ-4):** review whether the `±0.01` SD / `±0.1`
+  percentile tolerance in `who_anthro_validation_test.dart` can be tightened.
 
 ## Not required for this MVP
 
