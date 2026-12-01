@@ -235,8 +235,7 @@ class _DrawerItem extends StatelessWidget {
     required this.icon,
     required this.label,
     this.onPressed,
-    this.trailing,
-  });
+  }) : trailing = null;
 
   final IconData icon;
   final String label;
@@ -265,7 +264,7 @@ class _DrawerItem extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
         ),

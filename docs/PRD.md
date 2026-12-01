@@ -2,7 +2,7 @@
 
 - **Status:** Draft
 - **Author:** Denilson Anachury
-- **Last updated:** 2026-09-30
+- **Last updated:** 2026-12-01
 - **Source:** `docs/BRD.md` (BR-001…BR-008, RN-001…RN-012, C-001…C-006)
 - **Scope of this document:** The product solution, product requirements, user stories, functional/non-functional requirements, WHO calculation specification, and acceptance criteria for the MVP. It does not prescribe architecture; technical considerations are isolated in §13.
 
@@ -49,31 +49,35 @@ Commercial metrics (conversion, retention) are out of scope for the MVP and rema
 
 ## 3. Current-state audit
 
-The codebase has a working UI shell and a tested WHO read path, but the calculation and persistence layers are not wired into any production flow. This PRD is written against the gap between the BRD and the code.
+This section is a snapshot, not the status of record: work-item status lives in `MEMORY.md` and the MVP acceptance list in `docs/MVP_COMPLETION_CHECKLIST.md`. Audited 2026-12-01.
 
-### 3.1 Implemented and covered by tests
+The offline core of the flow — patient → measurement → WHO calculation → result → history — works on-device. The remaining MVP gaps are interpolation, validation, five of the nine indicators, and the shareable result.
+
+### 3.1 Implemented
 
 | Area | Evidence |
 | --- | --- |
-| WHO standards **read** path (data source → repository → domain) | `who_standard_json_data_source.dart`, `who_standard_repository_impl.dart` |
-| Pure calculators: `LMSCalculator`, `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age` | `lib/features/measurement/domain/calculators/` + `test/` |
-| Navigation shell with `IndexedStack` and provider wiring | `app_shell_test.dart` |
-| Measurement entry and view models, patient roster, consultations | `lib/features/*/presentation/` |
+| WHO standards read path (data source → repository → domain) | `who_standard_json_data_source.dart`, `who_standard_repository_impl.dart` |
+| Production calculation: `GrowthCalculator` scores a round into `GrowthPoint`s inside a `GrowthResult` | `lib/features/measurement/domain/calculators/growth_calculator.dart` |
+| Pure calculators: `LMSCalculator`, `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age` | `lib/features/measurement/domain/` |
+| Patient creation (name, NUIP, birth date, sex) persisted on the device, empty roster on a new install | `PatientLocalDeviceRepository` over `LocalStore` (`shared_preferences`) |
+| Age derived from the birth date only; the profile sheet never defaults the sex | `PatientProfileSheet`, `PatientProfile.fromBirthDate` |
+| Results: one card per indicator with value, percentile, z-score and status; the 0–5 year coverage stated in the app bar | `ResultsPage`, `GrowthResultCard`, `CustomAppBar` |
+| WHO reference curves (P3/P15/P50/P85/P97) with the child's trajectory | `GrowthCurveCalculator`, `fl_chart` |
+| Measurements and results persisted locally; history newest first; a saved round reopens as reported | `MeasurementLocalDeviceRepository`, `HistoryViewModel` |
 | Bundled WHO asset: 9 indicators × 2 sexes = 1,347 rows | `assets/data/who_standards.min.json` |
 
-### 3.2 Not implemented or not wired
+### 3.2 Not implemented yet
 
-- **No production calculation path.** `GrowthCalculator`, `WhoStandardResolver`, `GrowthResult`, `GrowthPoint` do not exist. The four calculator classes are implemented and unit-tested but never invoked from a view model, repository, or UI.
-- **`ResultsPage` shows raw input only** — patient name, weight, height, head circumference. No percentile, no z-score, no WHO reference band (`results_page.dart:38-43`).
-- **No local persistence.** No `sqflite` / `hive` / `shared_preferences` / `drift` / `isar`. Nothing survives app restart; `MeasurementViewModel` takes no repository dependencies.
-- **Patient creation is local.** A new installation starts with an empty roster; `PatientRepository` persists patients created in-app on the device.
-- **No PDF, no QR, no share.** No `pdf` / `printing` / `share_plus` / `qr_flutter` dependencies.
-- **No charts** — no `fl_chart` or equivalent. The BRD's "visualización del rango OMS" is unimplemented.
-- **No auth, network, or subscription** code. `ConsultationMockedRepository` hardcodes the logged-in professional.
+- **Interpolation (FR-009, AC-004).** `WhoStandardJsonDataSource._rowAt` returns the nearest published row; see §9.1 and OQ-1.
+- **Validation against WHO reference cases (NFR-009, AC-010).** Blocked on the tolerance (OQ-4).
+- **Five of the nine indicators.** Only weight-, length/height-, BMI- and head-circumference-for-age are computed. Arm circumference and both skinfolds have no MEDIR input yet; `weightForLength`/`weightForHeight` need the recumbent-vs-standing position recorded (FR-010).
+- **No PDF, no QR, no share (FR-021–FR-023).** No `pdf` / `printing` / `share_plus` / `qr_flutter` dependency; the visual design is open (OQ-3).
+- **No auth, network, or subscription code.** The profile drawer shows placeholder user data, and `ConsultationMockedRepository` still hardcodes the logged-in professional.
 
 ### 3.3 Data assets present
 
-`assets/data/who_standards.min.json` is current and complete for all nine indicators across both sexes. The Python pipeline (`scripts/who/`) writes to `scripts/who/who_standards.min.json` while the app reads `assets/data/`; the two are byte-identical today (md5 `83a76d11…`) but regeneration requires a manual `cp` (see FR constraint in §13).
+`assets/data/who_standards.min.json` is current and complete for all nine indicators across both sexes. The Python pipeline (`scripts/who/`) writes to `scripts/who/who_standards.min.json` while the app reads `assets/data/`; the two are byte-identical today (md5 `83a76d11…`) but regeneration requires a manual `cp` (see §13).
 
 ## 4. Scope
 
@@ -214,7 +218,7 @@ This section fixes the calculation behavior the calculators and the (to-be-built
 
 The WHO tables are published monthly. Rather than snapping to the nearest row, the app **linearly interpolates** `L`, `M`, and `S` between the two published rows bracketing the patient's exact age (or exact length/height), then computes z-score and percentile from the interpolated triple. This matches the WHO Anthro reference approach and is the decided behavior (OQ-1 records the open nuance on `S`).
 
-Implementation note: `WhoStandardJsonDataSource._rowAt` currently returns the nearest row (`who_standard_json_data_source.dart:52-63`); it will be replaced by a bracket-and-interpolate resolver.
+Implementation note: `WhoStandardJsonDataSource._rowAt` currently returns the nearest row; it will be replaced by a bracket-and-interpolate resolver (work item W4 in `MEMORY.md`).
 
 ### 9.2 Resolution by indicator axis
 
@@ -236,7 +240,7 @@ Coverage is derived from the value carried by each row, never from the JSON grou
 
 ### 9.3 Supported age range
 
-The app supports **0–60 months** (BRD §2.1). The UI currently displays a `0–24 meses` badge in two places — `results_page.dart:16` and `measurement_page.dart:23` — which contradicts both the data and this requirement. These must be corrected to reflect 0–60 months (AC-011).
+The app supports **0–60 months** (BRD §2.1). Every page states that coverage in the shared app bar (`PERCENTILES OMS (0–5 AÑOS)`), which satisfies AC-011; the old `0–24 meses` badge is gone.
 
 Because the app captures a birth date and never a typed age (FR-007), this range is enforced at capture time: the date picker is bounded to "today minus 60 months" through today, so a birth date that would place the child outside the published coverage cannot be selected, and the calculation itself stays guarded by the typed out-of-coverage failure (§9.4).
 
@@ -321,10 +325,9 @@ The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscripti
 
 These are implementation considerations, **not** product requirements. They reflect the current codebase and known traps.
 
-- The offline core is implemented in Flutter/Dart with `provider` for state and `get_it` for dependency injection; view models are `ChangeNotifier`s. Persistence, charting, PDF, and QR libraries are not yet chosen or added.
-- The WHO read path (`WhoStandardJsonDataSource` → `WhoStandardRepositoryImpl` → `WhoStandardRepository`) and the pure calculators already exist and are unit-tested; the new resolver and `GrowthCalculator` layer build on them.
+- The offline core is implemented in Flutter/Dart with `provider` for state and `get_it` for dependency injection; view models are `ChangeNotifier`s. Persistence is `shared_preferences` behind the `LocalStore` contract, charts are `fl_chart`; PDF and QR libraries are not yet chosen.
+- The interpolation resolver (§9.1) replaces `_rowAt` inside the existing WHO read path (`WhoStandardJsonDataSource` → `WhoStandardRepositoryImpl` → `WhoStandardRepository`); `GrowthCalculator` and `GrowthCurveCalculator` consume it unchanged.
 - **Regeneration trap:** the Python pipeline writes `scripts/who/who_standards.min.json`, but the app reads `assets/data/who_standards.min.json`. These are tracked separately and currently byte-identical (md5 `83a76d11…`). Regeneration requires an explicit `cp`, or stale clinical data ships silently. This must be enforced in the pipeline/release step.
-- The age-range badge (`0–24 meses`) appears in two view files (`results_page.dart:16`, `measurement_page.dart:23`) and must be corrected as part of FR-017/AC-011.
 - WHO data is not under MIT; `assets/data/WHO_ATTRIBUTION.md` must be preserved (C-004, NFR-006).
 
 ## 14. Open questions

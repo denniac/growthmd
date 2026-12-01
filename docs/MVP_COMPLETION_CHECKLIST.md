@@ -10,11 +10,17 @@ subscription-plan features are outside this checklist.
 ## Implemented
 
 - [x] Register patients locally with NUIP, birth date, and sex.
-- [x] Capture measurements and calculate the currently supported WHO indicators.
+- [x] Capture measurements and calculate the four age-based WHO indicators
+  (weight, length/height, BMI and head circumference for age).
 - [x] Show WHO reference curves and the measurement result.
 - [x] Save results locally and review them in patient history.
 
 ## Required before MVP acceptance
+
+- [ ] **Restore a green test suite.** The RESULTADOS redesign (compact cards
+  stacked vertically, patient card under the shared app bar) left 15 widget
+  tests asserting the old horizontal row and results band. Update them to the
+  shipped layout described in `DESIGN.md`.
 
 - [ ] **Validate clinical calculation accuracy.**
   - Resolve the WHO interpolation behavior, including the interpolation space
@@ -49,14 +55,16 @@ subscription-plan features are outside this checklist.
 
 ## Release preparation
 
-- [ ] Replace the example Android application ID and configure production
-  release signing before publishing to Google Play.
+- [ ] Replace the example Android application ID (`com.example.growthmd`) and
+  configure production release signing before publishing to Google Play.
+- [ ] Replace or hide the placeholder user data and the unwired entries of the
+  profile drawer (`CustomScaffold`, `UserProfileDrawer`).
 
 ## Recommended quality and documentation work
 
 - [ ] Add an automated WHO asset integrity validator to the data regeneration
   pipeline.
-- [ ] Update the PRD current-state audit to reflect the features already
+- [x] Update the PRD current-state audit to reflect the features already
   implemented and keep it consistent with this checklist.
 
 ## Not required for this MVP

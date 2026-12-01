@@ -1,3 +1,9 @@
+> [!WARNING]
+> **Historical document — not maintained.** This is the original implementation
+> brief, kept for context only. It was implemented and later departed from;
+> where it disagrees with the code, `AGENTS.md`, `DESIGN.md` or `MEMORY.md`, those
+> win. Written in Spanish before the English-only rule; it is not translated.
+
 # Trabajo pendiente — Cálculos y data OMS para MVP
 
 ## Objetivo
