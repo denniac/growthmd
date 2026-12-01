@@ -71,22 +71,32 @@ void main() {
       expect(
         () => PatientProfile.fromBirthDate(
           sex: Sex.male,
-          birthDate: DateTime(2020, 3, 2),
+          birthDate: measurementDate.subtract(
+            const Duration(days: PatientProfile.maxDays + 1),
+          ),
           measurementDate: measurementDate,
         ),
         throwsArgumentError,
-        reason: 'the coverage stops at ${PatientProfile.maxMonths} months',
+        reason: 'the coverage stops at ${PatientProfile.maxDays} days',
       );
     });
 
-    test('accepts the oldest covered age', () {
-      final profile = PatientProfile.fromBirthDate(
+    test('accepts exact 5th birthday across two leap years and day 1856', () {
+      final fifthBirthday = PatientProfile.fromBirthDate(
         sex: Sex.male,
         birthDate: DateTime(2021, 3, 1),
         measurementDate: measurementDate,
       );
+      final maxCovered = PatientProfile.fromBirthDate(
+        sex: Sex.female,
+        birthDate: measurementDate.subtract(
+          const Duration(days: PatientProfile.maxDays),
+        ),
+        measurementDate: measurementDate,
+      );
 
-      expect(profile.months, closeTo(PatientProfile.maxMonths, 0.05));
+      expect(fifthBirthday.months, closeTo(PatientProfile.maxMonths, 0.05));
+      expect(maxCovered.age.days, PatientProfile.maxDays);
     });
   });
 

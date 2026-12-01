@@ -91,14 +91,14 @@ void main() {
       expect(result.points, hasLength(3));
     });
 
-    test('asks for every standard on the child age in months', () async {
+    test('asks for every standard on the child age in days', () async {
       await calculator.calculate(measurements: measurements, profile: profile);
 
       expect(standards.requests, isNotEmpty);
       expect(
         standards.requests.map((request) => request.position),
-        everyElement(closeTo(profile.months, 1e-12)),
-        reason: 'an indicator scored at the wrong age is silently wrong',
+        everyElement(profile.age.days.toDouble()),
+        reason: 'an indicator scored at the wrong day is silently wrong',
       );
     });
 
@@ -206,6 +206,51 @@ void main() {
         contains(GrowthIndicator.lengthForAge),
       );
     });
+
+    test(
+      'applies WHO SD23 tail restriction to asymmetric indicators only',
+      () async {
+        // FakeWhoStandardRepository uses l = 0, s = 1, where SD2 = m * exp(2)
+        // and SD3 = m * exp(3). A value of 30 * m yields raw z = ln(30) ≈ 3.401
+        // vs restricted z = 3 + (30 - e^3) / (e^3 - e^2) ≈ 3.781.
+        final result = await calculator.calculate(
+          measurements: const Measurements(
+            weight: 7.5 * 30,
+            height: 67.0 * 30,
+            headCircumference: 43.0 * 30,
+          ),
+          profile: profile,
+        );
+
+        final expectedRaw = _lms.calculateZScore(
+          value: 30,
+          l: 0,
+          m: 1,
+          s: 1,
+          restrictTails: false,
+        );
+        final expectedRestricted = _lms.calculateZScore(
+          value: 30,
+          l: 0,
+          m: 1,
+          s: 1,
+          restrictTails: true,
+        );
+
+        expect(
+          pointFor(result, GrowthIndicator.weightForAge).zScore,
+          closeTo(expectedRestricted, 1e-12),
+        );
+        expect(
+          pointFor(result, GrowthIndicator.lengthForAge).zScore,
+          closeTo(expectedRaw, 1e-12),
+        );
+        expect(
+          pointFor(result, GrowthIndicator.headCircumferenceForAge).zScore,
+          closeTo(expectedRaw, 1e-12),
+        );
+      },
+    );
 
     test(
       'a zero weight is rejected by the BMI step instead of scored',

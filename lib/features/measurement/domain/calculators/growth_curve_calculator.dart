@@ -1,6 +1,7 @@
 import 'package:growthmd/features/measurement/application/exceptions.dart';
 import 'package:growthmd/features/measurement/domain/calculators/lms_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/percentile_calculator.dart';
+import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_curve.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/who_lms.dart';
@@ -68,19 +69,20 @@ class GrowthCurveCalculator {
     final rows = <GrowthCurveRow>[];
 
     for (var month = fromMonth; month <= toMonth; month++) {
-      final published = await _publishedAt(indicator, sex, month);
+      final day = (month * Age.daysPerMonth).round().toDouble();
+      final published = await _publishedAt(indicator, sex, day);
 
-      // Past the last published month: the curve ends here.
+      // Past the last published day: the curve ends here.
       if (published == null) break;
 
-      // The repository resolves the closest published row and raises a typed
-      // failure when none covers the month, so a row is always here. An empty
-      // list would mean a broken implementation, not a missing standard, and it
-      // must not be read as the end of the coverage.
+      // The repository resolves the published row and raises a typed failure
+      // when none covers the day, so a row is always here. An empty list would
+      // mean a broken implementation, not a missing standard, and it must not
+      // be read as the end of the coverage.
       if (published.isEmpty) {
         throw WhoStandardNotAvailableException(
           'The "$indicator" standard for sex "${sex.name}" answered no row for '
-          'month $month.',
+          'month $month (day ${day.toInt()}).',
         );
       }
 
@@ -89,7 +91,7 @@ class GrowthCurveCalculator {
 
       rows.add(
         GrowthCurveRow(
-          month: row.position,
+          month: month.toDouble(),
           p3: values[0],
           p15: values[1],
           p50: values[2],
@@ -109,18 +111,18 @@ class GrowthCurveCalculator {
     return GrowthCurve(indicator: indicator, sex: sex, rows: rows);
   }
 
-  /// The published row covering [month], or null when the coverage of
+  /// The published row covering [day], or null when the coverage of
   /// [indicator] ends before it.
   Future<List<WhoLms>?> _publishedAt(
     GrowthIndicator indicator,
     Sex sex,
-    int month,
+    double day,
   ) async {
     try {
       return await _standards.getStandards(
         indicator: indicator,
         sex: sex,
-        position: month.toDouble(),
+        position: day,
       );
     } on WhoStandardOutOfRangeException {
       return null;

@@ -32,19 +32,19 @@ final class _FakeAssetBundle extends CachingAssetBundle {
 const String _assetPath = 'assets/data/who_standards.min.json';
 
 /// Every key published in the asset, with a representative position on its
-/// axis: months for the age-based standards, centimeters for
-/// weight-for-length and weight-for-height.
+/// axis: days for the age-based standards, centimeters for weight-for-length
+/// and weight-for-height.
 ///
 /// The data source works on raw asset keys. Mapping domain indicators onto
 /// them is the repository's job, covered by the last group.
 const Map<String, double> _assetCoverage = {
-  'weightForAge': 12,
-  'lengthHeightForAge': 12,
-  'bmiForAge': 12,
-  'headCircumferenceForAge': 12,
-  'armCircumferenceForAge': 12,
-  'tricepsSkinfoldForAge': 12,
-  'subscapularSkinfoldForAge': 12,
+  'weightForAge': 365,
+  'lengthHeightForAge': 365,
+  'bmiForAge': 365,
+  'headCircumferenceForAge': 365,
+  'armCircumferenceForAge': 365,
+  'tricepsSkinfoldForAge': 365,
+  'subscapularSkinfoldForAge': 365,
   'weightForLength': 50,
   'weightForHeight': 90,
 };
@@ -99,28 +99,28 @@ void main() {
       final rows = await dataSource.getLms(
         indicator: 'lengthHeightForAge',
         sex: 'female',
-        position: 12,
+        position: 365,
       );
 
       expect(rows, hasLength(1));
-      expect(rows.single.position, 12);
+      expect(rows.single.position, 365);
     });
 
-    test('covers the whole published age range for weight-for-age', () async {
-      for (var month = 0; month <= 60; month++) {
+    test('covers every single day 0..1856 for weight-for-age', () async {
+      for (var day = 0; day <= 1856; day++) {
         final rows = await dataSource.getLms(
           indicator: 'weightForAge',
           sex: 'male',
-          position: month.toDouble(),
+          position: day.toDouble(),
         );
 
-        expect(rows, hasLength(1), reason: 'no row at month $month');
-        expect(rows.single.position, month.toDouble());
+        expect(rows, hasLength(1), reason: 'no row at day $day');
+        expect(rows.single.position, day.toDouble());
       }
     });
 
-    test('covers the full length range of weight-for-length', () async {
-      for (final length in [45.0, 60.0, 85.0, 110.0]) {
+    test('covers the full 0.1 cm length range of weight-for-length', () async {
+      for (final length in [45.0, 67.2, 85.3, 110.0]) {
         final rows = await dataSource.getLms(
           indicator: 'weightForLength',
           sex: 'female',
@@ -128,11 +128,12 @@ void main() {
         );
 
         expect(rows, hasLength(1), reason: 'no row at $length cm');
+        expect(rows.single.position, length);
       }
     });
 
-    test('covers the full height range of weight-for-height', () async {
-      for (final height in [65.0, 90.0, 120.0]) {
+    test('covers the full 0.1 cm height range of weight-for-height', () async {
+      for (final height in [65.0, 90.5, 120.0]) {
         final rows = await dataSource.getLms(
           indicator: 'weightForHeight',
           sex: 'male',
@@ -140,49 +141,80 @@ void main() {
         );
 
         expect(rows, hasLength(1), reason: 'no row at $height cm');
+        expect(rows.single.position, height);
       }
     });
 
-    test('resolves arm circumference below the 36 month range key', () async {
-      // Regression: the asset groups these rows under "36-60" but publishes
-      // them from 3 months, so matching the grouping key rejected valid ages.
+    test('resolves arm circumference from day 91 onward', () async {
+      // Regression: the asset groups these rows under "3-60" but publishes
+      // them from day 91, so matching the grouping key rejected valid ages.
       final rows = await dataSource.getLms(
         indicator: 'armCircumferenceForAge',
         sex: 'female',
-        position: 6,
+        position: 180,
       );
 
       expect(rows, hasLength(1));
-      expect(rows.single.position, 6);
+      expect(rows.single.position, 180);
     });
 
-    test('returns the closest published row for an in between age', () async {
-      final rows = await dataSource.getLms(
-        indicator: 'weightForAge',
-        sex: 'female',
-        position: 6.4,
-      );
+    test('linearly interpolates L, M and S between bracketing rows', () async {
+      final lower = (await dataSource.getLms(
+        indicator: 'weightForLength',
+        sex: 'male',
+        position: 67.2,
+      )).single;
+      final upper = (await dataSource.getLms(
+        indicator: 'weightForLength',
+        sex: 'male',
+        position: 67.3,
+      )).single;
+      final interpolated = (await dataSource.getLms(
+        indicator: 'weightForLength',
+        sex: 'male',
+        position: 67.25,
+      )).single;
 
-      expect(rows, hasLength(1));
-      expect(rows.single.position, 6);
+      expect(interpolated.position, 67.25);
+      expect(interpolated.l, closeTo((lower.l + upper.l) / 2, 1e-12));
+      expect(interpolated.m, closeTo((lower.m + upper.m) / 2, 1e-12));
+      expect(interpolated.s, closeTo((lower.s + upper.s) / 2, 1e-12));
     });
+
+    test(
+      'reflects the recumbent-to-standing transition between days 730 and 731',
+      () async {
+        final recumbent = (await dataSource.getLms(
+          indicator: 'lengthHeightForAge',
+          sex: 'male',
+          position: 730,
+        )).single;
+        final standing = (await dataSource.getLms(
+          indicator: 'lengthHeightForAge',
+          sex: 'male',
+          position: 731,
+        )).single;
+
+        expect(recumbent.m - standing.m, closeTo(0.6715, 0.01));
+      },
+    );
 
     test('parses each table only once', () async {
       await dataSource.getLms(
         indicator: 'weightForAge',
         sex: 'female',
-        position: 3,
+        position: 90,
       );
       await dataSource.getLms(
         indicator: 'weightForAge',
         sex: 'female',
-        position: 4,
+        position: 120,
       );
 
       final rows = await dataSource.getLms(
         indicator: 'weightForAge',
         sex: 'female',
-        position: 5,
+        position: 150,
       );
 
       expect(rows, hasLength(1));
@@ -237,8 +269,7 @@ void main() {
 
     test('throws when a row is missing its LMS values', () {
       final broken = _sourceWith({
-        _assetPath:
-            '{"weightForAge":{"female":{"0-60":[{"month":0,"m":3.2}]}}}',
+        _assetPath: '{"weightForAge":{"female":{"0-60":[{"day":0,"m":3.2}]}}}',
       });
 
       expect(
@@ -256,7 +287,7 @@ void main() {
         () => dataSource.getLms(
           indicator: 'notAnIndicator',
           sex: 'female',
-          position: 12,
+          position: 365,
         ),
         throwsA(isA<WhoStandardNotAvailableException>()),
       );
@@ -267,7 +298,7 @@ void main() {
         () => dataSource.getLms(
           indicator: 'weightForAge',
           sex: 'other',
-          position: 12,
+          position: 365,
         ),
         throwsA(isA<WhoStandardNotAvailableException>()),
       );
@@ -290,14 +321,14 @@ void main() {
         () => dataSource.getLms(
           indicator: 'weightForAge',
           sex: 'female',
-          position: 120,
+          position: 1857,
         ),
         throwsA(isA<WhoStandardOutOfRangeException>()),
       );
     });
 
     test('returns a row for every position inside the coverage', () async {
-      for (final position in [0.0, 0.4, 12.0, 59.5, 60.0]) {
+      for (final position in [0.0, 0.5, 365.0, 1855.5, 1856.0]) {
         final rows = await dataSource.getLms(
           indicator: 'weightForAge',
           sex: 'female',
@@ -312,7 +343,7 @@ void main() {
     test(
       'throws a typed failure outside the coverage, never an empty list',
       () {
-        for (final position in [-5.0, 60.5, 120.0]) {
+        for (final position in [-1.0, 1856.5, 1857.0]) {
           expect(
             () => dataSource.getLms(
               indicator: 'weightForAge',
@@ -335,7 +366,7 @@ void main() {
       final last = await dataSource.getLms(
         indicator: 'weightForAge',
         sex: 'female',
-        position: 60,
+        position: 1856,
       );
 
       expect(first, hasLength(1));
@@ -354,13 +385,13 @@ void main() {
 
     test('maps every enum value to a key present in the asset', () async {
       const positions = <GrowthIndicator, double>{
-        GrowthIndicator.weightForAge: 12,
-        GrowthIndicator.lengthForAge: 12,
-        GrowthIndicator.bmiForAge: 12,
-        GrowthIndicator.headCircumferenceForAge: 12,
-        GrowthIndicator.armCircumferenceForAge: 12,
-        GrowthIndicator.tricepsSkinfoldForAge: 12,
-        GrowthIndicator.subscapularSkinfoldForAge: 12,
+        GrowthIndicator.weightForAge: 365,
+        GrowthIndicator.lengthForAge: 365,
+        GrowthIndicator.bmiForAge: 365,
+        GrowthIndicator.headCircumferenceForAge: 365,
+        GrowthIndicator.armCircumferenceForAge: 365,
+        GrowthIndicator.tricepsSkinfoldForAge: 365,
+        GrowthIndicator.subscapularSkinfoldForAge: 365,
         GrowthIndicator.weightForLength: 50,
         GrowthIndicator.weightForHeight: 90,
       };
@@ -384,12 +415,12 @@ void main() {
       final female = await repository.getStandards(
         indicator: GrowthIndicator.weightForAge,
         sex: Sex.female,
-        position: 12,
+        position: 365,
       );
       final male = await repository.getStandards(
         indicator: GrowthIndicator.weightForAge,
         sex: Sex.male,
-        position: 12,
+        position: 365,
       );
 
       expect(female.single.m, isNot(male.single.m));
@@ -407,7 +438,7 @@ void main() {
       final standards = await repository.getStandards(
         indicator: GrowthIndicator.lengthForAge,
         sex: Sex.male,
-        position: 12,
+        position: 365,
       );
 
       expect(standards, hasLength(1));

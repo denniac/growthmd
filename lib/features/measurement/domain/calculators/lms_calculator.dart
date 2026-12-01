@@ -23,6 +23,13 @@ class LMSCalculator {
   ///             S
   /// ```
   ///
+  /// When [restrictTails] is `true`, applies the WHO 2006 restricted LMS
+  /// linearization (`SD23`) for extreme values outside `[-3, +3]` SD:
+  /// ```text
+  /// z* =  3 + (x - SD3pos) / (SD3pos - SD2pos)   if z > 3
+  /// z* = -3 + (x - SD3neg) / (SD2neg - SD3neg)   if z < -3
+  /// ```
+  ///
   /// Throws [ArgumentError] when `value`, `m` (mu/median) or `s` (sigma)
   /// are not greater than zero.
   double calculateZScore({
@@ -30,6 +37,7 @@ class LMSCalculator {
     required double l,
     required double m,
     required double s,
+    bool restrictTails = false,
   }) {
     if (value <= 0) {
       throw ArgumentError.value(
@@ -45,6 +53,20 @@ class LMSCalculator {
 
     if (s <= 0) {
       throw ArgumentError.value(s, 's', 'S must be greater than zero.');
+    }
+
+    if (restrictTails) {
+      final sd3pos = calculateValue(zScore: 3, l: l, m: m, s: s);
+      if (value > sd3pos) {
+        final sd2pos = calculateValue(zScore: 2, l: l, m: m, s: s);
+        return 3 + (value - sd3pos) / (sd3pos - sd2pos);
+      }
+
+      final sd3neg = calculateValue(zScore: -3, l: l, m: m, s: s);
+      if (value < sd3neg) {
+        final sd2neg = calculateValue(zScore: -2, l: l, m: m, s: s);
+        return -3 + (value - sd3neg) / (sd2neg - sd3neg);
+      }
     }
 
     if (l == 0) {

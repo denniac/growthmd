@@ -40,26 +40,43 @@ final class WhoStandardJsonDataSource implements WhoStandardDataSource {
       );
     }
 
-    return [_rowAt(table, position)];
+    return [_resolveAt(table, position)];
   }
 
-  /// Returns the row whose axis value is closest to [position].
+  /// Resolves the LMS parameters at [position] using binary search.
   ///
-  /// Ties keep the first row in table order. WHO publishes adjacent tables
-  /// (length-for-age `0-24` and height-for-age `24-60`) that both carry a row
-  /// at the shared boundary month, so a tie at 24 months resolves to the
-  /// recumbent length table.
-  WhoLmsModel _rowAt(List<WhoLmsModel> table, double position) {
-    var closest = table.first;
+  /// Returns the exact published row when [position] matches a row within
+  /// floating-point tolerance (`1e-12`); otherwise linearly interpolates `l`,
+  /// `m` and `s` between the two bracketing rows.
+  WhoLmsModel _resolveAt(List<WhoLmsModel> table, double position) {
+    var low = 0;
+    var high = table.length - 1;
 
-    for (final row in table) {
-      if ((row.position - position).abs() <
-          (closest.position - position).abs()) {
-        closest = row;
+    while (low <= high) {
+      final mid = (low + high) >> 1;
+      final row = table[mid];
+
+      if ((row.position - position).abs() < 1e-12) {
+        return row;
+      }
+
+      if (row.position < position) {
+        low = mid + 1;
+      } else {
+        high = mid - 1;
       }
     }
 
-    return closest;
+    final lower = table[high];
+    final upper = table[low];
+    final t = (position - lower.position) / (upper.position - lower.position);
+
+    return WhoLmsModel(
+      l: lower.l + (upper.l - lower.l) * t,
+      m: lower.m + (upper.m - lower.m) * t,
+      s: lower.s + (upper.s - lower.s) * t,
+      position: position,
+    );
   }
 
   Future<List<WhoLmsModel>> _tableFor(String indicator, String sex) async {

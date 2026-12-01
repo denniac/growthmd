@@ -3,6 +3,7 @@ import 'package:growthmd/features/measurement/application/exceptions.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/lms_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/percentile_calculator.dart';
+import 'package:growthmd/features/measurement/domain/entities/age.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
 import 'package:growthmd/features/measurement/domain/entities/who_lms.dart';
 import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
@@ -48,15 +49,15 @@ final class _EmptyRepository implements WhoStandardRepository {
   }) async => [];
 }
 
-/// A median that grows with the month, so a curve built from it is a curve and
-/// not a flat line.
+/// A median that grows with the month, keyed by WHO days, so a curve built
+/// from it is a curve and not a flat line.
 Map<int, WhoLms> _growingTable({int lastMonth = 60}) => {
   for (var month = 0; month <= lastMonth; month++)
-    month: WhoLms(
+    (month * Age.daysPerMonth).round(): WhoLms(
       l: 0.0,
       m: 3 + month * 0.5,
       s: 0.1,
-      position: month.toDouble(),
+      position: (month * Age.daysPerMonth).round().toDouble(),
     ),
 };
 
@@ -155,7 +156,7 @@ void main() {
       expect(curve.sex, Sex.female);
     });
 
-    test('asks for every month of the range, in order', () async {
+    test('asks for every month converted to WHO days, in order', () async {
       final repository = _TableRepository(_growingTable());
 
       await GrowthCurveCalculator(repository).calculate(
@@ -167,9 +168,9 @@ void main() {
 
       expect(repository.requests.map((request) => request.position), [
         0,
-        1,
-        2,
-        3,
+        (1 * Age.daysPerMonth).round().toDouble(),
+        (2 * Age.daysPerMonth).round().toDouble(),
+        (3 * Age.daysPerMonth).round().toDouble(),
       ]);
       expect(
         repository.requests.every(

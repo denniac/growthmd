@@ -108,6 +108,70 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('restricted tails keep [-3, +3] identical to standard LMS', () {
+      const l = -0.6187;
+      const m = 16.0189;
+      const s = 0.07785;
+
+      for (final zTarget in [-2.8, -1.0, 0.0, 1.5, 2.9]) {
+        final value = calculator.calculateValue(
+          zScore: zTarget,
+          l: l,
+          m: m,
+          s: s,
+        );
+        expect(
+          calculator.calculateZScore(
+            value: value,
+            l: l,
+            m: m,
+            s: s,
+            restrictTails: true,
+          ),
+          closeTo(
+            calculator.calculateZScore(value: value, l: l, m: m, s: s),
+            1e-12,
+          ),
+        );
+      }
+    });
+
+    test('restricted tails linearize |z| > 3 via SD23 (WHO 2006)', () {
+      // BMI-for-age boy at 12 months (day 365) with negative L.
+      const l = -0.3521;
+      const m = 16.799;
+      const s = 0.08032;
+
+      final sd2pos = calculator.calculateValue(zScore: 2, l: l, m: m, s: s);
+      final sd3pos = calculator.calculateValue(zScore: 3, l: l, m: m, s: s);
+      final sd2neg = calculator.calculateValue(zScore: -2, l: l, m: m, s: s);
+      final sd3neg = calculator.calculateValue(zScore: -3, l: l, m: m, s: s);
+
+      final sd4pos = sd3pos + (sd3pos - sd2pos);
+      final sd4neg = sd3neg - (sd2neg - sd3neg);
+
+      expect(
+        calculator.calculateZScore(
+          value: sd4pos,
+          l: l,
+          m: m,
+          s: s,
+          restrictTails: true,
+        ),
+        closeTo(4.0, 1e-12),
+      );
+      expect(
+        calculator.calculateZScore(
+          value: sd4neg,
+          l: l,
+          m: m,
+          s: s,
+          restrictTails: true,
+        ),
+        closeTo(-4.0, 1e-12),
+      );
+    });
   });
 
   group('calculateValue', () {

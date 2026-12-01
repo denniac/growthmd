@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import argparse
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any, cast
@@ -16,17 +18,17 @@ OUTPUT_FILE = BASE_DIR / "who_standards.min.json"
 SOURCES = [
     {
         "indicator": "weightForAge",
-        "axis": "month",
+        "axis": "day",
         "files": [
             (
                 "weight-for-age",
-                "wfa_girls_0-to-5-years_zscores.xlsx",
+                "wfa-girls-zscore-expanded-tables.xlsx",
                 "female",
                 "0-60",
             ),
             (
                 "weight-for-age",
-                "wfa_boys_0-to-5-years_zscores.xlsx",
+                "wfa-boys-zscore-expanded-tables.xlsx",
                 "male",
                 "0-60",
             ),
@@ -34,61 +36,37 @@ SOURCES = [
     },
     {
         "indicator": "bmiForAge",
-        "axis": "month",
+        "axis": "day",
         "files": [
             (
                 "bmi-for-age",
-                "bmi_girls_0-to-2-years_zscores.xlsx",
+                "bfa-girls-zscore-expanded-tables.xlsx",
                 "female",
-                "0-24",
+                "0-60",
             ),
             (
                 "bmi-for-age",
-                "bmi_girls_2-to-5-years_zscores.xlsx",
-                "female",
-                "24-60",
-            ),
-            (
-                "bmi-for-age",
-                "bmi_boys_0-to-2-years_zcores.xlsx",
+                "bfa-boys-zscore-expanded-tables.xlsx",
                 "male",
-                "0-24",
-            ),
-            (
-                "bmi-for-age",
-                "bmi_boys_2-to-5-years_zscores.xlsx",
-                "male",
-                "24-60",
+                "0-60",
             ),
         ],
     },
     {
         "indicator": "lengthHeightForAge",
-        "axis": "month",
+        "axis": "day",
         "files": [
             (
                 "length-height-for-age",
-                "lhfa_girls_0-to-2-years_zscores.xlsx",
+                "lhfa-girls-zscore-expanded-tables.xlsx",
                 "female",
-                "0-24",
+                "0-60",
             ),
             (
                 "length-height-for-age",
-                "lhfa_girls_2-to-5-years_zscores.xlsx",
-                "female",
-                "24-60",
-            ),
-            (
-                "length-height-for-age",
-                "lhfa_boys_0-to-2-years_zscores.xlsx",
+                "lhfa-boys-zscore-expanded-tables.xlsx",
                 "male",
-                "0-24",
-            ),
-            (
-                "length-height-for-age",
-                "lhfa_boys_2-to-5-years_zscores.xlsx",
-                "male",
-                "24-60",
+                "0-60",
             ),
         ],
     },
@@ -98,13 +76,13 @@ SOURCES = [
         "files": [
             (
                 "weight-for-length-height",
-                "wfl_girls_0-to-2-years_zscores.xlsx",
+                "wfl-girls-zscore-expanded-table.xlsx",
                 "female",
                 "0-24",
             ),
             (
                 "weight-for-length-height",
-                "wfl_boys_0-to-2-years_zscores.xlsx",
+                "wfl-boys-zscore-expanded-table.xlsx",
                 "male",
                 "0-24",
             ),
@@ -116,13 +94,13 @@ SOURCES = [
         "files": [
             (
                 "weight-for-length-height",
-                "wfh_girls_2-to-5-years_zscores.xlsx",
+                "wfh-girls-zscore-expanded-tables.xlsx",
                 "female",
                 "24-60",
             ),
             (
                 "weight-for-length-height",
-                "wfh_boys_2-to-5-years_zscores.xlsx",
+                "wfh-boys-zscore-expanded-tables.xlsx",
                 "male",
                 "24-60",
             ),
@@ -130,17 +108,17 @@ SOURCES = [
     },
     {
         "indicator": "headCircumferenceForAge",
-        "axis": "month",
+        "axis": "day",
         "files": [
             (
                 "head-circumference-for-age",
-                "hcfa-girls-0-5-zscores.xlsx",
+                "hcfa-girls-zscore-expanded-tables.xlsx",
                 "female",
                 "0-60",
             ),
             (
                 "head-circumference-for-age",
-                "hcfa-boys-0-5-zscores.xlsx",
+                "hcfa-boys-zscore-expanded-tables.xlsx",
                 "male",
                 "0-60",
             ),
@@ -148,59 +126,136 @@ SOURCES = [
     },
     {
         "indicator": "armCircumferenceForAge",
-        "axis": "month",
+        "axis": "day",
         "files": [
             (
                 "arm-circumference-for-age",
-                "acfa-girls-3-5-zscores.xlsx",
+                "acfa-girls-zscore-expanded-tables.xlsx",
                 "female",
-                "36-60",
+                "3-60",
             ),
             (
                 "arm-circumference-for-age",
-                "acfa-boys-3-5-zscores.xlsx",
+                "acfa-boys-zscore-expanded-tables.xlsx",
                 "male",
-                "36-60",
+                "3-60",
             ),
         ],
     },
     {
         "indicator": "tricepsSkinfoldForAge",
-        "axis": "month",
+        "axis": "day",
         "files": [
             (
                 "triceps-skinfold-for-age",
-                "tsfa-girls-3-5-zscores.xlsx",
+                "tsfa-girls-zscore-expanded-tables.xlsx",
                 "female",
-                "36-60",
+                "3-60",
             ),
             (
                 "triceps-skinfold-for-age",
-                "tsfa-boys-3-5-zscores.xlsx",
+                "tsfa-boys-zscore-expanded-tables.xlsx",
                 "male",
-                "36-60",
+                "3-60",
             ),
         ],
     },
     {
         "indicator": "subscapularSkinfoldForAge",
-        "axis": "month",
+        "axis": "day",
         "files": [
             (
                 "subscapular-skinfold-for-age",
-                "ssfa-girls-3-5-zscores.xlsx",
+                "ssfa-girls-zscore-expanded-table.xlsx",
                 "female",
-                "36-60",
+                "3-60",
             ),
             (
                 "subscapular-skinfold-for-age",
-                "ssfa-boys-3-5-zscores.xlsx",
+                "ssfa-boys-zscore-expanded-table.xlsx",
                 "male",
-                "36-60",
+                "3-60",
             ),
         ],
     },
 ]
+
+
+# Expected published WHO Expanded table specifications for integrity validation.
+EXPECTED_SPECS: dict[str, dict[str, Any]] = {
+    "weightForAge": {
+        "axis": "day",
+        "min": 0.0,
+        "max": 1856.0,
+        "step": 1.0,
+        "count": 1857,
+        "restricted": True,
+    },
+    "lengthHeightForAge": {
+        "axis": "day",
+        "min": 0.0,
+        "max": 1856.0,
+        "step": 1.0,
+        "count": 1857,
+        "restricted": False,
+    },
+    "bmiForAge": {
+        "axis": "day",
+        "min": 0.0,
+        "max": 1856.0,
+        "step": 1.0,
+        "count": 1857,
+        "restricted": True,
+    },
+    "headCircumferenceForAge": {
+        "axis": "day",
+        "min": 0.0,
+        "max": 1856.0,
+        "step": 1.0,
+        "count": 1857,
+        "restricted": False,
+    },
+    "armCircumferenceForAge": {
+        "axis": "day",
+        "min": 91.0,
+        "max": 1856.0,
+        "step": 1.0,
+        "count": 1766,
+        "restricted": True,
+    },
+    "tricepsSkinfoldForAge": {
+        "axis": "day",
+        "min": 91.0,
+        "max": 1856.0,
+        "step": 1.0,
+        "count": 1766,
+        "restricted": True,
+    },
+    "subscapularSkinfoldForAge": {
+        "axis": "day",
+        "min": 91.0,
+        "max": 1856.0,
+        "step": 1.0,
+        "count": 1766,
+        "restricted": True,
+    },
+    "weightForLength": {
+        "axis": "length",
+        "min": 45.0,
+        "max": 110.0,
+        "step": 0.1,
+        "count": 651,
+        "restricted": True,
+    },
+    "weightForHeight": {
+        "axis": "height",
+        "min": 65.0,
+        "max": 120.0,
+        "step": 0.1,
+        "count": 551,
+        "restricted": True,
+    },
+}
 
 
 def normalize_header(value: Any) -> str:
@@ -267,7 +322,7 @@ def convert_number(value: Any) -> float | int:
             "Unexpected empty numeric value."
         )
 
-    number = float(value)
+    number = round(float(value), 6)
 
     if number.is_integer():
         return int(number)
@@ -399,7 +454,7 @@ def parse_range(
     if not match:
         raise ValueError(
             f"Invalid range format: '{range_name}'. "
-            "Expected format such as '0-24' or '24-60'."
+            "Expected format such as '0-60' or '3-60'."
         )
 
     start = float(match.group(1))
@@ -511,6 +566,132 @@ def convert_indicator(
     return result
 
 
+def validate_standards(data: dict[str, Any]) -> None:
+    """
+    Integrity validator (W11) for the generated WHO JSON asset.
+
+    Fails loudly if any indicator, sex, axis position, or LMS parameter is
+    missing, non-finite, non-positive (M/S), out of Box-Cox SD3 domain, or
+    deviates from the expected WHO Expanded step/coverage.
+    """
+    expected_indicators = set(EXPECTED_SPECS.keys())
+    actual_indicators = set(data.keys())
+
+    if actual_indicators != expected_indicators:
+        raise ValueError(
+            "WHO indicator set mismatch.\n"
+            f"Expected: {sorted(expected_indicators)}\n"
+            f"Actual:   {sorted(actual_indicators)}"
+        )
+
+    for indicator, spec in EXPECTED_SPECS.items():
+        indicator_data = data[indicator]
+        if not isinstance(indicator_data, dict):
+            raise ValueError(f"Indicator '{indicator}' must be an object.")
+
+        if set(indicator_data.keys()) != {"female", "male"}:
+            raise ValueError(
+                f"Indicator '{indicator}' must contain exactly 'female' and 'male'; "
+                f"got {sorted(indicator_data.keys())}"
+            )
+
+        axis = spec["axis"]
+        expected_min = spec["min"]
+        expected_max = spec["max"]
+        expected_step = spec["step"]
+        expected_count = spec["count"]
+        restricted = spec["restricted"]
+
+        for sex in ("female", "male"):
+            sex_data = indicator_data[sex]
+            if not isinstance(sex_data, dict) or not sex_data:
+                raise ValueError(
+                    f"Indicator '{indicator}' for sex '{sex}' has no range tables."
+                )
+
+            combined: list[dict[str, Any]] = []
+            for range_name, group in sex_data.items():
+                if not isinstance(group, list) or not group:
+                    raise ValueError(
+                        f"Empty or invalid group '{range_name}' in {indicator}/{sex}."
+                    )
+                combined.extend(group)
+
+            combined.sort(key=lambda row: float(row[axis]))
+
+            if len(combined) != expected_count:
+                raise ValueError(
+                    f"Row count mismatch for {indicator}/{sex}: "
+                    f"expected {expected_count}, got {len(combined)}."
+                )
+
+            previous_pos: float | None = None
+            for index, row in enumerate(combined):
+                if axis not in row or "l" not in row or "m" not in row or "s" not in row:
+                    raise ValueError(
+                        f"Missing required field in {indicator}/{sex} row {index}: {row}"
+                    )
+
+                pos = float(row[axis])
+                l_val = float(row["l"])
+                m_val = float(row["m"])
+                s_val = float(row["s"])
+
+                for name, value in (
+                    (axis, pos),
+                    ("l", l_val),
+                    ("m", m_val),
+                    ("s", s_val),
+                ):
+                    if not math.isfinite(value):
+                        raise ValueError(
+                            f"Non-finite '{name}' in {indicator}/{sex} at {axis}={pos}."
+                        )
+
+                if m_val <= 0 or s_val <= 0:
+                    raise ValueError(
+                        f"Non-positive M/S in {indicator}/{sex} at {axis}={pos}: "
+                        f"m={m_val}, s={s_val}"
+                    )
+
+                if restricted and l_val != 0:
+                    if 1 + 3 * l_val * s_val <= 0 or 1 - 3 * l_val * s_val <= 0:
+                        raise ValueError(
+                            f"SD3 transformation leaves real domain in {indicator}/{sex} "
+                            f"at {axis}={pos}: l={l_val}, s={s_val}"
+                        )
+
+                if previous_pos is not None:
+                    diff = pos - previous_pos
+                    if diff <= 0:
+                        raise ValueError(
+                            f"Non-increasing axis in {indicator}/{sex}: "
+                            f"{previous_pos} -> {pos}"
+                        )
+                    if not math.isclose(diff, expected_step, abs_tol=1e-6):
+                        raise ValueError(
+                            f"Axis gap/step mismatch in {indicator}/{sex}: "
+                            f"{previous_pos} -> {pos} (expected step {expected_step})"
+                        )
+
+                previous_pos = pos
+
+            actual_min = float(combined[0][axis])
+            actual_max = float(combined[-1][axis])
+            if not math.isclose(actual_min, expected_min, abs_tol=1e-6):
+                raise ValueError(
+                    f"Min axis mismatch in {indicator}/{sex}: "
+                    f"expected {expected_min}, got {actual_min}"
+                )
+            if not math.isclose(actual_max, expected_max, abs_tol=1e-6):
+                raise ValueError(
+                    f"Max axis mismatch in {indicator}/{sex}: "
+                    f"expected {expected_max}, got {actual_max}"
+                )
+
+    print("Integrity validation passed for all 9 WHO indicators x 2 sexes.")
+
+
 def convert_all() -> dict:
     result: dict = {}
 
@@ -557,13 +738,30 @@ def write_json(
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Convert and validate WHO Child Growth Standards."
+    )
+    parser.add_argument(
+        "--validate",
+        type=Path,
+        default=None,
+        help="Validate an existing who_standards.min.json file without converting.",
+    )
+    args = parser.parse_args()
+
+    if args.validate is not None:
+        with args.validate.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+        validate_standards(data)
+        return
+
     print()
     print("=" * 60)
     print("WHO Child Growth Standards Converter")
     print("=" * 60)
 
     data = convert_all()
-
+    validate_standards(data)
     write_json(data)
 
     print()

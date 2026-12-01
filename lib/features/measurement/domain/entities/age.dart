@@ -34,7 +34,19 @@ final class Age {
     required DateTime birthDate,
     required DateTime measurementDate,
   }) {
-    final days = measurementDate.difference(birthDate).inDays;
+    // Normalize to pure UTC calendar days so local time-of-day, UTC/local
+    // mismatches or DST transitions never shift the day count by ±1.
+    final birthDay = DateTime.utc(
+      birthDate.year,
+      birthDate.month,
+      birthDate.day,
+    );
+    final measurementDay = DateTime.utc(
+      measurementDate.year,
+      measurementDate.month,
+      measurementDate.day,
+    );
+    final days = measurementDay.difference(birthDay).inDays;
 
     if (days < 0) {
       throw ArgumentError('Measurement date cannot be before birth date.');

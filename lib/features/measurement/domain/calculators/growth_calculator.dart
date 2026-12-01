@@ -42,21 +42,24 @@ class GrowthCalculator {
     required Measurements measurements,
     required PatientProfile profile,
   }) async {
-    final position = profile.months;
+    final dayPosition = profile.age.days.toDouble();
+    final monthPosition = profile.months;
 
     final points = <GrowthPoint>[
       await _pointFor(
         indicator: GrowthIndicator.weightForAge,
         value: measurements.weight,
         sex: profile.sex,
-        position: position,
+        dayPosition: dayPosition,
+        referenceMonths: monthPosition,
       ),
 
       await _pointFor(
         indicator: GrowthIndicator.lengthForAge,
         value: measurements.height,
         sex: profile.sex,
-        position: position,
+        dayPosition: dayPosition,
+        referenceMonths: monthPosition,
       ),
 
       await _pointFor(
@@ -66,7 +69,8 @@ class GrowthCalculator {
           heightCm: measurements.height,
         ),
         sex: profile.sex,
-        position: position,
+        dayPosition: dayPosition,
+        referenceMonths: monthPosition,
       ),
 
       if (measurements.headCircumference case final headCircumference?)
@@ -74,29 +78,32 @@ class GrowthCalculator {
           indicator: GrowthIndicator.headCircumferenceForAge,
           value: headCircumference,
           sex: profile.sex,
-          position: position,
+          dayPosition: dayPosition,
+          referenceMonths: monthPosition,
         ),
     ];
 
     return GrowthResult(profile: profile, points: List.unmodifiable(points));
   }
 
-  /// Scores a single measurement against the published row for [position].
+  /// Scores a single measurement against the published daily row for
+  /// [dayPosition], recording [referenceMonths] for charting and history.
   Future<GrowthPoint> _pointFor({
     required GrowthIndicator indicator,
     required double value,
     required Sex sex,
-    required double position,
+    required double dayPosition,
+    required double referenceMonths,
   }) async {
     final rows = await _standards.getStandards(
       indicator: indicator,
       sex: sex,
-      position: position,
+      position: dayPosition,
     );
 
-    // The repository resolves the closest published row and raises a typed
-    // failure when none covers the position, so a row is always here. An empty
-    // list would mean a broken implementation, not a missing standard.
+    // The repository resolves the published row for the exact day and raises a
+    // typed failure when none covers the position, so a row is always here. An
+    // empty list would mean a broken implementation, not a missing standard.
     final row = rows.first;
 
     final zScore = _lms.calculateZScore(
@@ -104,13 +111,14 @@ class GrowthCalculator {
       l: row.l,
       m: row.m,
       s: row.s,
+      restrictTails: indicator.usesRestrictedLms,
     );
 
     return GrowthPoint(
       indicator: indicator,
       sex: sex,
       value: value,
-      referencePosition: row.position,
+      referencePosition: referenceMonths,
       l: row.l,
       m: row.m,
       s: row.s,

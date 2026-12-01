@@ -51,20 +51,24 @@ final class PatientProfile {
       measurementDate: measurementDate,
     );
 
-    if (profile.months > maxMonths) {
+    if (profile.age.days > maxDays) {
       throw ArgumentError.value(
         birthDate,
         'birthDate',
-        'Age of ${profile.months.toStringAsFixed(1)} months is outside the WHO '
-            'coverage of $maxMonths months.',
+        'Age of ${profile.age.days} days (${profile.months.toStringAsFixed(1)} '
+            'months) is outside the WHO coverage of $maxDays days.',
       );
     }
 
     return profile;
   }
 
-  /// Oldest age the bundled standards cover, in months.
+  /// Oldest age the bundled standards cover, in months (used by date pickers
+  /// and the `0–60 meses` coverage label).
   static const double maxMonths = 60;
+
+  /// Oldest age the bundled WHO Expanded daily tables cover, in days.
+  static const int maxDays = 1856;
 
   final Sex sex;
 

@@ -21,13 +21,15 @@ subscription-plan features are outside this checklist.
   shipped RESULTADOS layout and fixed `CustomScaffold` resetting tab state on
   rebuild (`dart format lib test`, `flutter analyze`, `flutter test`: 353 green).
 
-- [ ] **Validate clinical calculation accuracy.**
-  - Resolve the WHO interpolation behavior, including the interpolation space
-    for `S` (OQ-1).
-  - Interpolate `L`, `M`, and `S` between bracketing rows instead of selecting
-    the nearest row.
-  - Agree on an acceptable tolerance and verify reproducible WHO reference
-    cases for every applicable indicator and both sexes (OQ-4).
+- [x] **Validate clinical calculation accuracy.**
+  - Resolved OQ-1 by migrating age-based tables to the official WHO Expanded
+    daily tables (`0–1856` days) and `0.1 cm` length/height tables (`convert_who.py`).
+  - Implemented binary-search exact daily lookup, linear interpolation for
+    sub-`0.1 cm` positions, UTC calendar-day `Age`, and WHO `SD23` restricted
+    tail linearization (`|z| > 3`).
+  - Agreed on `±0.01` SD / `±0.1` percentile tolerance (OQ-4, documented for
+    future tightening review) and verified all 9 indicators × 2 sexes in
+    `who_anthro_validation_test.dart` (`371` tests passing).
 
 - [ ] **Complete all nine MVP indicators.**
   - Add measurement inputs and calculation for arm circumference, triceps
@@ -61,10 +63,20 @@ subscription-plan features are outside this checklist.
 
 ## Recommended quality and documentation work
 
-- [ ] Add an automated WHO asset integrity validator to the data regeneration
-  pipeline.
+- [x] Add an automated WHO asset integrity validator to the data regeneration
+  pipeline (`validate_standards` in `scripts/who/convert_who.py`).
 - [x] Update the PRD current-state audit to reflect the features already
   implemented and keep it consistent with this checklist.
+
+## Planned next steps (post-validation)
+
+- [ ] **Clinical per-indicator status bands:** decide whether `GrowthStatus`
+  moves from symmetric `±1` / `±2` SD to WHO per-indicator cutoffs (so tall
+  children in `TALLA / EDAD` up to `+2` SD are not labeled `Vigilar`).
+- [ ] **Revisit OQ-4 tolerance gap:** review whether the `±0.01` SD / `±0.1`
+  percentile bound in `who_anthro_validation_test.dart` can be tightened.
+- [ ] Complete the remaining 5 indicators and posture capture (W5), PDF/QR
+  sharing (W10), and physical Android device validation (W16).
 
 ## Not required for this MVP
 

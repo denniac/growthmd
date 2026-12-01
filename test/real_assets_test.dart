@@ -33,7 +33,7 @@ void main() {
       final rows = await repository.getStandards(
         indicator: GrowthIndicator.weightForAge,
         sex: Sex.female,
-        position: 12,
+        position: 365,
       );
 
       expect(rows, isNotEmpty);
@@ -83,12 +83,12 @@ void main() {
       expect(rows, isNotEmpty);
     });
 
-    test('arm circumference resolves below its grouping key', () async {
-      // 12 months lives under the "36-60" grouping.
+    test('arm circumference resolves from day 91 onward', () async {
+      // 180 days lives under the "3-60" grouping.
       final rows = await repository.getStandards(
         indicator: GrowthIndicator.armCircumferenceForAge,
         sex: Sex.male,
-        position: 12,
+        position: 180,
       );
 
       expect(rows, isNotEmpty);
@@ -98,7 +98,7 @@ void main() {
       final rows = await repository.getStandards(
         indicator: GrowthIndicator.lengthForAge,
         sex: Sex.male,
-        position: 12,
+        position: 365,
       );
 
       expect(rows, isNotEmpty);
@@ -362,5 +362,5 @@ double _representativePosition(GrowthIndicator indicator) =>
     switch (indicator) {
       GrowthIndicator.weightForLength => 50,
       GrowthIndicator.weightForHeight => 90,
-      _ => 12,
+      _ => 365,
     };

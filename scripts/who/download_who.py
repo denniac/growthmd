@@ -72,13 +72,17 @@ SOURCES = {
 # Files we need
 # ─────────────────────────────────────────────
 #
-# We explicitly define the files instead of downloading
-# every "_z" file found on the WHO page.
+# We explicitly define the WHO Expanded z-score tables instead of downloading
+# every file found on the WHO page.
+#
+# Expanded tables provide daily rows (0-1856 days, or 91-1856 days for
+# MUAC/skinfolds) and 0.1 cm steps for weight-for-length/height, matching
+# WHO Anthro precision.
 #
 # This prevents downloading:
 #
 #   - percentile tables
-#   - expanded z-score tables
+#   - monthly/coarse summary z-score tables
 #   - duplicate links
 #   - files that are not needed by the application
 #
@@ -86,49 +90,45 @@ SOURCES = {
 
 FILES = {
     "weight-for-age": [
-        "wfa_girls_0-to-5-years_zscores.xlsx",
-        "wfa_boys_0-to-5-years_zscores.xlsx",
+        "wfa-girls-zscore-expanded-tables.xlsx",
+        "wfa-boys-zscore-expanded-tables.xlsx",
     ],
 
     "bmi-for-age": [
-        "bmi_girls_0-to-2-years_zscores.xlsx",
-        "bmi_girls_2-to-5-years_zscores.xlsx",
-        "bmi_boys_0-to-2-years_zcores.xlsx",
-        "bmi_boys_2-to-5-years_zscores.xlsx",
+        "bfa-girls-zscore-expanded-tables.xlsx",
+        "bfa-boys-zscore-expanded-tables.xlsx",
     ],
 
     "length-height-for-age": [
-        "lhfa_girls_0-to-2-years_zscores.xlsx",
-        "lhfa_girls_2-to-5-years_zscores.xlsx",
-        "lhfa_boys_0-to-2-years_zscores.xlsx",
-        "lhfa_boys_2-to-5-years_zscores.xlsx",
+        "lhfa-girls-zscore-expanded-tables.xlsx",
+        "lhfa-boys-zscore-expanded-tables.xlsx",
     ],
 
     "weight-for-length-height": [
-        "wfl_girls_0-to-2-years_zscores.xlsx",
-        "wfh_girls_2-to-5-years_zscores.xlsx",
-        "wfl_boys_0-to-2-years_zscores.xlsx",
-        "wfh_boys_2-to-5-years_zscores.xlsx",
+        "wfl-girls-zscore-expanded-table.xlsx",
+        "wfh-girls-zscore-expanded-tables.xlsx",
+        "wfl-boys-zscore-expanded-table.xlsx",
+        "wfh-boys-zscore-expanded-tables.xlsx",
     ],
 
     "head-circumference-for-age": [
-        "hcfa-girls-0-5-zscores.xlsx",
-        "hcfa-boys-0-5-zscores.xlsx",
+        "hcfa-girls-zscore-expanded-tables.xlsx",
+        "hcfa-boys-zscore-expanded-tables.xlsx",
     ],
 
     "arm-circumference-for-age": [
-        "acfa-girls-3-5-zscores.xlsx",
-        "acfa-boys-3-5-zscores.xlsx",
+        "acfa-girls-zscore-expanded-tables.xlsx",
+        "acfa-boys-zscore-expanded-tables.xlsx",
     ],
 
     "triceps-skinfold-for-age": [
-        "tsfa-girls-3-5-zscores.xlsx",
-        "tsfa-boys-3-5-zscores.xlsx",
+        "tsfa-girls-zscore-expanded-tables.xlsx",
+        "tsfa-boys-zscore-expanded-tables.xlsx",
     ],
 
     "subscapular-skinfold-for-age": [
-        "ssfa-girls-3-5-zscores.xlsx",
-        "ssfa-boys-3-5-zscores.xlsx",
+        "ssfa-girls-zscore-expanded-table.xlsx",
+        "ssfa-boys-zscore-expanded-table.xlsx",
     ],
 }
 

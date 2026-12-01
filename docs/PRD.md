@@ -51,33 +51,32 @@ Commercial metrics (conversion, retention) are out of scope for the MVP and rema
 
 This section is a snapshot, not the status of record: work-item status lives in `MEMORY.md` and the MVP acceptance list in `docs/MVP_COMPLETION_CHECKLIST.md`. Audited 2026-12-01.
 
-The offline core of the flow — patient → measurement → WHO calculation → result → history — works on-device. The remaining MVP gaps are interpolation, validation, five of the nine indicators, and the shareable result.
+The offline core of the flow — patient → measurement → WHO calculation (daily Expanded tables, `SD23` tails, validated) → result → history — works on-device. The remaining MVP gaps are five of the nine indicators, per-indicator status bands (follow-up), and the shareable result.
 
 ### 3.1 Implemented
 
 | Area | Evidence |
 | --- | --- |
-| WHO standards read path (data source → repository → domain) | `who_standard_json_data_source.dart`, `who_standard_repository_impl.dart` |
-| Production calculation: `GrowthCalculator` scores a round into `GrowthPoint`s inside a `GrowthResult` | `lib/features/measurement/domain/calculators/growth_calculator.dart` |
-| Pure calculators: `LMSCalculator`, `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age` | `lib/features/measurement/domain/` |
+| WHO standards read path (data source → repository → domain) with binary-search daily lookup & linear interpolation | `who_standard_json_data_source.dart`, `who_standard_repository_impl.dart` |
+| Production calculation: `GrowthCalculator` scores exact-day age with WHO `SD23` restricted tails (`\|z\| > 3`) into `GrowthPoint`s inside `GrowthResult` | `lib/features/measurement/domain/calculators/growth_calculator.dart` |
+| Pure calculators: `LMSCalculator` (including `SD23`), `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age` (UTC calendar days) | `lib/features/measurement/domain/` |
 | Patient creation (name, NUIP, birth date, sex) persisted on the device, empty roster on a new install | `PatientLocalDeviceRepository` over `LocalStore` (`shared_preferences`) |
 | Age derived from the birth date only; the profile sheet never defaults the sex | `PatientProfileSheet`, `PatientProfile.fromBirthDate` |
 | Results: one card per indicator with value, percentile, z-score and status; the 0–5 year coverage stated in the app bar | `ResultsPage`, `GrowthResultCard`, `CustomAppBar` |
 | WHO reference curves (P3/P15/P50/P85/P97) with the child's trajectory | `GrowthCurveCalculator`, `fl_chart` |
 | Measurements and results persisted locally; history newest first; a saved round reopens as reported | `MeasurementLocalDeviceRepository`, `HistoryViewModel` |
-| Bundled WHO asset: 9 indicators × 2 sexes = 1,347 rows | `assets/data/who_standards.min.json` |
+| Bundled WHO Expanded asset + integrity validator + WHO Anthro reference validation (`±0.01` SD / `±0.1` percentile) | `assets/data/who_standards.min.json`, `scripts/who/convert_who.py`, `who_anthro_validation_test.dart` |
 
 ### 3.2 Not implemented yet
 
-- **Interpolation (FR-009, AC-004).** `WhoStandardJsonDataSource._rowAt` returns the nearest published row; see §9.1 and OQ-1.
-- **Validation against WHO reference cases (NFR-009, AC-010).** Blocked on the tolerance (OQ-4).
-- **Five of the nine indicators.** Only weight-, length/height-, BMI- and head-circumference-for-age are computed. Arm circumference and both skinfolds have no MEDIR input yet; `weightForLength`/`weightForHeight` need the recumbent-vs-standing position recorded (FR-010).
+- **Five of the nine indicators (W5).** Only weight-, length/height-, BMI- and head-circumference-for-age are computed. Arm circumference and both skinfolds have no MEDIR input yet; `weightForLength`/`weightForHeight` need the recumbent-vs-standing position recorded (FR-010).
+- **Per-indicator WHO status bands (follow-up).** `GrowthStatus.fromZScore` still uses symmetric `±1` / `±2` SD thresholds across all indicators.
 - **No PDF, no QR, no share (FR-021–FR-023).** No `pdf` / `printing` / `share_plus` / `qr_flutter` dependency; the visual design is open (OQ-3).
 - **No auth, network, or subscription code.** The profile drawer shows placeholder user data, and `ConsultationMockedRepository` still hardcodes the logged-in professional.
 
 ### 3.3 Data assets present
 
-`assets/data/who_standards.min.json` is current and complete for all nine indicators across both sexes. The Python pipeline (`scripts/who/`) writes to `scripts/who/who_standards.min.json` while the app reads `assets/data/`; the two are byte-identical today (md5 `83a76d11…`) but regeneration requires a manual `cp` (see §13).
+`assets/data/who_standards.min.json` is generated from the official WHO Expanded z-score tables (`0–1856` days for age-based indicators; `0.1 cm` for weight-for-length/height) across all nine indicators and both sexes. The Python pipeline (`scripts/who/`) validates integrity and writes `scripts/who/who_standards.min.json` while the app reads `assets/data/`; regeneration requires copying it (`cp scripts/who/who_standards.min.json assets/data/who_standards.min.json`, see §13).
 
 ## 4. Scope
 
@@ -214,27 +213,27 @@ WHO data and licensing (`assets/data/WHO_ATTRIBUTION.md`, C-004); Google Play / 
 
 This section fixes the calculation behavior the calculators and the (to-be-built) resolver must implement. It reflects decisions made with the project owner.
 
-### 9.1 Interpolated age resolution (decision)
+### 9.1 Daily WHO resolution and restricted LMS (decision)
 
-The WHO tables are published monthly. Rather than snapping to the nearest row, the app **linearly interpolates** `L`, `M`, and `S` between the two published rows bracketing the patient's exact age (or exact length/height), then computes z-score and percentile from the interpolated triple. This matches the WHO Anthro reference approach and is the decided behavior (OQ-1 records the open nuance on `S`).
+Rather than interpolating between monthly rows, the app bundles the **official WHO Expanded z-score tables** (`0–1856` days for age-based indicators; `0.1 cm` resolution for length/height). Age-based lookups resolve by **exact calendar day** (`Age.fromDates` normalized to UTC calendar days, `0..1856`), eliminating monthly-snapping and neonatal interpolation error (including the day-730 recumbent / day-731 standing transition). Length/height lookups linearly interpolate `L`, `M`, and `S` between bracketing `0.1 cm` rows when an intermediate measurement is supplied.
 
-Implementation note: `WhoStandardJsonDataSource._rowAt` currently returns the nearest row; it will be replaced by a bracket-and-interpolate resolver (work item W4 in `MEMORY.md`).
+For asymmetric WHO indicators (`weightForAge`, `bmiForAge`, `weightForLength`, `weightForHeight`, `armCircumferenceForAge`, `tricepsSkinfoldForAge`, `subscapularSkinfoldForAge`), `LMSCalculator.calculateZScore(..., restrictTails: true)` applies the official WHO 2006 `SD23` restricted tail linearization outside `[-3, +3]` SD instead of raw Box-Cox extrapolation.
 
 ### 9.2 Resolution by indicator axis
 
-Coverage is derived from the value carried by each row, never from the JSON grouping key (AGENTS.md; `weightForLength` sits under `0-24` but spans 45–110 cm).
+Coverage is derived from the value carried by each row, never from the JSON grouping key (AGENTS.md).
 
 | Indicator | Axis | Coverage (verified in asset) |
 | --- | --- | --- |
-| `weightForAge` | month | 0–60 |
-| `lengthHeightForAge` | month | 0–60 |
-| `bmiForAge` | month | 0–60 |
-| `headCircumferenceForAge` | month | 0–60 |
-| `armCircumferenceForAge` | month | 3–60 |
-| `tricepsSkinfoldForAge` | month | 3–60 |
-| `subscapularSkinfoldForAge` | month | 3–60 |
-| `weightForLength` | length (cm) | 45–110 |
-| `weightForHeight` | height (cm) | 65–120 |
+| `weightForAge` | day | 0–1856 |
+| `lengthHeightForAge` | day | 0–1856 (`0–730` recumbent, `731–1856` standing) |
+| `bmiForAge` | day | 0–1856 |
+| `headCircumferenceForAge` | day | 0–1856 |
+| `armCircumferenceForAge` | day | 91–1856 |
+| `tricepsSkinfoldForAge` | day | 91–1856 |
+| `subscapularSkinfoldForAge` | day | 91–1856 |
+| `weightForLength` | length (cm) | 45.0–110.0 (step 0.1) |
+| `weightForHeight` | height (cm) | 65.0–120.0 (step 0.1) |
 
 `GrowthIndicator.lengthForAge` maps to the single combined WHO table `lengthHeightForAge` (recumbent length to 24 months, standing height from 24 months) — the one indicator-name override in `WhoStandardRepositoryImpl._indicatorKeys`.
 
@@ -326,16 +325,16 @@ The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscripti
 These are implementation considerations, **not** product requirements. They reflect the current codebase and known traps.
 
 - The offline core is implemented in Flutter/Dart with `provider` for state and `get_it` for dependency injection; view models are `ChangeNotifier`s. Persistence is `shared_preferences` behind the `LocalStore` contract, charts are `fl_chart`; PDF and QR libraries are not yet chosen.
-- The interpolation resolver (§9.1) replaces `_rowAt` inside the existing WHO read path (`WhoStandardJsonDataSource` → `WhoStandardRepositoryImpl` → `WhoStandardRepository`); `GrowthCalculator` and `GrowthCurveCalculator` consume it unchanged.
-- **Regeneration trap:** the Python pipeline writes `scripts/who/who_standards.min.json`, but the app reads `assets/data/who_standards.min.json`. These are tracked separately and currently byte-identical (md5 `83a76d11…`). Regeneration requires an explicit `cp`, or stale clinical data ships silently. This must be enforced in the pipeline/release step.
+- The WHO read path (`WhoStandardJsonDataSource` → `WhoStandardRepositoryImpl` → `WhoStandardRepository`) uses binary-search exact daily lookup (`day: 0..1856`) and linear interpolation for fractional positions (`0.1 cm` length/height); `GrowthCalculator` queries by `profile.age.days` (while recording `referencePosition` in months for chart/history compatibility) and `GrowthCurveCalculator` samples one day per month (`(month * Age.daysPerMonth).round()`).
+- **Regeneration trap:** the Python pipeline validates integrity and writes `scripts/who/who_standards.min.json`, but the app reads `assets/data/who_standards.min.json`. These are tracked separately; regeneration requires an explicit `cp`, or stale clinical data ships silently.
 - WHO data is not under MIT; `assets/data/WHO_ATTRIBUTION.md` must be preserved (C-004, NFR-006).
 
 ## 14. Open questions
 
-- **OQ-1 — `S` interpolation space.** The decision is linear interpolation of `L`, `M`, `S` (§9.1). Open nuance: `S` is a multiplicative scale factor, and interpolating it in linear space versus log space differs at midpoints. Which matches the WHO reference implementation should be confirmed before coding; the requirement is written as linear pending that confirmation.
+- **OQ-1 — `S` interpolation space (Resolved).** Eliminated for age-based calculations by migrating to the official WHO Expanded daily tables (`0–1856` days). Sub-`0.1 cm` length/height queries use linear interpolation between adjacent `0.1 cm` rows.
 - **OQ-2 — Commercial validation of §10.** The Basic/Advanced metric split is now defined but is a commercial proposal; the owner must validate it before plan gating is built.
 - **OQ-3 — PDF visual/content design.** The BRD (§7) leaves PDF layout and visual content open. The functional content is fixed by AC-014; the visual design is not.
-- **OQ-4 — Validation tolerance.** The acceptable deviation between the app's percentile and the WHO reference is not yet quantified. Needed to finalize NFR-009 / AC-010.
+- **OQ-4 — Validation tolerance (Resolved, subject to future tightening).** Agreed at `±0.01` SD (z-score) and `±0.1` percentile points against the official WHO Expanded z-score tables (`who_anthro_validation_test.dart`). Revisit in a future audit to evaluate whether that tolerance gap can be tightened further.
 - **OQ-5 — Backup and sync infrastructure.** BRD (§7) leaves backup/sync infrastructure open; not needed for the offline MVP.
 - **OQ-6 — Commercial success indicators.** BRD (§7) defers final commercial success metrics; not needed for the MVP.
 

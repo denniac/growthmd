@@ -10,10 +10,10 @@ import 'package:growthmd/features/patient/domain/patient.dart';
 abstract interface class WhoStandardRepository {
   /// Returns the standard row covering [position] along the indicator axis.
   ///
-  /// [position] is an age in months for age-based indicators, and a length or
-  /// height in centimeters for the weight-for-length and weight-for-height
-  /// indicators. When [position] falls between two published rows, the
-  /// closest one is returned.
+  /// [position] is age in days (`0..1856`) for age-based indicators, and length
+  /// or height in centimeters (`0.1 cm` resolution) for `weightForLength` and
+  /// `weightForHeight`. When [position] falls between two published rows, `l`,
+  /// `m` and `s` are linearly interpolated.
   ///
   /// Throws a `WhoStandardsException` when the indicator, the sex or the
   /// position has no published standard.

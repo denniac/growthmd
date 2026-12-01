@@ -63,6 +63,20 @@ void main() {
 
       expect(age.days, 365);
     });
+
+    test('ignores time-of-day and UTC vs local mismatches', () {
+      final utcToLocal = Age.fromDates(
+        birthDate: DateTime.utc(2024, 1, 1),
+        measurementDate: DateTime(2024, 1, 16, 23, 30),
+      );
+      final lateToEarly = Age.fromDates(
+        birthDate: DateTime(2024, 1, 1, 23, 0),
+        measurementDate: DateTime(2024, 1, 2, 1, 0),
+      );
+
+      expect(utcToLocal.days, 15);
+      expect(lateToEarly.days, 1);
+    });
   });
 
   group('Age.fromMonths', () {
