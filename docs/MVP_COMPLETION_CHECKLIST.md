@@ -15,6 +15,9 @@ subscription-plan features are outside this checklist.
   clinical status bands.
 - [x] Show WHO reference curves and the measurement result.
 - [x] Save results locally and review them in patient history.
+- [x] Generate a 1-page read-only PDF report and offline QR summary, and share
+  via the device share sheet (`WhoResultPdfGenerator`, `ShareResultSheet`,
+  `DeviceResultShareChannel`).
 
 ## Required before MVP acceptance
 
@@ -38,12 +41,14 @@ subscription-plan features are outside this checklist.
   - Added age-suggested recumbent/standing posture selector with WHO `±0.7 cm`
     adjustment and `weightForLength`/`weightForHeight` calculation.
 
-- [ ] **Generate and share a read-only result.**
+- [x] **Generate and share a read-only result.**
   - Produce a PDF containing patient details, measurement date and values,
     indicators, percentiles, z-scores, and the WHO reference used.
   - Share the result using a QR code and/or the device share sheet, without
     requiring a parent account or granting write access.
-  - Verify PDF generation and sharing work offline.
+  - Verify PDF generation and sharing work offline (automated suite verified
+    offline PDF + QR + channel behavior; on-device Android verification tracks
+    under W16 below).
 
 - [ ] **Test the app on a real Android mobile device.**
   - Install and launch the mobile build on a physical Android device; record the
@@ -75,8 +80,8 @@ subscription-plan features are outside this checklist.
   Res. 2465 per-indicator cutoffs (`lengthForAge` normal above `−1` SD,
   `headCircumferenceForAge` normal within `±2` SD, weight/BMI/MUAC/skinfolds
   `±1`/`±2` SD).
-- [ ] **1. W10 — Read-only PDF + QR / share:** resolve OQ-3 PDF visual design,
-  then generate and share the report offline.
+- [x] **1. W10 — Read-only PDF + QR / share:** resolved OQ-3 PDF visual design
+  and implemented offline PDF + plain-text QR + device share sheet.
 - [ ] **2. W16 — Physical Android validation & profile drawer cleanup:** validate
   end-to-end on a real Android device and replace or hide placeholder user data
   and unwired entries in `CustomScaffold` / `UserProfileDrawer`.

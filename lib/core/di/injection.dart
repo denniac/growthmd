@@ -6,14 +6,18 @@ import 'package:growthmd/features/consultation/application/consultation_reposito
 import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_data_source.dart';
 import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
+import 'package:growthmd/features/measurement/adapter/pdf/who_result_pdf_generator.dart';
 import 'package:growthmd/features/measurement/adapter/repositories/measurement_local_device_repository.dart';
 import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
+import 'package:growthmd/features/measurement/adapter/share/device_result_share_channel.dart';
 import 'package:growthmd/features/measurement/application/measurement_repository.dart';
+import 'package:growthmd/features/measurement/application/result_share_service.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
 import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
@@ -51,6 +55,12 @@ void configureDependencies() {
   getIt.registerLazySingleton<GrowthCurveCalculator>(
     () => GrowthCurveCalculator(getIt<WhoStandardRepository>()),
   );
+  getIt.registerLazySingleton<ResultPdfGenerator>(
+    () => WhoResultPdfGenerator(),
+  );
+  getIt.registerLazySingleton<ResultShareChannel>(
+    () => DeviceResultShareChannel(),
+  );
   getIt.registerFactory<HistoryViewModel>(
     () => HistoryViewModel(
       getIt<MeasurementRepository>(),
@@ -69,5 +79,11 @@ void configureDependencies() {
   );
   getIt.registerFactory<GrowthChartViewModel>(
     () => GrowthChartViewModel(getIt<GrowthCurveCalculator>()),
+  );
+  getIt.registerFactory<ResultShareViewModel>(
+    () => ResultShareViewModel(
+      getIt<ResultPdfGenerator>(),
+      getIt<ResultShareChannel>(),
+    ),
   );
 }

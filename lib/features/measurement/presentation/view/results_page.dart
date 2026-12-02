@@ -1,13 +1,18 @@
 import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
 import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
+import 'package:growthmd/features/measurement/presentation/models/result_report_mapper.dart';
 import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
 import 'package:growthmd/features/measurement/presentation/view/growth_chart_section.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/new_measurement_button.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_button.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/z_score_reference_card.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class ResultsPage extends StatelessWidget {
@@ -29,14 +34,14 @@ class ResultsPage extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: Consumer<MeasurementViewModel>(
-            builder: (context, viewModel, _) => _body(viewModel),
+            builder: (context, viewModel, _) => _body(context, viewModel),
           ),
         ),
       ),
     );
   }
 
-  Widget _body(MeasurementViewModel viewModel) {
+  Widget _body(BuildContext context, MeasurementViewModel viewModel) {
     final result = viewModel.result;
 
     // Reachable by tapping the tab before anything was calculated, so it needs
@@ -115,6 +120,11 @@ class ResultsPage extends StatelessWidget {
                         children: [
                           const ZScoreReferenceCard(),
                           const SizedBox(height: 12),
+                          ShareResultButton(
+                            onPressed: () =>
+                                _openShareSheet(context, viewModel, result),
+                          ),
+                          const SizedBox(height: 12),
                           NewMeasurementButton(
                             onPressed: () {
                               viewModel.startNewMeasurement();
@@ -131,6 +141,32 @@ class ResultsPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _openShareSheet(
+    BuildContext context,
+    MeasurementViewModel viewModel,
+    GrowthResult result,
+  ) {
+    final report = ResultReportMapper.fromRound(
+      result: result,
+      measurements: viewModel.measurements,
+      patientName: viewModel.patientLabel ?? 'Paciente Anónimo',
+      patientNuip: viewModel.patient?.nuip,
+    );
+
+    context.read<ResultShareViewModel>().clearFeedback();
+
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 500),
+        reverseDuration: const Duration(milliseconds: 250),
+      ),
+      builder: (_) => ShareResultSheet(report: report),
     );
   }
 }

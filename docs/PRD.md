@@ -51,7 +51,7 @@ Commercial metrics (conversion, retention) are out of scope for the MVP and rema
 
 This section is a snapshot, not the status of record: work-item status lives in `MEMORY.md` and the MVP acceptance list in `docs/MVP_COMPLETION_CHECKLIST.md`. Audited 2026-12-01.
 
-The offline core of the flow — patient → measurement → WHO calculation (all 9 MVP indicators, posture `±0.7 cm`, daily Expanded tables, `SD23` tails, per-indicator WHO / Res. 2465 clinical bands, validated) → result → history — works on-device. The remaining MVP gap is the shareable result (PDF / QR).
+The offline core of the flow — patient → measurement → WHO calculation (all 9 MVP indicators, posture `±0.7 cm`, daily Expanded tables, `SD23` tails, per-indicator WHO / Res. 2465 clinical bands, validated) → result → history → read-only PDF & offline QR share — works on-device.
 
 ### 3.1 Implemented
 
@@ -66,11 +66,11 @@ The offline core of the flow — patient → measurement → WHO calculation (al
 | Results: one card per indicator with value, percentile, z-score and status; the 0–5 year coverage stated in the app bar | `ResultsPage`, `GrowthResultCard`, `CustomAppBar` |
 | WHO reference curves (P3/P15/P50/P85/P97) with the child's trajectory | `GrowthCurveCalculator`, `fl_chart` |
 | Measurements and results persisted locally; history newest first; a saved round reopens as reported | `MeasurementLocalDeviceRepository`, `HistoryViewModel` |
+| Read-only sharing: 1-page A4 PDF report (`pdf`), offline plain-text QR (`qr_flutter`), and native share sheet (`share_plus` / `path_provider`) | `WhoResultPdfGenerator`, `DeviceResultShareChannel`, `ShareResultSheet` |
 | Bundled WHO Expanded asset + integrity validator + WHO Anthro reference validation (`±0.01` SD / `±0.1` percentile) | `assets/data/who_standards.min.json`, `scripts/who/convert_who.py`, `who_anthro_validation_test.dart` |
 
 ### 3.2 Not implemented yet
 
-- **No PDF, no QR, no share (FR-021–FR-023).** No `pdf` / `printing` / `share_plus` / `qr_flutter` dependency; the visual design is open (OQ-3).
 - **No auth, network, or subscription code.** The profile drawer shows placeholder user data, and `ConsultationMockedRepository` still hardcodes the logged-in professional.
 
 ### 3.3 Data assets present
@@ -323,7 +323,7 @@ The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscripti
 
 These are implementation considerations, **not** product requirements. They reflect the current codebase and known traps.
 
-- The offline core is implemented in Flutter/Dart with `provider` for state and `get_it` for dependency injection; view models are `ChangeNotifier`s. Persistence is `shared_preferences` behind the `LocalStore` contract, charts are `fl_chart`; PDF and QR libraries are not yet chosen.
+- The offline core is implemented in Flutter/Dart with `provider` for state and `get_it` for dependency injection; view models are `ChangeNotifier`s. Persistence is `shared_preferences` behind the `LocalStore` contract, charts are `fl_chart`, PDF generation uses `pdf`, QR rendering uses `qr_flutter`, and sharing uses `share_plus` + `path_provider`.
 - The WHO read path (`WhoStandardJsonDataSource` → `WhoStandardRepositoryImpl` → `WhoStandardRepository`) uses binary-search exact daily lookup (`day: 0..1856`) and linear interpolation for fractional positions (`0.1 cm` length/height); `GrowthCalculator` queries by `profile.age.days` (while recording `referencePosition` in months for chart/history compatibility) and `GrowthCurveCalculator` samples one day per month (`(month * Age.daysPerMonth).round()`).
 - **Regeneration trap:** the Python pipeline validates integrity and writes `scripts/who/who_standards.min.json`, but the app reads `assets/data/who_standards.min.json`. These are tracked separately; regeneration requires an explicit `cp`, or stale clinical data ships silently.
 - WHO data is not under MIT; `assets/data/WHO_ATTRIBUTION.md` must be preserved (C-004, NFR-006).
@@ -332,7 +332,7 @@ These are implementation considerations, **not** product requirements. They refl
 
 - **OQ-1 — `S` interpolation space (Resolved).** Eliminated for age-based calculations by migrating to the official WHO Expanded daily tables (`0–1856` days). Sub-`0.1 cm` length/height queries use linear interpolation between adjacent `0.1 cm` rows.
 - **OQ-2 — Commercial validation of §10.** The Basic/Advanced metric split is now defined but is a commercial proposal; the owner must validate it before plan gating is built.
-- **OQ-3 — PDF visual/content design.** The BRD (§7) leaves PDF layout and visual content open. The functional content is fixed by AC-014; the visual design is not.
+- **OQ-3 — PDF visual/content design (Resolved).** Resolved as a 1-page A4 report aligned with `DESIGN.md` (teal `#196B7C` header with embedded patient/NUIP card, recorded measurements + posture note, indicators table in clinical order with value, percentile, z-score, status badge and per-indicator WHO 2006 reference, 5-band Z-score key, and WHO attribution + read-only offline footer). The QR encodes a plain-text Spanish clinical summary readable offline by any phone camera without an account.
 - **OQ-4 — Validation tolerance (Resolved, subject to future tightening).** Agreed at `±0.01` SD (z-score) and `±0.1` percentile points against the official WHO Expanded z-score tables (`who_anthro_validation_test.dart`). Revisit in a future audit to evaluate whether that tolerance gap can be tightened further.
 - **OQ-5 — Backup and sync infrastructure.** BRD (§7) leaves backup/sync infrastructure open; not needed for the offline MVP.
 - **OQ-6 — Commercial success indicators.** BRD (§7) defers final commercial success metrics; not needed for the MVP.

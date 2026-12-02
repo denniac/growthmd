@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/core/di/injection.dart';
 import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
+import 'package:growthmd/features/measurement/application/result_report.dart';
+import 'package:growthmd/features/measurement/application/result_share_service.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/application/measurement_repository.dart';
@@ -15,14 +19,32 @@ import 'package:growthmd/features/measurement/presentation/view/results_page.dar
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
 import 'package:growthmd/main.dart';
 
 import 'support/fake_who_standard_repository.dart';
+
+class _FakePdfGenerator implements ResultPdfGenerator {
+  @override
+  Future<Uint8List> generate(ResultReport report) async =>
+      Uint8List.fromList([37, 80, 68, 70]);
+}
+
+class _FakeShareChannel implements ResultShareChannel {
+  @override
+  Future<ResultShareOutcome> sharePdf({
+    required Uint8List bytes,
+    required String fileName,
+    required String subject,
+    required String text,
+  }) async => const ResultShareShared();
+}
 
 final _patient = Patient(
   id: 1000000001,
@@ -203,6 +225,9 @@ void main() {
     );
     getIt.registerSingleton<HistoryViewModel>(
       HistoryViewModel(measurementRepository, patientRepository),
+    );
+    getIt.registerSingleton<ResultShareViewModel>(
+      ResultShareViewModel(_FakePdfGenerator(), _FakeShareChannel()),
     );
   });
 
@@ -662,4 +687,34 @@ void main() {
       expect(getIt<MeasurementViewModel>().patient, _patient);
     },
   );
+
+  testWidgets('Compartir resultado opens ShareResultSheet after calculating', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    getIt<MeasurementViewModel>().selectPatient(
+      SelectedPatientByInstance(_patient),
+    );
+    await tester.pumpAndSettle();
+
+    await _enterMeasurements(tester);
+    await _tapCalculate(tester);
+
+    final resultsScroll = find.descendant(
+      of: find.byType(ResultsPage),
+      matching: find.byType(CustomScrollView),
+    );
+    await tester.drag(resultsScroll, const Offset(0, -800));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Compartir resultado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Compartir resultado'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ShareResultSheet), findsOneWidget);
+    expect(find.byKey(const Key('share_result_qr_code')), findsOneWidget);
+    expect(find.text('Compartir PDF'), findsOneWidget);
+  });
 }

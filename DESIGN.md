@@ -146,6 +146,22 @@ Reuse these instead of composing new ones from scratch.
   `#087E9B`, fill `#F3F7FA`, no elevation, label `← Nueva medición` in the
   accent. It reports the tap; the page clears the round and the shell switches
   tab.
+- **`ShareResultButton`** (`widgets/share_result_button.dart`) — full-width 58px
+  `FilledButton`, primary background, white 15px w600 label `Compartir
+  resultado` with `Icons.share_outlined`, radius 16, `elevation: 4`. Sits
+  directly above `NewMeasurementButton` on `RESULTADOS` once a round exists.
+- **`ShareResultSheet`** (`widgets/share_result_sheet.dart`) — drag handle,
+  scroll-controlled, 500ms in / 250ms out; displays `Compartir resultado`, the
+  patient name, `Solo lectura · Sin conexión`, a white `#E1E7EC`-bordered card
+  holding a 200px `QrImageView` with the offline plain-text summary, inline
+  error/local-save feedback, primary `Compartir PDF` action (disabled while
+  generating, never a spinner), and `Cerrar`.
+- **Read-only A4 PDF report** (`adapter/pdf/who_result_pdf_generator.dart`) —
+  1-page A4 report using `DM Sans` and `JetBrains Mono`: `#196B7C` header with
+  `SOLO LECTURA` badge and embedded patient/NUIP card, `MEDICIONES REGISTRADAS`
+  with posture/adjustment note, `INDICADORES OMS` table in `clinicalOrder` with
+  per-indicator WHO 2006 reference and `DESIGN.md` status pills, 5-band Z-score
+  key, and WHO attribution + read-only footer.
 - **`CustomScaffold`** (`core/ui/widgets/custom_scaffold.dart`) — the scaffold
   every tab (MEDIR, RESULTADOS, HISTORIAL) is built on: a `CustomAppBar` and the
   `UserProfileDrawer` as its end drawer. The user's name and email are

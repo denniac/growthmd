@@ -1,16 +1,38 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:growthmd/features/measurement/application/result_report.dart';
+import 'package:growthmd/features/measurement/application/result_share_service.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
 import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../support/fake_who_standard_repository.dart';
+
+class _FakePdfGenerator implements ResultPdfGenerator {
+  @override
+  Future<Uint8List> generate(ResultReport report) async =>
+      Uint8List.fromList([37, 80, 68, 70]);
+}
+
+class _FakeShareChannel implements ResultShareChannel {
+  @override
+  Future<ResultShareOutcome> sharePdf({
+    required Uint8List bytes,
+    required String fileName,
+    required String subject,
+    required String text,
+  }) async => const ResultShareShared();
+}
 
 /// The date the tests measure at, so the age in the header is an assertion and
 /// not whatever the wall clock says.
@@ -42,6 +64,10 @@ Future<void> _pumpPage(
           create: (_) => GrowthChartViewModel(
             GrowthCurveCalculator(FakeWhoStandardRepository()),
           ),
+        ),
+        ChangeNotifierProvider<ResultShareViewModel>(
+          create: (_) =>
+              ResultShareViewModel(_FakePdfGenerator(), _FakeShareChannel()),
         ),
       ],
       child: MaterialApp(home: ResultsPage(onNewMeasurement: onNewMeasurement)),
@@ -85,6 +111,7 @@ void main() {
     // The reference key belongs to a round: a blank results tab has no chart
     // to read a key under, but it still offers the shortcut back to MEDIR.
     expect(find.text('REFERENCIA Z-SCORE OMS'), findsNothing);
+    expect(find.text('Compartir resultado'), findsNothing);
     expect(find.text('← Nueva medición'), findsOneWidget);
 
     await tester.tap(find.text('← Nueva medición'));
@@ -233,31 +260,57 @@ void main() {
 
   group('the reference key and the new measurement action', () {
     Future<void> scrollToBottom(WidgetTester tester) async {
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('sits under the chart, key first and the button below it', (
-      tester,
-    ) async {
+    testWidgets(
+      'sits under the chart, key first, then share and new measurement',
+      (tester) async {
+        final viewModel = _viewModel();
+        await _calculate(viewModel);
+        await _pumpPage(tester, viewModel);
+
+        await scrollToBottom(tester);
+
+        final keyBottom = tester.getBottomLeft(
+          find.text('REFERENCIA Z-SCORE OMS'),
+        );
+        final shareTop = tester.getTopLeft(find.text('Compartir resultado'));
+        final shareBottom = tester.getBottomLeft(
+          find.text('Compartir resultado'),
+        );
+        final buttonTop = tester.getTopLeft(find.text('← Nueva medición'));
+
+        expect(find.text('REFERENCIA Z-SCORE OMS'), findsOneWidget);
+        expect(find.text('Compartir resultado'), findsOneWidget);
+        expect(find.text('← Nueva medición'), findsOneWidget);
+        expect(
+          shareTop.dy,
+          greaterThan(keyBottom.dy),
+          reason: 'the share action sits under the z-score key',
+        );
+        expect(
+          buttonTop.dy,
+          greaterThan(shareBottom.dy),
+          reason: 'Nueva medición sits below the share action',
+        );
+      },
+    );
+
+    testWidgets('Compartir resultado opens ShareResultSheet', (tester) async {
       final viewModel = _viewModel();
       await _calculate(viewModel);
       await _pumpPage(tester, viewModel);
 
       await scrollToBottom(tester);
+      await tester.ensureVisible(find.text('Compartir resultado'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Compartir resultado'));
+      await tester.pumpAndSettle();
 
-      final keyBottom = tester.getBottomLeft(
-        find.text('REFERENCIA Z-SCORE OMS'),
-      );
-      final buttonTop = tester.getTopLeft(find.text('← Nueva medición'));
-
-      expect(find.text('REFERENCIA Z-SCORE OMS'), findsOneWidget);
-      expect(find.text('← Nueva medición'), findsOneWidget);
-      expect(
-        buttonTop.dy,
-        greaterThan(keyBottom.dy),
-        reason: 'the button is the action under the key, not inside it',
-      );
+      expect(find.byType(ShareResultSheet), findsOneWidget);
+      expect(find.byKey(const Key('share_result_qr_code')), findsOneWidget);
     });
 
     testWidgets('Nueva medición clears the round and hands navigation back', (

@@ -20,13 +20,13 @@ collapsible optional MUAC/skinfolds (W5), exact-day scoring with `SD23` tails
 (`|z| > 3`) validated within `±0.01` SD / `±0.1` percentile (W1/W4/W6/W11),
 WHO / Res. 2465 per-indicator clinical bands (`GrowthStatus`), local persistence
 and newest-first history (W7/W8), WHO reference curves (P3–P97) with trajectory
-(W8/W9), z-score legend and `← Nueva medición` reset flow (W15).
+(W8/W9), z-score legend and `← Nueva medición` reset flow (W15), and offline
+read-only PDF + QR sharing (`WhoResultPdfGenerator`, `ShareResultSheet`, W10).
 
-Open next steps before MVP acceptance: PDF/QR sharing (W10, blocked on OQ-3);
-physical Android validation (W16); `lib/features/profile/` placeholders and
-profile drawer user data; future audit on tightening the `±0.01` SD / `±0.1`
-percentile tolerance. `dart format lib test`, `flutter analyze` and
-`flutter test` (382 tests) are green.
+Open next steps before MVP acceptance: physical Android validation (W16);
+`lib/features/profile/` placeholders and profile drawer user data; future audit
+on tightening the `±0.01` SD / `±0.1` percentile tolerance. `dart format lib
+test`, `flutter analyze` and `flutter test` (399 tests) are green.
 
 ## Work items
 
@@ -41,7 +41,7 @@ percentile tolerance. `dart format lib test`, `flutter analyze` and
 | W7 | Persistence of measurements and results | Done | `LocalStore` (`shared_preferences`), `PatientLocalDeviceRepository` (empty start, NUIP), `MeasurementLocalDeviceRepository`, `persistenceError` fallback. |
 | W8 | History and growth trajectory | Done | `HistoryViewModel` (newest first, `Paciente <id>` fallback), `openRecord` restores without recalculating, multi-point chart trajectory. |
 | W9 | WHO curves for the charts | Done | `GrowthCurveCalculator` (P3–P97 inverted from LMS, monthly day-sampling), dynamic X/Y axes, `GrowthChartConvention` legend and readout. |
-| W10 | Read-only PDF and QR share | Not started | Build offline PDF report and QR/share flow; blocked on OQ-3 (PDF visual design). |
+| W10 | Read-only PDF and QR share | Done | Resolved OQ-3: 1-page A4 `WhoResultPdfGenerator`, offline plain-text QR in `ShareResultSheet`, and `DeviceResultShareChannel` (`399` tests green). |
 | W11 | Integrity validator for the WHO asset | Done | `validate_standards` in `scripts/who/convert_who.py` (auto on convert + `--validate`) checks all 9 indicators × 2 sexes, bounds, steps, `M/S > 0`, and `SD3` domain. |
 | W12 | Birth-date picker coverage test | Done | Verified `CalendarDatePicker` clamps at `firstDate`; test asserts `profile.months <= PatientProfile.maxMonths`. |
 | W13 | Results patient header | Done | `ResultsPatientHeader` shows committed `result.profile` name, sex and calendar age under `CustomAppBar`. |
@@ -54,12 +54,10 @@ percentile tolerance. `dart format lib test`, `flutter analyze` and
 
 | Decision | Blocks | If unanswered | Where the answer lands |
 | --- | --- | --- | --- |
-| PDF visual/content design (OQ-3) | W10 | Shareable report layout undefined | PDF builder |
 | Can the `±0.01` SD / `±0.1` pct gap (OQ-4) be tightened? | Post-W6 audit | Current `±0.01` SD tolerance stays in force | `who_anthro_validation_test.dart` |
 | Basic vs Advanced plan split (OQ-2) | Post-MVP | — | Subscription gating |
 
 ## Next steps
 
-1. **W10:** Generate and share a read-only result (PDF + QR / device share sheet) offline — resolve PDF visual design (**OQ-3**) first.
-2. **W16:** Physical Android device validation + replace or hide placeholder user data and unwired entries in the profile drawer (`CustomScaffold`, `UserProfileDrawer`).
-3. **Post-W6 audit (OQ-4):** Review whether the `±0.01` SD / `±0.1` percentile validation tolerance in `who_anthro_validation_test.dart` can be tightened.
+1. **W16:** Physical Android device validation + replace or hide placeholder user data and unwired entries in the profile drawer (`CustomScaffold`, `UserProfileDrawer`).
+2. **Post-W6 audit (OQ-4):** Review whether the `±0.01` SD / `±0.1` percentile validation tolerance in `who_anthro_validation_test.dart` can be tightened.
