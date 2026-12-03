@@ -50,17 +50,18 @@ subscription-plan features are outside this checklist.
     offline PDF + QR + channel behavior; on-device Android verification tracks
     under W16 below).
 
-- [ ] **Test the app on a real Android mobile device.**
-  - Install and launch the mobile build on a physical Android device; record the
-    device model and Android version.
-  - Test patient registration with NUIP, measurement entry, calculation,
+- [x] **Test the app on a real Android mobile device.**
+  - Primary device: **OPPO Reno 11 (ColorOS 16.0.5)**; scanning device:
+    **Google Pixel 7 Pro (Android 17)**.
+  - [x] Verified patient registration with NUIP, measurement entry, calculation,
     results, and history.
-  - Restart the app and confirm patient and measurement data remain available.
-  - [x] Repeat the core workflow with network access disabled (verified by user on
-    physical Android).
-  - [ ] Publish `web_viewer/` to GitHub Pages, verify QR camera scan + PDF
-    sharing + profile photo update on-device, and record results, defects, and
-    screenshots or logs.
+  - [x] Restarted the app and confirmed patient and measurement data remain
+    available.
+  - [x] Repeated the core workflow with network access disabled.
+  - [x] Verified PDF sharing (tested via WhatsApp), professional profile
+    editing, profile photo update including camera capture, and native camera QR
+    scan opening `https://denniac.github.io/growthmd/` with the read-only
+    clinical report.
 
 ## Release preparation
 
@@ -86,10 +87,11 @@ subscription-plan features are outside this checklist.
   `headCircumferenceForAge` normal within `±2` SD, weight/BMI/MUAC/skinfolds
   `±1`/`±2` SD).
 - [x] **1. W10 — Read-only PDF + QR / share:** resolved OQ-3 PDF visual design
-  and implemented offline PDF + plain-text QR + device share sheet.
-- [ ] **2. W16 — Physical Android validation & profile drawer cleanup:** profile
-  customization, local avatar photo, and drawer cleanup are implemented;
-  validate end-to-end on a real Android device.
+  and implemented offline PDF + zero-backend `#z1.` QR web viewer + device share
+  sheet.
+- [x] **2. W16 — Physical Android validation & profile drawer cleanup:** profile
+  customization, local avatar photo, and drawer cleanup implemented and verified
+  on OPPO Reno 11 (ColorOS 16.0.5) + QR scan on Google Pixel 7 Pro (Android 17).
 - [ ] **3. Post-W6 audit (OQ-4):** review whether the `±0.01` SD / `±0.1`
   percentile tolerance in `who_anthro_validation_test.dart` can be tightened.
 

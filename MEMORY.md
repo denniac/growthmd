@@ -24,10 +24,11 @@ and newest-first history (W7/W8), WHO reference curves (P3–P97) with trajector
 + `#z1.` QR web viewer (`WhoResultPdfGenerator`, `ReportQrCodec`, `web_viewer/`,
 W10), and local professional profile + avatar photo (`ProfileViewModel`, W16).
 
-Open next steps before MVP acceptance: publish GitHub Pages for `web_viewer/` and
-complete Android QR/PDF/profile validation (W16; offline core already verified);
-future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance.
-`dart format lib test`, `flutter analyze` and `flutter test` are green.
+Open next steps: release preparation (`applicationId` + Play Store signing) and
+future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance. All MVP
+acceptance criteria are complete and verified on physical Android (**OPPO Reno 11 /
+ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
+`dart format lib test`, `flutter analyze` and `flutter test` (`424` tests) are green.
 
 ## Work items
 
@@ -48,7 +49,7 @@ future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance.
 | W13 | Results patient header | Done | `ResultsPatientHeader` shows committed `result.profile` name, sex and calendar age under `CustomAppBar`. |
 | W14 | Compact metric cards in RESULTADOS | Done | Vertical stack of 70px `GrowthResultCard` strips with `MeasurementStatusBadge` and full indicator names (`DESIGN.md` §5). |
 | W15 | Z-score reference key + `Nueva medición` | Done | `ZScoreReferenceCard` (5 bands from `GrowthStatus` thresholds) and 58px `NewMeasurementButton` wired to `startNewMeasurement`. |
-| W16 | Physical Android device validation & profile | In progress | Offline core verified on physical Android; local profile/photo implemented. Remaining: deploy `web_viewer/` to GitHub Pages and verify QR scan, PDF share & photo update on device. |
+| W16 | Physical Android device validation & profile | Done | Verified offline workflow, persistence on restart, PDF share (WhatsApp), profile edit & camera photo on OPPO Reno 11 (ColorOS 16.0.5), and QR scan on Google Pixel 7 Pro (Android 17); `424` tests green. |
 | W17 | Align tests with RESULTADOS redesign | Done | Fixed `CustomScaffold` `GlobalKey`, removed dead `_StatusIndicator`, aligned all 6 suites (`353` green before W4/W6). |
 | W18 | Persistent growth chart tooltip & feature move | Done | Moved growth chart files under `features/measurement/`, pinned tap/drag month readout with `Mes <n>` header, `TapRegion` outside-tap dismissal, and manual `showingIndicators` (`dart format`, `flutter analyze`, `420` tests green). |
 
@@ -61,5 +62,5 @@ future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance.
 
 ## Next steps
 
-1. **W16 (remaining):** Publish `web_viewer/` via GitHub Pages and verify QR scan + PDF share + profile photo on physical Android (offline core already passed).
+1. **Release preparation:** Replace `com.example.growthmd` application ID and configure production release signing for Google Play.
 2. **Post-W6 audit (OQ-4):** Review whether the `±0.01` SD / `±0.1` percentile validation tolerance in `who_anthro_validation_test.dart` can be tightened.
