@@ -67,11 +67,12 @@ The offline core of the flow — patient → measurement → WHO calculation (al
 | WHO reference curves (P3/P15/P50/P85/P97) with the child's trajectory | `GrowthCurveCalculator`, `fl_chart` |
 | Measurements and results persisted locally; history newest first; a saved round reopens as reported | `MeasurementLocalDeviceRepository`, `HistoryViewModel` |
 | Read-only sharing: 1-page A4 PDF report (`pdf`), offline plain-text QR (`qr_flutter`), and native share sheet (`share_plus` / `path_provider`) | `WhoResultPdfGenerator`, `DeviceResultShareChannel`, `ShareResultSheet` |
+| Local professional profile: customizable name, specialty/email, avatar photo (`image_picker`), wired drawer (`UserProfileDrawer`), and optional PDF/QR attribution | `ProfileLocalDeviceRepository`, `DeviceProfilePhotoPicker`, `ProfileViewModel`, `EditProfileSheet` |
 | Bundled WHO Expanded asset + integrity validator + WHO Anthro reference validation (`±0.01` SD / `±0.1` percentile) | `assets/data/who_standards.min.json`, `scripts/who/convert_who.py`, `who_anthro_validation_test.dart` |
 
 ### 3.2 Not implemented yet
 
-- **No auth, network, or subscription code.** The profile drawer shows placeholder user data, and `ConsultationMockedRepository` still hardcodes the logged-in professional.
+- **No auth, network, or subscription code.** Profile customization is stored locally on-device; `ConsultationMockedRepository` remains unused mock data from pre-persistence history.
 
 ### 3.3 Data assets present
 

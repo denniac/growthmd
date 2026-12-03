@@ -23,6 +23,8 @@ abstract final class ResultReportMapper {
     required String patientName,
     Measurements? measurements,
     String? patientNuip,
+    String? professionalName,
+    String? professionalSubtitle,
   }) {
     final profile = result.profile;
     final ageDays = profile.age.days;
@@ -30,6 +32,10 @@ abstract final class ResultReportMapper {
         ? 'Paciente Anónimo'
         : patientName.trim();
     final normalizedNuip = _normalizeOptional(patientNuip);
+    final normalizedProfessionalName = _normalizeOptional(professionalName);
+    final normalizedProfessionalSubtitle = _normalizeOptional(
+      professionalSubtitle,
+    );
 
     final sexLabel = profile.sex.label;
     final birthDateLabel = _formatDate(profile.birthDate);
@@ -93,6 +99,8 @@ abstract final class ResultReportMapper {
       postureAdjustmentNote: postureAdjustmentNote,
       indicators: indicators,
       coverageLabel: coverageLabel,
+      professionalName: normalizedProfessionalName,
+      professionalSubtitle: normalizedProfessionalSubtitle,
     );
 
     return ResultReport(
@@ -112,6 +120,8 @@ abstract final class ResultReportMapper {
       zScoreBands: List.unmodifiable(zScoreBands),
       suggestedFileName: suggestedFileName,
       qrPayload: qrPayload,
+      professionalName: normalizedProfessionalName,
+      professionalSubtitle: normalizedProfessionalSubtitle,
     );
   }
 
@@ -336,7 +346,15 @@ abstract final class ResultReportMapper {
     required String? postureAdjustmentNote,
     required List<ResultReportIndicator> indicators,
     required String coverageLabel,
+    required String? professionalName,
+    required String? professionalSubtitle,
   }) {
+    final professionalLine = professionalName == null
+        ? null
+        : professionalSubtitle == null
+        ? 'Profesional: $professionalName'
+        : 'Profesional: $professionalName ($professionalSubtitle)';
+
     final lines = <String>[
       'GrowthMD · Reporte OMS (0–5 años)',
       'Paciente: $patientName',
@@ -353,6 +371,7 @@ abstract final class ResultReportMapper {
             '${item.percentileLabel} | Z ${item.zScoreLabel} | '
             '${item.statusLabel}',
       '---',
+      ?professionalLine,
       'Ref: Estándares OMS (2006), $coverageLabel. Solo lectura.',
     ];
 

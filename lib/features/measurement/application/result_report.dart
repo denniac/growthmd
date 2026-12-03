@@ -24,6 +24,8 @@ final class ResultReport {
     required this.zScoreBands,
     required this.suggestedFileName,
     required this.qrPayload,
+    this.professionalName,
+    this.professionalSubtitle,
   });
 
   final String patientName;
@@ -42,6 +44,8 @@ final class ResultReport {
   final List<ResultReportZScoreBand> zScoreBands;
   final String suggestedFileName;
   final String qrPayload;
+  final String? professionalName;
+  final String? professionalSubtitle;
 }
 
 /// One raw measurement captured during the consultation.

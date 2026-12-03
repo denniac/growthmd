@@ -21,6 +21,11 @@ import 'package:growthmd/features/measurement/presentation/viewmodel/result_shar
 import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:growthmd/features/profile/adapter/device_profile_photo_picker.dart';
+import 'package:growthmd/features/profile/adapter/profile_local_device_repository.dart';
+import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
+import 'package:growthmd/features/profile/application/profile_repository.dart';
+import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
 
 final getIt = GetIt.instance;
 
@@ -61,6 +66,12 @@ void configureDependencies() {
   getIt.registerLazySingleton<ResultShareChannel>(
     () => DeviceResultShareChannel(),
   );
+  getIt.registerLazySingleton<ProfileRepository>(
+    () => ProfileLocalDeviceRepository(store: getIt<LocalStore>()),
+  );
+  getIt.registerLazySingleton<ProfilePhotoPicker>(
+    () => DeviceProfilePhotoPicker(),
+  );
   getIt.registerFactory<HistoryViewModel>(
     () => HistoryViewModel(
       getIt<MeasurementRepository>(),
@@ -84,6 +95,12 @@ void configureDependencies() {
     () => ResultShareViewModel(
       getIt<ResultPdfGenerator>(),
       getIt<ResultShareChannel>(),
+    ),
+  );
+  getIt.registerFactory<ProfileViewModel>(
+    () => ProfileViewModel(
+      getIt<ProfileRepository>(),
+      getIt<ProfilePhotoPicker>(),
     ),
   );
 }

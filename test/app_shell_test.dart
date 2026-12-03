@@ -17,18 +17,33 @@ import 'package:growthmd/features/measurement/domain/entities/patient_profile.da
 import 'package:growthmd/features/measurement/presentation/view/measurement_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_sheet.dart';
+import 'package:growthmd/core/ui/widgets/user_profile_badge.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
 import 'package:growthmd/features/patient/application/patient_repository.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:growthmd/features/profile/adapter/profile_local_device_repository.dart';
+import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
+import 'package:growthmd/features/profile/presentation/view/widgets/edit_profile_sheet.dart';
+import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
 import 'package:growthmd/main.dart';
 
+import 'support/fake_local_store.dart';
 import 'support/fake_who_standard_repository.dart';
+
+class _FakePhotoPicker implements ProfilePhotoPicker {
+  @override
+  Future<String?> pickAndPersistPhoto(ProfilePhotoSource source) async => null;
+
+  @override
+  Future<void> deletePhoto(String path) async {}
+}
 
 class _FakePdfGenerator implements ResultPdfGenerator {
   @override
@@ -229,6 +244,12 @@ void main() {
     getIt.registerSingleton<ResultShareViewModel>(
       ResultShareViewModel(_FakePdfGenerator(), _FakeShareChannel()),
     );
+    getIt.registerSingleton<ProfileViewModel>(
+      ProfileViewModel(
+        ProfileLocalDeviceRepository(store: FakeLocalStore()),
+        _FakePhotoPicker(),
+      ),
+    );
   });
 
   tearDown(getIt.reset);
@@ -390,6 +411,20 @@ void main() {
         SelectedPatientByInstance(_patient),
       );
       await tester.pumpAndSettle();
+
+      final postureSegmented = find.byType(
+        SegmentedButton<LengthMeasurementPosition>,
+      );
+      expect(postureSegmented, findsOneWidget);
+      expect(find.text('POSICIÓN DE MEDICIÓN'), findsNothing);
+      final tallaCard = find.ancestor(
+        of: postureSegmented,
+        matching: find.byType(MeasurementCard),
+      );
+      expect(
+        find.descendant(of: tallaCard, matching: find.text('TALLA')),
+        findsOneWidget,
+      );
 
       await tester.ensureVisible(find.text('Acostado'));
       await tester.pumpAndSettle();
@@ -716,5 +751,35 @@ void main() {
     expect(find.byType(ShareResultSheet), findsOneWidget);
     expect(find.byKey(const Key('share_result_qr_code')), findsOneWidget);
     expect(find.text('Compartir PDF'), findsOneWidget);
+  });
+
+  testWidgets('customizing professional profile updates the app bar badge', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byType(UserProfileBadge).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profesional sin configurar'), findsOneWidget);
+
+    await tester.tap(find.text('Editar perfil'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditProfileSheet), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('profile_name_field')),
+      'Camila Torres',
+    );
+    await tester.enterText(
+      find.byKey(const Key('profile_subtitle_field')),
+      'Pediatría',
+    );
+    await tester.tap(find.text('Guardar perfil'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditProfileSheet), findsNothing);
+    expect(getIt<ProfileViewModel>().profile.fullName, 'Camila Torres');
+    expect(find.text('CT'), findsWidgets);
   });
 }

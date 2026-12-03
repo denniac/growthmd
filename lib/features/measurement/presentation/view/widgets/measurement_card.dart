@@ -18,6 +18,7 @@ class MeasurementCard extends StatelessWidget {
     this.textInputAction,
     this.onSubmitted,
     this.hintText,
+    this.footer,
   });
 
   final IconData icon;
@@ -37,6 +38,7 @@ class MeasurementCard extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   final String? hintText;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +50,7 @@ class MeasurementCard extends StatelessWidget {
         border: Border.all(color: const Color(0xFFE1E7EC)),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
@@ -103,6 +106,7 @@ class MeasurementCard extends StatelessWidget {
               ControlButton(icon: Icons.add, onPressed: onIncrease),
             ],
           ),
+          if (footer != null) ...[const SizedBox(height: 12), footer!],
         ],
       ),
     );

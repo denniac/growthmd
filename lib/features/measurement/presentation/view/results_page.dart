@@ -13,6 +13,8 @@ import 'package:growthmd/features/measurement/presentation/view/widgets/share_re
 import 'package:growthmd/features/measurement/presentation/view/widgets/z_score_reference_card.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
+import 'package:growthmd/features/profile/domain/professional_profile.dart';
+import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class ResultsPage extends StatelessWidget {
@@ -149,11 +151,20 @@ class ResultsPage extends StatelessWidget {
     MeasurementViewModel viewModel,
     GrowthResult result,
   ) {
+    ProfessionalProfile? professional;
+    try {
+      professional = context.read<ProfileViewModel>().profile;
+    } on ProviderNotFoundException {
+      professional = null;
+    }
+
     final report = ResultReportMapper.fromRound(
       result: result,
       measurements: viewModel.measurements,
       patientName: viewModel.patientLabel ?? 'Paciente Anónimo',
       patientNuip: viewModel.patient?.nuip,
+      professionalName: professional?.fullName,
+      professionalSubtitle: professional?.subtitle,
     );
 
     context.read<ResultShareViewModel>().clearFeedback();

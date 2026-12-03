@@ -326,19 +326,16 @@ class _GrowthMeasurementsState extends State<GrowthMeasurements> {
               onSubmitted: (_) => _headCircumferenceFocusNode.requestFocus(),
               onDecrease: () => _changeHeight(-1),
               onIncrease: () => _changeHeight(1),
-            ),
-
-            const SizedBox(height: 8),
-
-            _PostureSelector(
-              selected: effectivePosition,
-              postureDiffersFromAge: postureDiffers,
-              onChanged: (position) {
-                setState(() {
-                  _lengthPosition = position;
-                  _userOverrodePosture = true;
-                });
-              },
+              footer: _PostureSelector(
+                selected: effectivePosition,
+                postureDiffersFromAge: postureDiffers,
+                onChanged: (position) {
+                  setState(() {
+                    _lengthPosition = position;
+                    _userOverrodePosture = true;
+                  });
+                },
+              ),
             ),
 
             const SizedBox(height: 12),
@@ -523,115 +520,49 @@ class _PostureSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
     final helper = selected == LengthMeasurementPosition.standing
         ? 'Ajuste OMS aplicado: +0.7 cm (talla de pie en < 2 años)'
         : 'Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años)';
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE1E7EC)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Row(
-            children: [
-              Icon(
-                Icons.accessibility_new,
-                size: 11,
-                color: Color.fromRGBO(100, 116, 139, 1),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<LengthMeasurementPosition>(
+            segments: const [
+              ButtonSegment(
+                value: LengthMeasurementPosition.recumbent,
+                label: Text('Acostado'),
+                icon: Icon(Icons.airline_seat_flat, size: 18),
               ),
-              SizedBox(width: 5),
-              Text(
-                'POSICIÓN DE MEDICIÓN',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.4,
-                  color: Color.fromRGBO(100, 116, 139, 1),
-                ),
+              ButtonSegment(
+                value: LengthMeasurementPosition.standing,
+                label: Text('De pie'),
+                icon: Icon(Icons.accessibility_new, size: 18),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _PosturePill(
-                  label: 'Acostado',
-                  isSelected: selected == LengthMeasurementPosition.recumbent,
-                  activeColor: primary,
-                  onTap: () => onChanged(LengthMeasurementPosition.recumbent),
-                ),
+            selected: {selected},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) {
+              if (selection.isNotEmpty) onChanged(selection.first);
+            },
+            style: const ButtonStyle(
+              visualDensity: VisualDensity(vertical: 1),
+              textStyle: WidgetStatePropertyAll(
+                TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _PosturePill(
-                  label: 'De pie',
-                  isSelected: selected == LengthMeasurementPosition.standing,
-                  activeColor: primary,
-                  onTap: () => onChanged(LengthMeasurementPosition.standing),
-                ),
-              ),
-            ],
-          ),
-          if (postureDiffersFromAge) ...[
-            const SizedBox(height: 6),
-            Text(
-              helper,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF206B7B)),
             ),
-          ],
+          ),
+        ),
+        if (postureDiffersFromAge) ...[
+          const SizedBox(height: 6),
+          Text(
+            helper,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF206B7B)),
+          ),
         ],
-      ),
-    );
-  }
-}
-
-class _PosturePill extends StatelessWidget {
-  const _PosturePill({
-    required this.label,
-    required this.isSelected,
-    required this.activeColor,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final Color activeColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: Material(
-        color: isSelected ? activeColor : const Color(0xFFFAFBFC),
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(
-            color: isSelected ? activeColor : const Color(0xFFDDE5EC),
-          ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : const Color(0xFF64748B),
-              ),
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 }

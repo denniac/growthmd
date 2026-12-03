@@ -20,13 +20,14 @@ collapsible optional MUAC/skinfolds (W5), exact-day scoring with `SD23` tails
 (`|z| > 3`) validated within `±0.01` SD / `±0.1` percentile (W1/W4/W6/W11),
 WHO / Res. 2465 per-indicator clinical bands (`GrowthStatus`), local persistence
 and newest-first history (W7/W8), WHO reference curves (P3–P97) with trajectory
-(W8/W9), z-score legend and `← Nueva medición` reset flow (W15), and offline
-read-only PDF + QR sharing (`WhoResultPdfGenerator`, `ShareResultSheet`, W10).
+(W8/W9), z-score legend and `← Nueva medición` reset flow (W15), offline
+read-only PDF + QR sharing (`WhoResultPdfGenerator`, `ShareResultSheet`, W10),
+and local professional profile customization + avatar photo (`ProfileViewModel`,
+`UserProfileDrawer`, W16 partial).
 
 Open next steps before MVP acceptance: physical Android validation (W16);
-`lib/features/profile/` placeholders and profile drawer user data; future audit
-on tightening the `±0.01` SD / `±0.1` percentile tolerance. `dart format lib
-test`, `flutter analyze` and `flutter test` (399 tests) are green.
+future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance.
+`dart format lib test`, `flutter analyze` and `flutter test` are green.
 
 ## Work items
 
@@ -47,7 +48,7 @@ test`, `flutter analyze` and `flutter test` (399 tests) are green.
 | W13 | Results patient header | Done | `ResultsPatientHeader` shows committed `result.profile` name, sex and calendar age under `CustomAppBar`. |
 | W14 | Compact metric cards in RESULTADOS | Done | Vertical stack of 70px `GrowthResultCard` strips with `MeasurementStatusBadge` and full indicator names (`DESIGN.md` §5). |
 | W15 | Z-score reference key + `Nueva medición` | Done | `ZScoreReferenceCard` (5 bands from `GrowthStatus` thresholds) and 58px `NewMeasurementButton` wired to `startNewMeasurement`. |
-| W16 | Physical Android device validation | Not started | Install on real Android device; verify registration, calculation, persistence across restart, offline mode, and sharing; log in `docs/MVP_COMPLETION_CHECKLIST.md`. |
+| W16 | Physical Android device validation & profile | In progress | Local professional profile, photo picker (`image_picker`), wired drawer & PDF/QR attribution implemented; remaining: real Android device verification logged in `docs/MVP_COMPLETION_CHECKLIST.md`. |
 | W17 | Align tests with RESULTADOS redesign | Done | Fixed `CustomScaffold` `GlobalKey`, removed dead `_StatusIndicator`, aligned all 6 suites (`353` green before W4/W6). |
 
 ## Open decisions
@@ -59,5 +60,5 @@ test`, `flutter analyze` and `flutter test` (399 tests) are green.
 
 ## Next steps
 
-1. **W16:** Physical Android device validation + replace or hide placeholder user data and unwired entries in the profile drawer (`CustomScaffold`, `UserProfileDrawer`).
+1. **W16 (remaining):** Physical Android device validation (end-to-end offline workflow + PDF/QR sharing + camera/gallery photo update).
 2. **Post-W6 audit (OQ-4):** Review whether the `±0.01` SD / `±0.1` percentile validation tolerance in `who_anthro_validation_test.dart` can be tightened.

@@ -64,8 +64,11 @@ subscription-plan features are outside this checklist.
 
 - [ ] Replace the example Android application ID (`com.example.growthmd`) and
   configure production release signing before publishing to Google Play.
-- [ ] Replace or hide the placeholder user data and the unwired entries of the
-  profile drawer (`CustomScaffold`, `UserProfileDrawer`).
+- [x] Replace or hide the placeholder user data and the unwired entries of the
+  profile drawer (`CustomScaffold`, `UserProfileDrawer`) and enable local
+  professional profile + photo customization (`ProfileViewModel`,
+  `EditProfileSheet`, `ProfilePhotoActionSheet`, `AboutGrowthMdSheet`) with
+  optional PDF/QR attribution.
 
 ## Recommended quality and documentation work
 
@@ -82,9 +85,9 @@ subscription-plan features are outside this checklist.
   `±1`/`±2` SD).
 - [x] **1. W10 — Read-only PDF + QR / share:** resolved OQ-3 PDF visual design
   and implemented offline PDF + plain-text QR + device share sheet.
-- [ ] **2. W16 — Physical Android validation & profile drawer cleanup:** validate
-  end-to-end on a real Android device and replace or hide placeholder user data
-  and unwired entries in `CustomScaffold` / `UserProfileDrawer`.
+- [ ] **2. W16 — Physical Android validation & profile drawer cleanup:** profile
+  customization, local avatar photo, and drawer cleanup are implemented;
+  validate end-to-end on a real Android device.
 - [ ] **3. Post-W6 audit (OQ-4):** review whether the `±0.01` SD / `±0.1`
   percentile tolerance in `who_anthro_validation_test.dart` can be tightened.
 

@@ -66,7 +66,7 @@ class WhoResultPdfGenerator implements ResultPdfGenerator {
             pw.SizedBox(height: 10),
             _buildZScoreReference(report),
             pw.Spacer(),
-            _buildFooter(report),
+            _buildFooter(report, fonts),
           ],
         ),
       ),
@@ -562,7 +562,17 @@ class WhoResultPdfGenerator implements ResultPdfGenerator {
     );
   }
 
-  pw.Widget _buildFooter(ResultReport report) {
+  pw.Widget _buildFooter(ResultReport report, WhoPdfFonts fonts) {
+    final professionalLine = switch ((
+      report.professionalName,
+      report.professionalSubtitle,
+    )) {
+      (final String name, final String subtitle) =>
+        'Profesional: $name · $subtitle',
+      (final String name, null) => 'Profesional: $name',
+      _ => null,
+    };
+
     return pw.Container(
       padding: const pw.EdgeInsets.only(top: 8),
       decoration: const pw.BoxDecoration(
@@ -571,6 +581,18 @@ class WhoResultPdfGenerator implements ResultPdfGenerator {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
+          if (professionalLine != null) ...[
+            pw.Text(
+              professionalLine,
+              style: pw.TextStyle(
+                font: fonts.sans,
+                fontSize: 8,
+                fontWeight: pw.FontWeight.bold,
+                color: _ink,
+              ),
+            ),
+            pw.SizedBox(height: 3),
+          ],
           pw.Text(
             'Referencia: ${report.whoReferenceSummary}.',
             style: const pw.TextStyle(fontSize: 7.2, color: _subtle),

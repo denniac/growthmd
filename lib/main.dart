@@ -6,6 +6,7 @@ import 'package:growthmd/features/measurement/presentation/viewmodel/growth_char
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
 import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -25,6 +26,9 @@ class MainApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => getIt<HistoryViewModel>()),
         ChangeNotifierProvider(create: (_) => getIt<GrowthChartViewModel>()),
         ChangeNotifierProvider(create: (_) => getIt<ResultShareViewModel>()),
+        ChangeNotifierProvider(
+          create: (_) => getIt<ProfileViewModel>()..loadProfile(),
+        ),
       ],
       child: getMainView(),
     );

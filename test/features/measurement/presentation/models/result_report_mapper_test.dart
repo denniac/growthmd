@@ -71,6 +71,8 @@ void main() {
           result: result,
           patientName: 'María José Ñáñez',
           patientNuip: ' 1098765432 ',
+          professionalName: ' Dra. Camila Torres ',
+          professionalSubtitle: ' Pediatría · RM 12345 ',
           measurements: const Measurements(
             weight: 7.5,
             height: 67.0,
@@ -81,6 +83,8 @@ void main() {
 
         expect(report.patientName, 'María José Ñáñez');
         expect(report.nuip, '1098765432');
+        expect(report.professionalName, 'Dra. Camila Torres');
+        expect(report.professionalSubtitle, 'Pediatría · RM 12345');
         expect(report.sexLabel, 'Femenino');
         expect(report.birthDateLabel, '01/07/2024');
         expect(report.measurementDateLabel, '01/01/2025 09:05');
@@ -134,6 +138,10 @@ void main() {
           report.qrPayload,
           contains('PESO / EDAD: 7.5 kg | P<1 | Z −2.40 | ALERTA'),
         );
+        expect(
+          report.qrPayload,
+          contains('Profesional: Dra. Camila Torres (Pediatría · RM 12345)'),
+        );
         expect(report.qrPayload, contains('Solo lectura.'));
         expect(report.qrPayload, isNot(contains('http')));
       },
@@ -184,6 +192,7 @@ void main() {
       );
 
       expect(report.nuip, isNull);
+      expect(report.professionalName, isNull);
       expect(report.postureLabel, 'Acostado');
       expect(
         report.postureAdjustmentNote,
@@ -199,6 +208,7 @@ void main() {
       );
       expect(report.recordedMeasurements.last.label, 'Talla');
       expect(report.qrPayload, isNot(contains('NUIP:')));
+      expect(report.qrPayload, isNot(contains('Profesional:')));
       expect(
         report.qrPayload,
         contains(

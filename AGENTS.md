@@ -21,7 +21,7 @@ Feature-first layout under `lib/`:
 - `lib/features/<feature>/{domain,application,adapter,presentation}` — `domain` (entities + repository interfaces), `application` (repository contracts + feature exceptions), `adapter` (implementations), `presentation` (`models/` presentation mappers, `viewmodel/` + `view/` with `widgets/`).
 - `lib/core/logging/app_logger.dart` — the single shared `logger`. Never declare a file-local `Logger()`; import this instead.
 - **Known exception to the layout:** the growth chart lives outside the feature folders, in `lib/presentation/widgets/growth_chart/` (widgets) and `lib/domain/growth/growth_chart_data.dart` (its data model). Do not add new code there; when the chart is next touched, move it under `lib/features/measurement/`.
-- `lib/features/profile/` is the start of the professional's profile (view model and photo action sheet). Both files are still empty placeholders; keep them, they are where the profile drawer's data will come from.
+- `lib/features/profile/` holds the local professional profile feature (`ProfessionalProfile`, `ProfileLocalDeviceRepository`, `DeviceProfilePhotoPicker`, `ProfileViewModel`, and the `EditProfileSheet`, `ProfilePhotoActionSheet`, and `AboutGrowthMdSheet` modal sheets) wired into `CustomScaffold`, `UserProfileDrawer`, `UserProfileBadge`, and shared PDF/QR reports.
 
 ### State and dependency injection
 

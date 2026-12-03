@@ -3,8 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onBadgePressed;
+  final String? photoPath;
+  final String? initials;
 
-  const CustomAppBar({super.key, required this.onBadgePressed});
+  const CustomAppBar({
+    super.key,
+    required this.onBadgePressed,
+    this.photoPath,
+    this.initials,
+  });
 
   /// The subtitle over the title, shared with the results band
   /// (`ResultsPatientHeader`) so both headers state the institution identically.
@@ -78,7 +85,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: 16.0),
-          child: UserProfileBadge(onBadgePressed: onBadgePressed),
+          child: UserProfileBadge(
+            onBadgePressed: onBadgePressed,
+            photoPath: photoPath,
+            initials: initials,
+          ),
         ),
       ],
     );

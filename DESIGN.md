@@ -132,9 +132,11 @@ Reuse these instead of composing new ones from scratch.
 - **`MeasurementCard`** (`widgets/measurement_card.dart`) — white card, 1px
   border, radius 16; header row with a 11px icon, uppercase 11px label, unit at
   the right; body row with `ControlButton` / input / `ControlButton` separated by
-  `8`. On `MEDIR`, a posture selector (`Acostado` / `De pie`, radius `12`,
-  suggested from age with a `±0.7 cm` helper when overridden) sits under `TALLA`,
-  and `MEDICIONES AVANZADAS (OPCIONAL)` collapses arm circumference and both
+  `8`, plus an optional `footer`. On `MEDIR`, a `SegmentedButton` posture
+  selector (`Acostado` / `De pie` with icons, matching `SexSelector`, suggested
+  from age with a `±0.7 cm` helper when overridden) sits inside the `TALLA`
+  card's footer directly below the height input, and
+  `MEDICIONES AVANZADAS (OPCIONAL)` collapses arm circumference and both
   skinfolds under `PERÍMETRO CEFÁLICO`.
 - **`MeasurementInput`** (`widgets/measurement_input.dart`) — 48px tall, centered
   text, `FAFBFC` fill, 12px radius, focus ring `#206B7B` at 1.5px. Numeric
@@ -164,8 +166,13 @@ Reuse these instead of composing new ones from scratch.
   key, and WHO attribution + read-only footer.
 - **`CustomScaffold`** (`core/ui/widgets/custom_scaffold.dart`) — the scaffold
   every tab (MEDIR, RESULTADOS, HISTORIAL) is built on: a `CustomAppBar` and the
-  `UserProfileDrawer` as its end drawer. The user's name and email are
-  placeholders until there is a session to read them from.
+  `UserProfileDrawer` as its end drawer, driven by `ProfileViewModel` (local
+  professional name, specialty/email, and optional local avatar photo, with
+  initials fallback in `UserProfileBadge` and wired `EditProfileSheet`,
+  `ProfilePhotoActionSheet`, and `AboutGrowthMdSheet`). `UserProfileDrawer`
+  uses `#EEF2F7` background and standalone `16`px-radius white `#E1E7EC`
+  cards separated by `12`px gaps with no dividers; unwired post-MVP entries are
+  omitted.
 - **`CustomAppBar`** — primary background, `toolbarHeight 90`. The uppercase
   subtitle states the coverage (`PERCENTILES OMS (0–5 AÑOS)`) over the title
   `GrowthMD`; the action is the `UserProfileBadge`, which opens the drawer. Its
