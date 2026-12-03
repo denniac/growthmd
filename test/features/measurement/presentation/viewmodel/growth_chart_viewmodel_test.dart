@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/domain/growth/growth_chart_data.dart' as chart;
+import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart'
+    as chart;
 import 'package:growthmd/features/measurement/application/exceptions.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';

@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/domain/growth/growth_chart_data.dart' as chart;
+import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart'
+    as chart;
 import 'package:growthmd/features/measurement/domain/entities/growth_curve.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_data_builder.dart';
+import 'package:growthmd/features/measurement/presentation/models/growth_chart_data_builder.dart';
 
 /// One month of a curve, with the bands far enough apart to tell apart.
 chart.GrowthPoint _point(double month, double value) =>

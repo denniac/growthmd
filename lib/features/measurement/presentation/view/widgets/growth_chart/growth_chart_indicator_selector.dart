@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/domain/growth/growth_chart_data.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_theme.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_theme.dart';
 
 class GrowthChartIndicatorSelector extends StatelessWidget {
   final GrowthChartIndicator selected;

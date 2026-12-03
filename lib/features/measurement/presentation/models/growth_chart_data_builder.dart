@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:growthmd/domain/growth/growth_chart_data.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_curve.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_scales.dart';
+import 'package:growthmd/features/measurement/presentation/models/growth_chart_scales.dart';
 
 /// Maps the WHO reference curves of one indicator into what the chart draws.
 ///

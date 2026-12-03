@@ -2,12 +2,13 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/domain/growth/growth_chart_data.dart' as chart;
+import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart'
+    as chart;
 import 'package:growthmd/features/measurement/domain/entities/growth_curve.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_data_builder.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_scales.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_series.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart.dart';
+import 'package:growthmd/features/measurement/presentation/models/growth_chart_data_builder.dart';
+import 'package:growthmd/features/measurement/presentation/models/growth_chart_scales.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_series.dart';
 
 /// A two-year weight curve, the shape the WHO tables have for every child.
 List<GrowthCurveRow> _weightCurve({int months = 25}) => [
@@ -32,18 +33,28 @@ chart.GrowthChartData _data({chart.GrowthPoint? patient}) =>
 Future<LineChartData> _pumpChart(
   WidgetTester tester, {
   required chart.GrowthChartData data,
+  double width = 400,
+  double height = 300,
+  Widget? outsideChild,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: SizedBox(
-          width: 400,
-          height: 300,
-          child: GrowthChart(
-            data: data,
-            scale: GrowthChartScales.weight,
-            unit: 'kg',
-          ),
+        body: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ?outsideChild,
+            SizedBox(
+              width: width,
+              height: height,
+              child: GrowthChart(
+                data: data,
+                scale: GrowthChartScales.weight,
+                unit: 'kg',
+              ),
+            ),
+          ],
         ),
       ),
     ),
@@ -52,9 +63,15 @@ Future<LineChartData> _pumpChart(
   return tester.widget<LineChart>(find.byType(LineChart)).data;
 }
 
-/// Where the chart draws the child's own point, read off the axes it was
-/// given: the plot area is the chart minus the room reserved for the titles.
-Offset pixelOfPatient(WidgetTester tester, chart.GrowthChartData data) {
+/// Where the chart draws [month] (and optionally [value]), read off the axes
+/// it was given: the plot area is the chart minus the room reserved for the
+/// titles.
+Offset pixelForMonth(
+  WidgetTester tester,
+  chart.GrowthChartData data,
+  double month, {
+  double? value,
+}) {
   final chartRect = tester.getRect(find.byType(LineChart));
   const leftTitles = 40.0;
   const bottomTitles = 22.0;
@@ -64,21 +81,28 @@ Offset pixelOfPatient(WidgetTester tester, chart.GrowthChartData data) {
     chartRect.right,
     chartRect.bottom - bottomTitles,
   );
-  final patient = data.patient!;
+  final targetY = value == null
+      ? plot.center.dy
+      : plot.bottom -
+            (value - data.minValue) /
+                (data.maxValue - data.minValue) *
+                plot.height;
   final drawn = Offset(
-    plot.left + patient.ageMonths / data.maxMonths * plot.width,
-    plot.bottom -
-        (patient.value - data.minValue) /
-            (data.maxValue - data.minValue) *
-            plot.height,
+    plot.left + month / data.maxMonths * plot.width,
+    targetY,
   );
 
   // A point on the last month lands on the border itself, which is outside the
-  // chart; the test hovers the last pixel inside it.
+  // chart; clamp one pixel inside the plot area.
   return Offset(
     drawn.dx.clamp(plot.left + 1, plot.right - 1),
     drawn.dy.clamp(plot.top + 1, plot.bottom - 1),
   );
+}
+
+Offset pixelOfPatient(WidgetTester tester, chart.GrowthChartData data) {
+  final patient = data.patient!;
+  return pixelForMonth(tester, data, patient.ageMonths, value: patient.value);
 }
 
 void main() {
@@ -166,8 +190,18 @@ void main() {
     expect(chartData.maxX, GrowthChartDataBuilder.defaultMaxMonths);
   });
 
-  group('the readout on the touched spot', () {
-    /// Drives a mouse over the chart, the way the desktop target is read.
+  group('the readout on the selected month', () {
+    LineChartData currentChartData(WidgetTester tester) =>
+        tester.widget<LineChart>(find.byType(LineChart)).data;
+
+    bool hasShowingIndicators(LineChartData chartData) =>
+        chartData.lineBarsData.any((bar) => bar.showingIndicators.isNotEmpty);
+
+    Future<void> tapChartAt(WidgetTester tester, Offset position) async {
+      await tester.tapAt(position);
+      await tester.pumpAndSettle();
+    }
+
     Future<TestGesture> hoverAt(WidgetTester tester, Offset position) async {
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
 
@@ -178,64 +212,199 @@ void main() {
       return mouse;
     }
 
-    /// A point outside the chart, to leave it from.
     Offset outsideOf(WidgetTester tester) =>
         tester.getRect(find.byType(LineChart)).bottomRight +
         const Offset(30, 30);
 
-    testWidgets('introduces every value with the mark of its series', (
+    testWidgets('reads nothing and shows no indicators before any tap', (
       tester,
     ) async {
-      // The child on the median, in the middle of the chart: one touch then
-      // reaches the band above, the band below and the child itself.
-      final data = _data(
-        patient: const chart.GrowthPoint(ageMonths: 12, value: 5.44),
-      );
-      await _pumpChart(tester, data: data);
-      await hoverAt(tester, pixelOfPatient(tester, data));
+      final chartData = await _pumpChart(tester, data: _data());
 
-      // The reader has to be able to tell P97 from P15 and the child from the
-      // median without relying on colour, so each row repeats its convention.
-      final marks = tester
-          .widgetList<GrowthChartMark>(find.byType(GrowthChartMark))
-          .toList();
-
-      expect(
-        marks.map((mark) => mark.convention),
-        containsAll([
-          GrowthChartConvention.p3,
-          GrowthChartConvention.p50,
-          GrowthChartConvention.p97,
-          GrowthChartConvention.patient,
-        ]),
-      );
-
-      expect(find.textContaining('P50: '), findsOneWidget);
-      expect(find.textContaining('Paciente: 5.44 kg'), findsOneWidget);
-    });
-
-    testWidgets('reads nothing while nothing is touched', (tester) async {
-      await _pumpChart(tester, data: _data());
-
+      expect(find.byKey(const ValueKey('growth-chart-readout')), findsNothing);
       expect(find.byType(GrowthChartMark), findsNothing);
       expect(find.textContaining('P50: '), findsNothing);
+      expect(hasShowingIndicators(chartData), isFalse);
     });
 
-    testWidgets('closes when the pointer leaves the chart', (tester) async {
+    testWidgets(
+      'pins the month header, marks, and indicators after a tap ends',
+      (tester) async {
+        final data = _data(
+          patient: const chart.GrowthPoint(ageMonths: 12, value: 5.44),
+        );
+        await _pumpChart(tester, data: data);
+        await tapChartAt(tester, pixelOfPatient(tester, data));
+
+        expect(
+          find.byKey(const ValueKey('growth-chart-readout')),
+          findsOneWidget,
+        );
+        expect(find.text('Mes 12'), findsOneWidget);
+
+        final marks = tester
+            .widgetList<GrowthChartMark>(find.byType(GrowthChartMark))
+            .toList();
+
+        expect(
+          marks.map((mark) => mark.convention),
+          containsAll([
+            GrowthChartConvention.p3,
+            GrowthChartConvention.p15,
+            GrowthChartConvention.p50,
+            GrowthChartConvention.p85,
+            GrowthChartConvention.p97,
+            GrowthChartConvention.patient,
+          ]),
+        );
+
+        expect(find.textContaining('P50: '), findsOneWidget);
+        expect(find.textContaining('Paciente: 5.44 kg'), findsOneWidget);
+        expect(hasShowingIndicators(currentChartData(tester)), isTrue);
+      },
+    );
+
+    testWidgets(
+      'moves and updates to another month without leaking the patient dot',
+      (tester) async {
+        final data = _data(
+          patient: const chart.GrowthPoint(ageMonths: 12, value: 5.44),
+        );
+        await _pumpChart(tester, data: data);
+
+        await tapChartAt(tester, pixelForMonth(tester, data, 6));
+        final firstRect = tester.getRect(
+          find.byKey(const ValueKey('growth-chart-readout')),
+        );
+        expect(find.text('Mes 6'), findsOneWidget);
+        expect(find.textContaining('Paciente:'), findsNothing);
+        expect(
+          currentChartData(tester).lineBarsData.last.showingIndicators,
+          isEmpty,
+        );
+
+        await tapChartAt(tester, pixelForMonth(tester, data, 18));
+        final secondRect = tester.getRect(
+          find.byKey(const ValueKey('growth-chart-readout')),
+        );
+        expect(find.text('Mes 18'), findsOneWidget);
+        expect(find.text('Mes 6'), findsNothing);
+        expect(find.textContaining('Paciente:'), findsNothing);
+        expect(
+          currentChartData(tester).lineBarsData.last.showingIndicators,
+          isEmpty,
+        );
+        expect(secondRect.left, isNot(firstRect.left));
+      },
+    );
+
+    testWidgets('keeps the readout visible when re-tapping the same month', (
+      tester,
+    ) async {
       final data = _data(
         patient: const chart.GrowthPoint(ageMonths: 12, value: 5.44),
       );
       await _pumpChart(tester, data: data);
 
-      final mouse = await hoverAt(tester, pixelOfPatient(tester, data));
+      final pos = pixelOfPatient(tester, data);
+      await tapChartAt(tester, pos);
+      expect(find.text('Mes 12'), findsOneWidget);
 
-      expect(find.byType(GrowthChartMark), findsWidgets);
+      await tapChartAt(tester, pos);
+      expect(find.text('Mes 12'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('growth-chart-readout')),
+        findsOneWidget,
+      );
+    });
 
-      await mouse.moveTo(outsideOf(tester));
+    testWidgets('updates while dragging and stays pinned after release', (
+      tester,
+    ) async {
+      final data = _data();
+      await _pumpChart(tester, data: data);
+
+      final gesture = await tester.startGesture(pixelForMonth(tester, data, 4));
+      // Moving past touch slop starts the pan and selects the dragged month.
+      await gesture.moveTo(pixelForMonth(tester, data, 8));
+      await tester.pump();
+      expect(find.text('Mes 8'), findsOneWidget);
+
+      await gesture.moveTo(pixelForMonth(tester, data, 16));
+      await tester.pump();
+      expect(find.text('Mes 16'), findsOneWidget);
+
+      await gesture.up();
       await tester.pumpAndSettle();
 
-      expect(find.byType(GrowthChartMark), findsNothing);
+      expect(find.text('Mes 16'), findsOneWidget);
+      expect(hasShowingIndicators(currentChartData(tester)), isTrue);
     });
+
+    testWidgets(
+      'dismisses when tapping outside without swallowing outside button taps',
+      (tester) async {
+        var outsideTapped = false;
+        final data = _data(
+          patient: const chart.GrowthPoint(ageMonths: 12, value: 5.44),
+        );
+        await _pumpChart(
+          tester,
+          data: data,
+          outsideChild: TextButton(
+            onPressed: () => outsideTapped = true,
+            child: const Text('Fuera'),
+          ),
+        );
+
+        await tapChartAt(tester, pixelOfPatient(tester, data));
+        expect(
+          find.byKey(const ValueKey('growth-chart-readout')),
+          findsOneWidget,
+        );
+        expect(hasShowingIndicators(currentChartData(tester)), isTrue);
+
+        await tester.tap(find.text('Fuera'));
+        await tester.pumpAndSettle();
+
+        expect(outsideTapped, isTrue);
+        expect(
+          find.byKey(const ValueKey('growth-chart-readout')),
+          findsNothing,
+        );
+        expect(hasShowingIndicators(currentChartData(tester)), isFalse);
+      },
+    );
+
+    testWidgets(
+      'ignores mouse hover and does not close a pinned readout on pointer exit',
+      (tester) async {
+        final data = _data(
+          patient: const chart.GrowthPoint(ageMonths: 12, value: 5.44),
+        );
+        await _pumpChart(tester, data: data);
+
+        final mouse = await hoverAt(tester, pixelOfPatient(tester, data));
+        expect(
+          find.byKey(const ValueKey('growth-chart-readout')),
+          findsNothing,
+        );
+
+        await tapChartAt(tester, pixelOfPatient(tester, data));
+        expect(find.text('Mes 12'), findsOneWidget);
+
+        await mouse.moveTo(outsideOf(tester));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Mes 12'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('growth-chart-readout')),
+          findsOneWidget,
+        );
+
+        await mouse.removePointer();
+      },
+    );
 
     testWidgets('stays inside the chart at both ends of the axis', (
       tester,
@@ -246,7 +415,7 @@ void main() {
         );
 
         await _pumpChart(tester, data: data);
-        final mouse = await hoverAt(tester, pixelOfPatient(tester, data));
+        await tapChartAt(tester, pixelOfPatient(tester, data));
 
         expect(
           find.byKey(const ValueKey('growth-chart-readout')),
@@ -262,17 +431,40 @@ void main() {
         expect(
           readout.left,
           greaterThanOrEqualTo(chartRect.left - 1),
-          reason: 'the readout hangs off the chart at month $month',
+          reason: 'the readout hangs off the left at month $month',
         );
         expect(
           readout.right,
           lessThanOrEqualTo(chartRect.right + 1),
-          reason: 'the readout hangs off the chart at month $month',
+          reason: 'the readout hangs off the right at month $month',
         );
-
-        // The mouse tracker only accepts one pointer at a time.
-        await mouse.removePointer();
+        expect(
+          readout.top,
+          greaterThanOrEqualTo(chartRect.top - 1),
+          reason: 'the readout hangs off the top at month $month',
+        );
+        expect(
+          readout.bottom,
+          lessThanOrEqualTo(chartRect.bottom + 1),
+          reason: 'the readout hangs off the bottom at month $month',
+        );
       }
     });
+
+    testWidgets(
+      'selects the nearest month when tapping between grid columns on a wide chart',
+      (tester) async {
+        final data = _data();
+        await _pumpChart(tester, data: data, width: 800, height: 300);
+
+        await tapChartAt(tester, pixelForMonth(tester, data, 12.4));
+
+        expect(find.text('Mes 12'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('growth-chart-readout')),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

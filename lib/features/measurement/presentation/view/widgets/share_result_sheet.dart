@@ -68,13 +68,14 @@ class ShareResultSheet extends StatelessWidget {
                       data: report.qrPayload,
                       version: QrVersions.auto,
                       errorCorrectionLevel: QrErrorCorrectLevel.M,
-                      size: 200,
+                      size: 220,
                       backgroundColor: Colors.white,
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Escanea con la cámara de cualquier celular para leer '
-                      'el resumen clínico sin conexión ni cuenta.',
+                      'Escanea con la cámara de cualquier celular para abrir '
+                      'el reporte de solo lectura en el navegador, sin instalar '
+                      'apps ni crear cuenta.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12, color: _muted),
                     ),

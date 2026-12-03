@@ -5,6 +5,7 @@ import 'package:growthmd/features/measurement/domain/entities/growth_result.dart
 import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
+import 'package:growthmd/features/measurement/presentation/models/report_qr_codec.dart';
 import 'package:growthmd/features/measurement/presentation/models/result_report_mapper.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 
@@ -128,93 +129,99 @@ void main() {
 
         expect(report.zScoreBands, hasLength(5));
 
-        expect(report.qrPayload, contains('GrowthMD · Reporte OMS (0–5 años)'));
-        expect(report.qrPayload, contains('Paciente: María José Ñáñez'));
-        expect(report.qrPayload, contains('NUIP: 1098765432'));
-        expect(report.qrPayload, contains('Sexo: Femenino | Edad: 6 meses'));
-        expect(report.qrPayload, contains('Fecha: 01/01/2025'));
-        expect(report.qrPayload, contains('Postura: Acostado'));
         expect(
           report.qrPayload,
-          contains('PESO / EDAD: 7.5 kg | P<1 | Z −2.40 | ALERTA'),
+          startsWith('https://denniac.github.io/growthmd/#z1.'),
         );
-        expect(
-          report.qrPayload,
-          contains('Profesional: Dra. Camila Torres (Pediatría · RM 12345)'),
-        );
-        expect(report.qrPayload, contains('Solo lectura.'));
-        expect(report.qrPayload, isNot(contains('http')));
+
+        final decodedQr = ReportQrCodec.decode(report.qrPayload);
+        expect(decodedQr.patientName, 'María José Ñáñez');
+        expect(decodedQr.nuip, '1098765432');
+        expect(decodedQr.sexCode, 'F');
+        expect(decodedQr.birthDateLabel, '01/07/2024');
+        expect(decodedQr.measurementDateLabel, '01/01/2025 09:05');
+        expect(decodedQr.ageLabel, '6 meses');
+        expect(decodedQr.ageDays, 184);
+        expect(decodedQr.postureCode, 'R');
+        expect(decodedQr.postureAdjustmentCode, isNull);
+        expect(decodedQr.professionalName, 'Dra. Camila Torres');
+        expect(decodedQr.professionalSubtitle, 'Pediatría · RM 12345');
+        expect(decodedQr.indicators.first.indicatorCode, 'wfa');
+        expect(decodedQr.indicators.first.valueLabel, '7.5');
+        expect(decodedQr.indicators.first.percentileLabel, 'P<1');
+        expect(decodedQr.indicators.first.zScoreLabel, '−2.40');
+        expect(decodedQr.indicators.first.statusCode, 2);
       },
     );
 
-    test('includes standing/recumbent adjustment notes and omits blank NUIP', () {
-      final result = GrowthResult(
-        profile: PatientProfile(
-          sex: Sex.male,
-          birthDate: DateTime.utc(2022, 1, 1),
-          measurementDate: DateTime.utc(2025, 1, 1),
-        ),
-        points: const [
-          GrowthPoint(
-            indicator: GrowthIndicator.lengthForAge,
+    test(
+      'includes standing/recumbent adjustment notes and omits blank NUIP',
+      () {
+        final result = GrowthResult(
+          profile: PatientProfile(
             sex: Sex.male,
-            value: 95.3,
-            referencePosition: 36,
-            l: 1,
-            m: 96,
-            s: 0.04,
-            zScore: -0.18,
-            percentile: 42.9,
+            birthDate: DateTime.utc(2022, 1, 1),
+            measurementDate: DateTime.utc(2025, 1, 1),
           ),
-          GrowthPoint(
-            indicator: GrowthIndicator.weightForHeight,
-            sex: Sex.male,
-            value: 14.2,
-            referencePosition: 95.3,
-            l: 1,
-            m: 14.2,
-            s: 0.08,
-            zScore: 0,
-            percentile: 50,
+          points: const [
+            GrowthPoint(
+              indicator: GrowthIndicator.lengthForAge,
+              sex: Sex.male,
+              value: 95.3,
+              referencePosition: 36,
+              l: 1,
+              m: 96,
+              s: 0.04,
+              zScore: -0.18,
+              percentile: 42.9,
+            ),
+            GrowthPoint(
+              indicator: GrowthIndicator.weightForHeight,
+              sex: Sex.male,
+              value: 14.2,
+              referencePosition: 95.3,
+              l: 1,
+              m: 14.2,
+              s: 0.08,
+              zScore: 0,
+              percentile: 50,
+            ),
+          ],
+        );
+
+        final report = ResultReportMapper.fromRound(
+          result: result,
+          patientName: 'Lucas',
+          patientNuip: '   ',
+          measurements: const Measurements(
+            weight: 14.2,
+            height: 96.0,
+            lengthPosition: LengthMeasurementPosition.recumbent,
           ),
-        ],
-      );
+        );
 
-      final report = ResultReportMapper.fromRound(
-        result: result,
-        patientName: 'Lucas',
-        patientNuip: '   ',
-        measurements: const Measurements(
-          weight: 14.2,
-          height: 96.0,
-          lengthPosition: LengthMeasurementPosition.recumbent,
-        ),
-      );
-
-      expect(report.nuip, isNull);
-      expect(report.professionalName, isNull);
-      expect(report.postureLabel, 'Acostado');
-      expect(
-        report.postureAdjustmentNote,
-        'Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años)',
-      );
-      expect(
-        report.indicators.first.referenceLabel,
-        'OMS 2006 · Estatura/Edad 24–60 meses',
-      );
-      expect(
-        report.indicators.last.referenceLabel,
-        'OMS 2006 · Peso/Estatura (65–120 cm)',
-      );
-      expect(report.recordedMeasurements.last.label, 'Talla');
-      expect(report.qrPayload, isNot(contains('NUIP:')));
-      expect(report.qrPayload, isNot(contains('Profesional:')));
-      expect(
-        report.qrPayload,
-        contains(
-          'Postura: Acostado (Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años))',
-        ),
-      );
-    });
+        expect(report.nuip, isNull);
+        expect(report.professionalName, isNull);
+        expect(report.postureLabel, 'Acostado');
+        expect(
+          report.postureAdjustmentNote,
+          'Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años)',
+        );
+        expect(
+          report.indicators.first.referenceLabel,
+          'OMS 2006 · Estatura/Edad 24–60 meses',
+        );
+        expect(
+          report.indicators.last.referenceLabel,
+          'OMS 2006 · Peso/Estatura (65–120 cm)',
+        );
+        expect(report.recordedMeasurements.last.label, 'Talla');
+        final decodedQr = ReportQrCodec.decode(report.qrPayload);
+        expect(decodedQr.nuip, isNull);
+        expect(decodedQr.professionalName, isNull);
+        expect(decodedQr.postureCode, 'R');
+        expect(decodedQr.postureAdjustmentCode, -1);
+      },
+    );
   });
 }

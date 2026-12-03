@@ -104,7 +104,11 @@ void main() {
       final qrFinder = find.byKey(const Key('share_result_qr_code'));
       expect(qrFinder, findsOneWidget);
       final qr = tester.widget<QrImageView>(qrFinder);
-      expect(qr.size, 200);
+      expect(qr.size, 220);
+      expect(
+        report.qrPayload,
+        startsWith('https://denniac.github.io/growthmd/#z1.'),
+      );
       expect(
         find.descendant(of: qrFinder, matching: find.byType(CustomPaint)),
         findsWidgets,

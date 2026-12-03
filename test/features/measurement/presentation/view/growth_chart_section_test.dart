@@ -3,16 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/features/measurement/application/exceptions.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
-import 'package:growthmd/domain/growth/growth_chart_data.dart';
+import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/patient/domain/patient.dart';
 import 'package:growthmd/features/measurement/presentation/view/growth_chart_section.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_card.dart';
-import 'package:growthmd/presentation/widgets/growth_chart/growth_chart_indicator_selector.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_card.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_indicator_selector.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../support/fake_who_standard_repository.dart';
@@ -118,5 +118,32 @@ void main() {
 
     expect(viewModel.selected, GrowthChartIndicator.height);
     expect(find.byType(GrowthChart), findsOneWidget);
+  });
+
+  testWidgets('dismisses an open readout on outside tap or indicator switch', (
+    tester,
+  ) async {
+    final viewModel = _viewModel();
+    await _pumpSection(tester, viewModel: viewModel, result: await _round());
+
+    final chartCenter = tester.getCenter(find.byType(GrowthChart));
+    await tester.tapAt(chartCenter);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('growth-chart-readout')), findsOneWidget);
+
+    await tester.tap(find.text('CURVAS DE CRECIMIENTO'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('growth-chart-readout')), findsNothing);
+
+    await tester.tapAt(chartCenter);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('growth-chart-readout')), findsOneWidget);
+
+    await tester.tap(find.text('Talla'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('growth-chart-readout')), findsNothing);
   });
 }

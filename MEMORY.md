@@ -20,12 +20,12 @@ collapsible optional MUAC/skinfolds (W5), exact-day scoring with `SD23` tails
 (`|z| > 3`) validated within `±0.01` SD / `±0.1` percentile (W1/W4/W6/W11),
 WHO / Res. 2465 per-indicator clinical bands (`GrowthStatus`), local persistence
 and newest-first history (W7/W8), WHO reference curves (P3–P97) with trajectory
-(W8/W9), z-score legend and `← Nueva medición` reset flow (W15), offline
-read-only PDF + QR sharing (`WhoResultPdfGenerator`, `ShareResultSheet`, W10),
-and local professional profile customization + avatar photo (`ProfileViewModel`,
-`UserProfileDrawer`, W16 partial).
+(W8/W9), and z-score legend + `← Nueva medición` reset flow (W15), offline read-only PDF
++ `#z1.` QR web viewer (`WhoResultPdfGenerator`, `ReportQrCodec`, `web_viewer/`,
+W10), and local professional profile + avatar photo (`ProfileViewModel`, W16).
 
-Open next steps before MVP acceptance: physical Android validation (W16);
+Open next steps before MVP acceptance: publish GitHub Pages for `web_viewer/` and
+complete Android QR/PDF/profile validation (W16; offline core already verified);
 future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance.
 `dart format lib test`, `flutter analyze` and `flutter test` are green.
 
@@ -42,14 +42,15 @@ future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance.
 | W7 | Persistence of measurements and results | Done | `LocalStore` (`shared_preferences`), `PatientLocalDeviceRepository` (empty start, NUIP), `MeasurementLocalDeviceRepository`, `persistenceError` fallback. |
 | W8 | History and growth trajectory | Done | `HistoryViewModel` (newest first, `Paciente <id>` fallback), `openRecord` restores without recalculating, multi-point chart trajectory. |
 | W9 | WHO curves for the charts | Done | `GrowthCurveCalculator` (P3–P97 inverted from LMS, monthly day-sampling), dynamic X/Y axes, `GrowthChartConvention` legend and readout. |
-| W10 | Read-only PDF and QR share | Done | Resolved OQ-3: 1-page A4 `WhoResultPdfGenerator`, offline plain-text QR in `ShareResultSheet`, and `DeviceResultShareChannel` (`399` tests green). |
+| W10 | Read-only PDF and QR share | Done | Resolved OQ-3: 1-page A4 `WhoResultPdfGenerator`, zero-backend `#z1.` URL QR (`ReportQrCodec`, `web_viewer/` + GH Pages workflow), and `DeviceResultShareChannel`. |
 | W11 | Integrity validator for the WHO asset | Done | `validate_standards` in `scripts/who/convert_who.py` (auto on convert + `--validate`) checks all 9 indicators × 2 sexes, bounds, steps, `M/S > 0`, and `SD3` domain. |
 | W12 | Birth-date picker coverage test | Done | Verified `CalendarDatePicker` clamps at `firstDate`; test asserts `profile.months <= PatientProfile.maxMonths`. |
 | W13 | Results patient header | Done | `ResultsPatientHeader` shows committed `result.profile` name, sex and calendar age under `CustomAppBar`. |
 | W14 | Compact metric cards in RESULTADOS | Done | Vertical stack of 70px `GrowthResultCard` strips with `MeasurementStatusBadge` and full indicator names (`DESIGN.md` §5). |
 | W15 | Z-score reference key + `Nueva medición` | Done | `ZScoreReferenceCard` (5 bands from `GrowthStatus` thresholds) and 58px `NewMeasurementButton` wired to `startNewMeasurement`. |
-| W16 | Physical Android device validation & profile | In progress | Local professional profile, photo picker (`image_picker`), wired drawer & PDF/QR attribution implemented; remaining: real Android device verification logged in `docs/MVP_COMPLETION_CHECKLIST.md`. |
+| W16 | Physical Android device validation & profile | In progress | Offline core verified on physical Android; local profile/photo implemented. Remaining: deploy `web_viewer/` to GitHub Pages and verify QR scan, PDF share & photo update on device. |
 | W17 | Align tests with RESULTADOS redesign | Done | Fixed `CustomScaffold` `GlobalKey`, removed dead `_StatusIndicator`, aligned all 6 suites (`353` green before W4/W6). |
+| W18 | Persistent growth chart tooltip & feature move | Done | Moved growth chart files under `features/measurement/`, pinned tap/drag month readout with `Mes <n>` header, `TapRegion` outside-tap dismissal, and manual `showingIndicators` (`dart format`, `flutter analyze`, `420` tests green). |
 
 ## Open decisions
 
@@ -60,5 +61,5 @@ future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance.
 
 ## Next steps
 
-1. **W16 (remaining):** Physical Android device validation (end-to-end offline workflow + PDF/QR sharing + camera/gallery photo update).
+1. **W16 (remaining):** Publish `web_viewer/` via GitHub Pages and verify QR scan + PDF share + profile photo on physical Android (offline core already passed).
 2. **Post-W6 audit (OQ-4):** Review whether the `±0.01` SD / `±0.1` percentile validation tolerance in `who_anthro_validation_test.dart` can be tightened.

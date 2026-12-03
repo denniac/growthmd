@@ -6,6 +6,7 @@ import 'package:growthmd/features/measurement/domain/entities/growth_result.dart
 import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
 import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
 import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
+import 'package:growthmd/features/measurement/presentation/models/report_qr_codec.dart';
 import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
 import 'package:growthmd/features/measurement/presentation/models/z_score_reference_band.dart';
 
@@ -40,7 +41,6 @@ abstract final class ResultReportMapper {
     final sexLabel = profile.sex.label;
     final birthDateLabel = _formatDate(profile.birthDate);
     final measurementDateLabel = _formatDateTime(profile.measurementDate);
-    final compactDateLabel = _formatDate(profile.measurementDate);
     final ageLabel = exactAgeLabel(
       birthDate: profile.birthDate,
       measurementDate: profile.measurementDate,
@@ -48,9 +48,12 @@ abstract final class ResultReportMapper {
     final coverageLabel = whoCoverageLabel();
 
     final postureLabel = _postureLabel(measurements?.lengthPosition);
-    final postureAdjustmentNote = _postureAdjustmentNote(
+    final postureAdjustmentCode = _postureAdjustmentCode(
       position: measurements?.lengthPosition,
       ageDays: ageDays,
+    );
+    final postureAdjustmentNote = _postureAdjustmentNoteFromCode(
+      postureAdjustmentCode,
     );
 
     final recordedMeasurements = _buildRecordedMeasurements(
@@ -89,16 +92,18 @@ abstract final class ResultReportMapper {
       measurementDate: profile.measurementDate,
     );
 
-    final qrPayload = _buildQrPayload(
+    final qrPayload = ReportQrCodec.encode(
       patientName: normalizedName,
       nuip: normalizedNuip,
       sexLabel: sexLabel,
+      birthDateLabel: birthDateLabel,
+      measurementDateLabel: measurementDateLabel,
       ageLabel: ageLabel,
-      dateLabel: compactDateLabel,
-      postureLabel: postureLabel,
-      postureAdjustmentNote: postureAdjustmentNote,
+      ageDays: ageDays,
+      posturePosition: measurements?.lengthPosition,
+      postureAdjustmentCode: postureAdjustmentCode,
+      recordedMeasurements: recordedMeasurements,
       indicators: indicators,
-      coverageLabel: coverageLabel,
       professionalName: normalizedProfessionalName,
       professionalSubtitle: normalizedProfessionalSubtitle,
     );
@@ -150,7 +155,7 @@ abstract final class ResultReportMapper {
         null => null,
       };
 
-  static String? _postureAdjustmentNote({
+  static int? _postureAdjustmentCode({
     required LengthMeasurementPosition? position,
     required int ageDays,
   }) {
@@ -158,16 +163,22 @@ abstract final class ResultReportMapper {
 
     if (ageDays < GrowthCalculator.recumbentCutoffDays &&
         position == LengthMeasurementPosition.standing) {
-      return 'Ajuste OMS aplicado: +0.7 cm (talla de pie en < 2 años)';
+      return 1;
     }
 
     if (ageDays >= GrowthCalculator.recumbentCutoffDays &&
         position == LengthMeasurementPosition.recumbent) {
-      return 'Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años)';
+      return -1;
     }
 
     return null;
   }
+
+  static String? _postureAdjustmentNoteFromCode(int? code) => switch (code) {
+    1 => 'Ajuste OMS aplicado: +0.7 cm (talla de pie en < 2 años)',
+    -1 => 'Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años)',
+    _ => null,
+  };
 
   static List<ResultReportMeasurement> _buildRecordedMeasurements({
     required Measurements? measurements,
@@ -334,47 +345,5 @@ abstract final class ResultReportMapper {
         .replaceAll(RegExp(r'^_+|_+$'), '');
 
     return cleaned.isEmpty ? 'paciente' : cleaned;
-  }
-
-  static String _buildQrPayload({
-    required String patientName,
-    required String? nuip,
-    required String sexLabel,
-    required String ageLabel,
-    required String dateLabel,
-    required String? postureLabel,
-    required String? postureAdjustmentNote,
-    required List<ResultReportIndicator> indicators,
-    required String coverageLabel,
-    required String? professionalName,
-    required String? professionalSubtitle,
-  }) {
-    final professionalLine = professionalName == null
-        ? null
-        : professionalSubtitle == null
-        ? 'Profesional: $professionalName'
-        : 'Profesional: $professionalName ($professionalSubtitle)';
-
-    final lines = <String>[
-      'GrowthMD · Reporte OMS (0–5 años)',
-      'Paciente: $patientName',
-      if (nuip != null) 'NUIP: $nuip',
-      'Sexo: $sexLabel | Edad: $ageLabel',
-      'Fecha: $dateLabel',
-      if (postureLabel != null)
-        postureAdjustmentNote == null
-            ? 'Postura: $postureLabel'
-            : 'Postura: $postureLabel ($postureAdjustmentNote)',
-      '---',
-      for (final item in indicators)
-        '${item.indicatorLabel}: ${item.valueLabel} ${item.unitLabel} | '
-            '${item.percentileLabel} | Z ${item.zScoreLabel} | '
-            '${item.statusLabel}',
-      '---',
-      ?professionalLine,
-      'Ref: Estándares OMS (2006), $coverageLabel. Solo lectura.',
-    ];
-
-    return lines.join('\n');
   }
 }

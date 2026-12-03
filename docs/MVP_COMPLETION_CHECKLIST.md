@@ -15,9 +15,9 @@ subscription-plan features are outside this checklist.
   clinical status bands.
 - [x] Show WHO reference curves and the measurement result.
 - [x] Save results locally and review them in patient history.
-- [x] Generate a 1-page read-only PDF report and offline QR summary, and share
-  via the device share sheet (`WhoResultPdfGenerator`, `ShareResultSheet`,
-  `DeviceResultShareChannel`).
+- [x] Generate a 1-page read-only PDF report and zero-backend QR web-viewer
+  link (`#z1.`), and share via the device share sheet (`WhoResultPdfGenerator`,
+  `ReportQrCodec`, `web_viewer/`, `ShareResultSheet`, `DeviceResultShareChannel`).
 
 ## Required before MVP acceptance
 
@@ -56,9 +56,11 @@ subscription-plan features are outside this checklist.
   - Test patient registration with NUIP, measurement entry, calculation,
     results, and history.
   - Restart the app and confirm patient and measurement data remain available.
-  - Repeat the core workflow with network access disabled.
-  - After sharing is implemented, verify PDF/QR sharing on-device and record
-    results, defects, and screenshots or logs.
+  - [x] Repeat the core workflow with network access disabled (verified by user on
+    physical Android).
+  - [ ] Publish `web_viewer/` to GitHub Pages, verify QR camera scan + PDF
+    sharing + profile photo update on-device, and record results, defects, and
+    screenshots or logs.
 
 ## Release preparation
 
