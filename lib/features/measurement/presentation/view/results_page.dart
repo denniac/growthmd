@@ -1,4 +1,5 @@
 import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
+import 'package:growthmd/core/ui/widgets/empty_state_sliver.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
 import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
@@ -189,33 +190,15 @@ class _EmptyResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverFillRemaining(
-      hasScrollBody: false,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.insights_outlined, size: 40),
-            const SizedBox(height: 12),
-            const Text(
-              'Aún no hay resultados.',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Registra las mediciones en la pestaña MEDIR para calcular los '
-              'percentiles.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 24),
-              child: NewMeasurementButton(onPressed: onTapForNewMeasurement),
-            ),
-          ],
-        ),
+    return EmptyStateSliver(
+      icon: Icons.insights_outlined,
+      title: 'Ningún resultado seleccionado.',
+      message:
+          'Registra una medición en la pestaña MEDIR o abre una guardada en '
+          'HISTORIAL para ver sus percentiles.',
+      action: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 24),
+        child: NewMeasurementButton(onPressed: onTapForNewMeasurement),
       ),
     );
   }

@@ -273,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Aún no hay resultados.'),
+      find.text('Ningún resultado seleccionado.'),
       findsOneWidget,
       reason: 'tapping the tab before calculating must not show a blank page',
     );
@@ -287,7 +287,79 @@ void main() {
     await tester.tap(find.text('HISTORIAL'));
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.history_outlined), findsOneWidget);
     expect(find.text('Todavía no hay mediciones.'), findsOneWidget);
+    expect(find.text('← Nueva medición'), findsOneWidget);
+
+    await tester.tap(find.text('← Nueva medición'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<IndexedStack>(find.byType(IndexedStack)).index,
+      0,
+      reason: 'Nueva medición from empty history returns to the MEDIR tab',
+    );
+  });
+
+  testWidgets('the history tab filters saved rounds by patient name', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    // First round for Ana Ruiz.
+    getIt<MeasurementViewModel>().selectPatient(
+      SelectedPatientByInstance(_patient),
+    );
+    await tester.pumpAndSettle();
+    await _enterMeasurements(tester);
+    await _tapCalculate(tester);
+
+    // Return to MEDIR for a second measurement round.
+    getIt<MeasurementViewModel>().startNewMeasurement();
+    await tester.tap(find.text('MEDIR'));
+    await tester.pumpAndSettle();
+
+    final medirScroll = find.descendant(
+      of: find.byType(MeasurementPage),
+      matching: find.byType(CustomScrollView),
+    );
+    await tester.drag(medirScroll, const Offset(0, 600));
+    await tester.pumpAndSettle();
+
+    // Second round for another registered patient.
+    final secondPatient = await getIt<PatientViewModel>().createPatient(
+      fullName: 'Sofía Núñez',
+      nuip: '0098765432',
+      birthDate: _birthDateMonthsAgo(6),
+      sex: Sex.female,
+    );
+    getIt<MeasurementViewModel>().selectPatient(
+      SelectedPatientByInstance(secondPatient),
+    );
+    await tester.pumpAndSettle();
+    await _enterMeasurements(tester, weight: '8.1');
+    await _tapCalculate(tester);
+
+    await tester.tap(find.text('HISTORIAL'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ana Ruiz'), findsOneWidget);
+    expect(find.text('Sofía Núñez'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('history_name_filter_field')),
+      'sofia',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sofía Núñez'), findsOneWidget);
+    expect(find.text('Ana Ruiz'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('history_name_filter_clear')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ana Ruiz'), findsOneWidget);
+    expect(find.text('Sofía Núñez'), findsOneWidget);
   });
 
   testWidgets('a calculated round is saved and listed in the history', (

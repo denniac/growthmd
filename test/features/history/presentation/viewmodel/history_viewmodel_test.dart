@@ -264,4 +264,132 @@ void main() {
       expect(viewModel.rows, isEmpty);
     });
   });
+
+  group('name filtering', () {
+    final secondPatient = Patient(
+      id: 1000000002,
+      fullName: 'Sofía Núñez',
+      birthDate: DateTime.utc(2024, 5, 1),
+      sex: Sex.female,
+    );
+
+    test('returns all rows when query is empty or whitespace', () async {
+      final viewModel = HistoryViewModel(
+        _FakeMeasurementRepository(
+          result: [
+            _record(id: 'r1', patientId: _patient.id),
+            _record(id: 'r2', patientId: secondPatient.id),
+          ],
+        ),
+        _FakePatientRepository(result: [_patient, secondPatient]),
+      );
+
+      await viewModel.loadMeasurements();
+
+      expect(viewModel.searchQuery, isEmpty);
+      expect(viewModel.hasSearchQuery, isFalse);
+      expect(viewModel.filteredRows, hasLength(2));
+
+      viewModel.setSearchQuery('   ');
+      expect(viewModel.hasSearchQuery, isFalse);
+      expect(viewModel.filteredRows, hasLength(2));
+    });
+
+    test(
+      'matches patient names case-, accent-, and whitespace-insensitively',
+      () async {
+        final viewModel = HistoryViewModel(
+          _FakeMeasurementRepository(
+            result: [
+              _record(id: 'r1', patientId: _patient.id),
+              _record(id: 'r2', patientId: secondPatient.id),
+            ],
+          ),
+          _FakePatientRepository(result: [_patient, secondPatient]),
+        );
+
+        await viewModel.loadMeasurements();
+
+        viewModel.setSearchQuery('sofia');
+        expect(viewModel.filteredRows.map((r) => r.patientName), [
+          'Sofía Núñez',
+        ]);
+
+        viewModel.setSearchQuery('nunez');
+        expect(viewModel.filteredRows.map((r) => r.patientName), [
+          'Sofía Núñez',
+        ]);
+
+        viewModel.setSearchQuery('  ANA   ruiz  ');
+        expect(viewModel.filteredRows.map((r) => r.patientName), ['Ana Ruiz']);
+      },
+    );
+
+    test(
+      'returns empty filteredRows when unmatched while keeping rows intact',
+      () async {
+        final viewModel = HistoryViewModel(
+          _FakeMeasurementRepository(result: [_record()]),
+          _FakePatientRepository(result: [_patient]),
+        );
+
+        await viewModel.loadMeasurements();
+        viewModel.setSearchQuery('Carlos');
+
+        expect(viewModel.rows, hasLength(1));
+        expect(viewModel.filteredRows, isEmpty);
+      },
+    );
+
+    test(
+      'only notifies when query changes and clearSearch restores all rows',
+      () async {
+        final viewModel = HistoryViewModel(
+          _FakeMeasurementRepository(
+            result: [
+              _record(id: 'r1', patientId: _patient.id),
+              _record(id: 'r2', patientId: secondPatient.id),
+            ],
+          ),
+          _FakePatientRepository(result: [_patient, secondPatient]),
+        );
+
+        await viewModel.loadMeasurements();
+
+        var notifications = 0;
+        viewModel.addListener(() => notifications++);
+
+        viewModel.setSearchQuery('ana');
+        viewModel.setSearchQuery('ana');
+        expect(notifications, 1);
+        expect(viewModel.filteredRows, hasLength(1));
+
+        viewModel.clearSearch();
+        expect(notifications, 2);
+        expect(viewModel.searchQuery, isEmpty);
+        expect(viewModel.filteredRows, hasLength(2));
+      },
+    );
+
+    test('preserves active searchQuery on forced reload', () async {
+      final viewModel = HistoryViewModel(
+        _FakeMeasurementRepository(
+          result: [
+            _record(id: 'r1', patientId: _patient.id),
+            _record(id: 'r2', patientId: secondPatient.id),
+          ],
+        ),
+        _FakePatientRepository(result: [_patient, secondPatient]),
+      );
+
+      await viewModel.loadMeasurements();
+      viewModel.setSearchQuery('sofia');
+
+      await viewModel.loadMeasurements(force: true);
+
+      expect(viewModel.searchQuery, 'sofia');
+      expect(viewModel.rows, hasLength(2));
+      expect(viewModel.filteredRows.map((r) => r.patientName), ['Sofía Núñez']);
+    });
+  });
 }

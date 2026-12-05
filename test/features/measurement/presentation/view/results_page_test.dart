@@ -106,7 +106,21 @@ void main() {
     await _pumpPage(tester, _viewModel(), onNewMeasurement: () => navigated++);
 
     expect(find.byType(ResultsPatientHeader), findsNothing);
-    expect(find.text('Aún no hay resultados.'), findsOneWidget);
+    expect(find.text('Ningún resultado seleccionado.'), findsOneWidget);
+
+    final emptyIcon = tester.widget<Icon>(find.byIcon(Icons.insights_outlined));
+    final emptyTitle = tester.widget<Text>(
+      find.text('Ningún resultado seleccionado.'),
+    );
+    final emptyMessage = tester.widget<Text>(
+      find.text(
+        'Registra una medición en la pestaña MEDIR o abre una guardada en '
+        'HISTORIAL para ver sus percentiles.',
+      ),
+    );
+    expect(emptyIcon.color, const Color(0xFF94A3B8));
+    expect(emptyTitle.style?.color, const Color(0xFF101820));
+    expect(emptyMessage.style?.color, const Color(0xFF64748B));
 
     // The reference key belongs to a round: a blank results tab has no chart
     // to read a key under, but it still offers the shortcut back to MEDIR.

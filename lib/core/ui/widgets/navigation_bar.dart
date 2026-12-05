@@ -98,7 +98,10 @@ class _NavigationViewState extends State<NavigationView> {
           ResultsPage(
             onNewMeasurement: () => _onDestinationSelected(_measurements),
           ),
-          HistoryPage(onOpenResult: () => _onDestinationSelected(_results)),
+          HistoryPage(
+            onOpenResult: () => _onDestinationSelected(_results),
+            onNewMeasurement: () => _onDestinationSelected(_measurements),
+          ),
         ],
       ),
     );

@@ -9,7 +9,7 @@ class HistoryPageTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 12.0),
       sliver: SliverToBoxAdapter(child: PageTitle(title: title)),
     );
   }
