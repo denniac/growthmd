@@ -52,6 +52,7 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 | W16 | Physical Android device validation & profile | Done | Verified offline workflow, persistence on restart, PDF share (WhatsApp), profile edit & camera photo on OPPO Reno 11 (ColorOS 16.0.5), and QR scan on Google Pixel 7 Pro (Android 17); `424` tests green. |
 | W17 | Align tests with RESULTADOS redesign | Done | Fixed `CustomScaffold` `GlobalKey`, removed dead `_StatusIndicator`, aligned all 6 suites (`353` green before W4/W6). |
 | W18 | Persistent growth chart tooltip & feature move | Done | Moved growth chart files under `features/measurement/`, pinned tap/drag month readout with `Mes <n>` header, `TapRegion` outside-tap dismissal, and manual `showingIndicators` (`dart format`, `flutter analyze`, `420` tests green). |
+| W19 | App icon & native splash screen | Done | Generated `#196B7C` clinical-teal emblem & `DM Sans` branding assets (`scripts/branding/generate_brand_assets.py`), wired `flutter_launcher_icons` (Android adaptive/monochrome, iOS, Web, macOS, Windows) & `flutter_native_splash` (Android <12/12+, iOS, Web), aligned `GrowthMD` labels (`dart format`, `flutter analyze`, `424` tests, `flutter build apk --debug` green). |
 
 ## Open decisions
 
