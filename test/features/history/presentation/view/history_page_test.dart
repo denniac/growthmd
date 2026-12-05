@@ -124,9 +124,11 @@ Future<void> _pumpHistoryPage(
         ),
       ],
       child: MaterialApp(
-        home: HistoryPage(
-          onOpenResult: onOpenResult,
-          onNewMeasurement: onNewMeasurement,
+        home: Scaffold(
+          body: HistoryPage(
+            onOpenResult: onOpenResult,
+            onNewMeasurement: onNewMeasurement,
+          ),
         ),
       ),
     ),

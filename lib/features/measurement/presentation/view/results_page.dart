@@ -1,4 +1,3 @@
-import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:growthmd/core/ui/widgets/empty_state_sliver.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
@@ -31,16 +30,8 @@ class ResultsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ColoredBox(
-        color: Theme.of(context).colorScheme.primary,
-        child: SafeArea(
-          bottom: false,
-          child: Consumer<MeasurementViewModel>(
-            builder: (context, viewModel, _) => _body(context, viewModel),
-          ),
-        ),
-      ),
+    return Consumer<MeasurementViewModel>(
+      builder: (context, viewModel, _) => _body(context, viewModel),
     );
   }
 
@@ -51,98 +42,90 @@ class ResultsPage extends StatelessWidget {
     // to say so rather than render a blank page. There is no header either: the
     // round has no patient, age or coverage to name yet.
     if (result == null) {
-      return CustomScaffold(
-        body: Consumer<MeasurementViewModel>(
-          builder: (context, viewModel, _) {
-            return CustomScrollView(
-              slivers: [
-                _EmptyResults(
-                  onTapForNewMeasurement: () {
-                    viewModel.startNewMeasurement();
-                    onNewMeasurement?.call();
-                  },
-                ),
-              ],
-            );
-          },
-        ),
+      return CustomScrollView(
+        slivers: [
+          _EmptyResults(
+            onTapForNewMeasurement: () {
+              viewModel.startNewMeasurement();
+              onNewMeasurement?.call();
+            },
+          ),
+        ],
       );
     }
     final cards = GrowthResultPresentation.fromResult(result);
 
-    return CustomScaffold(
-      body: ColoredBox(
-        color: _contentBackground,
-        child: Column(
-          children: [
-            ResultsPatientHeader(
-              header: ResultsPatientHeaderPresentation.fromResult(
-                result: result,
-                patientName: viewModel.patientLabel ?? 'Paciente Anónimo',
-              ),
+    return ColoredBox(
+      color: _contentBackground,
+      child: Column(
+        children: [
+          ResultsPatientHeader(
+            header: ResultsPatientHeaderPresentation.fromResult(
+              result: result,
+              patientName: viewModel.patientLabel ?? 'Paciente Anónimo',
             ),
+          ),
 
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: cards.map((result) {
-                          return Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: GrowthResultCard.gap,
-                            ),
-                            child: GrowthResultCard(result: result),
-                          );
-                        }).toList(),
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.all(16),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: cards.map((result) {
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: GrowthResultCard.gap,
+                          ),
+                          child: GrowthResultCard(result: result),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 360,
+                      child: GrowthChartSection(
+                        result: result,
+                        trajectory: viewModel.trajectory,
                       ),
                     ),
                   ),
+                ),
 
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: SizedBox(
-                        height: 360,
-                        child: GrowthChartSection(
-                          result: result,
-                          trajectory: viewModel.trajectory,
+                SliverPadding(
+                  padding: const EdgeInsets.all(16),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const ZScoreReferenceCard(),
+                        const SizedBox(height: 12),
+                        ShareResultButton(
+                          onPressed: () =>
+                              _openShareSheet(context, viewModel, result),
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        NewMeasurementButton(
+                          onPressed: () {
+                            viewModel.startNewMeasurement();
+                            onNewMeasurement?.call();
+                          },
+                        ),
+                      ],
                     ),
                   ),
-
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const ZScoreReferenceCard(),
-                          const SizedBox(height: 12),
-                          ShareResultButton(
-                            onPressed: () =>
-                                _openShareSheet(context, viewModel, result),
-                          ),
-                          const SizedBox(height: 12),
-                          NewMeasurementButton(
-                            onPressed: () {
-                              viewModel.startNewMeasurement();
-                              onNewMeasurement?.call();
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

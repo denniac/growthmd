@@ -22,7 +22,9 @@ import 'package:growthmd/features/measurement/presentation/view/widgets/patient_
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_sheet.dart';
+import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:growthmd/core/ui/widgets/user_profile_badge.dart';
+import 'package:growthmd/core/ui/widgets/user_profile_drawer.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
 import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
@@ -982,4 +984,47 @@ void main() {
 
     expect(weightFocusNode.hasFocus, isFalse);
   });
+
+  testWidgets(
+    'profile drawer is shared at the shell level and never stays open across tabs',
+    (tester) async {
+      await pumpApp(tester);
+
+      expect(find.byType(CustomScaffold), findsOneWidget);
+      expect(find.byType(UserProfileBadge), findsOneWidget);
+      expect(find.byType(UserProfileDrawer), findsNothing);
+
+      final navBarRect = tester.getRect(find.byType(NavigationBar));
+
+      // Open drawer from MEDIR: it covers the full screen including NavigationBar.
+      await tester.tap(find.byType(UserProfileBadge));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(UserProfileDrawer), findsOneWidget);
+      final drawerRect = tester.getRect(find.byType(UserProfileDrawer));
+      expect(drawerRect.bottom, greaterThanOrEqualTo(navBarRect.bottom));
+
+      // Close drawer and switch to HISTORIAL.
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(UserProfileDrawer), findsNothing);
+
+      await tester.tap(find.text('HISTORIAL'));
+      await tester.pumpAndSettle();
+      expect(find.byType(UserProfileDrawer), findsNothing);
+
+      // Open and close drawer on HISTORIAL, then switch back to MEDIR.
+      await tester.tap(find.byType(UserProfileBadge));
+      await tester.pumpAndSettle();
+      expect(find.byType(UserProfileDrawer), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(UserProfileDrawer), findsNothing);
+
+      await tester.tap(find.text('MEDIR'));
+      await tester.pumpAndSettle();
+      expect(find.byType(UserProfileDrawer), findsNothing);
+    },
+  );
 }

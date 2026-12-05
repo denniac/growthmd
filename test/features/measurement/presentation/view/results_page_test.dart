@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:growthmd/features/measurement/application/result_report.dart';
 import 'package:growthmd/features/measurement/application/result_share_service.dart';
 import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
@@ -70,7 +71,11 @@ Future<void> _pumpPage(
               ResultShareViewModel(_FakePdfGenerator(), _FakeShareChannel()),
         ),
       ],
-      child: MaterialApp(home: ResultsPage(onNewMeasurement: onNewMeasurement)),
+      child: MaterialApp(
+        home: CustomScaffold(
+          body: ResultsPage(onNewMeasurement: onNewMeasurement),
+        ),
+      ),
     ),
   );
 }

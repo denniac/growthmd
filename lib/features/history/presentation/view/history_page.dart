@@ -1,4 +1,3 @@
-import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:growthmd/features/history/presentation/models/measurement_history_row.dart';
 import 'package:growthmd/features/history/presentation/view/widgets/history_empty_state.dart';
 import 'package:growthmd/features/history/presentation/view/widgets/history_no_matches_state.dart';
@@ -69,48 +68,46 @@ class _HistoryPageState extends State<HistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScaffold(
-      body: Consumer<HistoryViewModel>(
-        builder: (context, viewModel, _) {
-          if (viewModel.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    return Consumer<HistoryViewModel>(
+      builder: (context, viewModel, _) {
+        if (viewModel.isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-          if (viewModel.error != null) {
-            return const Center(child: Text('Error cargando el historial'));
-          }
+        if (viewModel.error != null) {
+          return const Center(child: Text('Error cargando el historial'));
+        }
 
-          if (viewModel.rows.isEmpty) {
-            return CustomScrollView(
-              slivers: [
-                HistoryEmptyState(onNewMeasurement: _startNewMeasurement),
-              ],
-            );
-          }
-
-          final visibleRows = viewModel.filteredRows;
-
+        if (viewModel.rows.isEmpty) {
           return CustomScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
-              const HistoryPageTitle(title: 'MEDICIONES RECIENTES'),
-              HistorySearchField(
-                controller: _searchController,
-                hasQuery: viewModel.searchQuery.isNotEmpty,
-                onChanged: viewModel.setSearchQuery,
-                onClear: _clearSearch,
-              ),
-              if (visibleRows.isEmpty)
-                HistoryNoMatchesState(
-                  query: viewModel.searchQuery,
-                  onClearFilter: _clearSearch,
-                )
-              else
-                MeasurementHistoryCardList(rows: visibleRows, onOpen: _open),
+              HistoryEmptyState(onNewMeasurement: _startNewMeasurement),
             ],
           );
-        },
-      ),
+        }
+
+        final visibleRows = viewModel.filteredRows;
+
+        return CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            const HistoryPageTitle(title: 'MEDICIONES RECIENTES'),
+            HistorySearchField(
+              controller: _searchController,
+              hasQuery: viewModel.searchQuery.isNotEmpty,
+              onChanged: viewModel.setSearchQuery,
+              onClear: _clearSearch,
+            ),
+            if (visibleRows.isEmpty)
+              HistoryNoMatchesState(
+                query: viewModel.searchQuery,
+                onClearFilter: _clearSearch,
+              )
+            else
+              MeasurementHistoryCardList(rows: visibleRows, onOpen: _open),
+          ],
+        );
+      },
     );
   }
 }

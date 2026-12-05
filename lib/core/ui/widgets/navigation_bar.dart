@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/features/history/presentation/view/history_page.dart';
 import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
@@ -9,10 +10,11 @@ import 'package:provider/provider.dart';
 
 /// Bottom-navigation shell.
 ///
-/// The three destinations are kept alive in an [IndexedStack] so switching tabs
-/// preserves scroll position, typed input and the loaded consultation list.
-/// The pages share state through the session view models, so this widget only
-/// owns the selected index.
+/// Owns the single shared [CustomScaffold] (app bar, full-screen profile
+/// drawer, and bottom navigation bar). The three destinations are kept alive in
+/// an [IndexedStack] so switching tabs preserves scroll position, typed input
+/// and the loaded consultation list. The pages share state through the session
+/// view models, so this widget only owns the selected index.
 class NavigationView extends StatefulWidget {
   const NavigationView({super.key});
 
@@ -44,7 +46,7 @@ class _NavigationViewState extends State<NavigationView> {
     final activeColor = Theme.of(context).colorScheme.primary;
     const inactiveColor = Color.fromARGB(255, 73, 81, 92);
 
-    return Scaffold(
+    return CustomScaffold(
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           indicatorColor: activeColor.withValues(alpha: 0.14),

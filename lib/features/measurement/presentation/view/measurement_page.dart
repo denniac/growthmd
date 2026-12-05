@@ -1,4 +1,3 @@
-import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_measurements.dart';
@@ -17,14 +16,12 @@ class MeasurementPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScaffold(
-      body: CustomScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          const PatientSelectionLayout(),
-          GrowthMeasurements(onCalculate: () => _onCalculate(context)),
-        ],
-      ),
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        const PatientSelectionLayout(),
+        GrowthMeasurements(onCalculate: () => _onCalculate(context)),
+      ],
     );
   }
 
