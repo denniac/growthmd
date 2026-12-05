@@ -4,14 +4,24 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/core/ui/theme/android_theme.dart';
 import 'package:growthmd/core/ui/widgets/navigation_bar.dart';
+import 'package:growthmd/core/ui/widgets/unfocus_on_tap_outside.dart';
 
 Widget getMainView() {
   if (kIsWeb) {
-    return MaterialApp(home: NavigationView(), theme: material3Theme);
+    return _buildApp();
   }
   if (Platform.isIOS || Platform.isMacOS) {
     // ToDo: return IOS app
-    return MaterialApp(home: NavigationView(), theme: material3Theme);
+    return _buildApp();
   }
-  return MaterialApp(home: NavigationView(), theme: material3Theme);
+  return _buildApp();
+}
+
+MaterialApp _buildApp() {
+  return MaterialApp(
+    home: const NavigationView(),
+    theme: material3Theme,
+    builder: (_, child) =>
+        UnfocusOnTapOutside(child: child ?? const SizedBox.shrink()),
+  );
 }

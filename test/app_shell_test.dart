@@ -18,6 +18,7 @@ import 'package:growthmd/features/measurement/presentation/view/measurement_page
 import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_card.dart';
+import 'package:growthmd/features/measurement/presentation/view/widgets/patient_create_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
 import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_sheet.dart';
@@ -852,6 +853,133 @@ void main() {
 
     expect(find.byType(EditProfileSheet), findsNothing);
     expect(getIt<ProfileViewModel>().profile.fullName, 'Camila Torres');
+    expect(getIt<ProfileViewModel>().profile.subtitle, 'Pediatría');
     expect(find.text('CT'), findsWidgets);
+  });
+
+  testWidgets('tapping outside an input on MEDIR unfocuses it', (tester) async {
+    await pumpApp(tester);
+
+    final weightField = find.widgetWithText(TextField, '0.0');
+    await tester.tap(weightField);
+    await tester.pump();
+    expect(tester.widget<TextField>(weightField).focusNode!.hasFocus, isTrue);
+
+    await tester.tap(find.text('MEDICIONES'));
+    await tester.pump();
+    expect(tester.widget<TextField>(weightField).focusNode!.hasFocus, isFalse);
+
+    final scrollView = tester.widget<CustomScrollView>(
+      find.descendant(
+        of: find.byType(MeasurementPage),
+        matching: find.byType(CustomScrollView),
+      ),
+    );
+    expect(
+      scrollView.keyboardDismissBehavior,
+      ScrollViewKeyboardDismissBehavior.onDrag,
+    );
+  });
+
+  testWidgets(
+    'patient autocomplete selects an option and unfocuses on selection or tap outside',
+    (tester) async {
+      await pumpApp(tester);
+
+      final patientField = find.widgetWithText(TextField, 'Buscar Paciente...');
+      await tester.enterText(patientField, 'Ana');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ana Ruiz'), findsOneWidget);
+      await tester.tap(find.text('Ana Ruiz'));
+      await tester.pumpAndSettle();
+
+      expect(getIt<MeasurementViewModel>().patient, _patient);
+      expect(
+        tester.widget<TextField>(patientField).focusNode!.hasFocus,
+        isFalse,
+      );
+
+      await tester.enterText(patientField, 'Ana');
+      await tester.pumpAndSettle();
+      expect(find.text('Ana Ruiz'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(patientField).focusNode!.hasFocus,
+        isTrue,
+      );
+
+      await tester.tap(find.text('NOMBRE DEL PACIENTE'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(patientField).focusNode!.hasFocus,
+        isFalse,
+      );
+      expect(find.text('Ana Ruiz'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'button tap opens PatientCreateSheet on first tap and tapping outside inside sheet unfocuses',
+    (tester) async {
+      await pumpApp(tester);
+
+      final weightField = find.widgetWithText(TextField, '0.0');
+      await tester.tap(weightField);
+      await tester.pump();
+      expect(tester.widget<TextField>(weightField).focusNode!.hasFocus, isTrue);
+
+      await tester.tap(find.text('Nuevo paciente'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PatientCreateSheet), findsOneWidget);
+      expect(
+        tester.widget<TextField>(weightField).focusNode!.hasFocus,
+        isFalse,
+      );
+
+      final nuipField = find.descendant(
+        of: find.byType(PatientCreateSheet),
+        matching: find.byKey(const Key('patient_nuip_field')),
+      );
+      await tester.tap(nuipField);
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus?.hasFocus, isTrue);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PatientCreateSheet),
+          matching: find.text('Nuevo paciente'),
+        ),
+      );
+      await tester.pump();
+      expect(
+        FocusManager.instance.primaryFocus,
+        isNot(
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: nuipField,
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .focusNode,
+        ),
+      );
+    },
+  );
+
+  testWidgets('switching tabs clears focus from active inputs', (tester) async {
+    await pumpApp(tester);
+
+    final weightField = find.widgetWithText(TextField, '0.0');
+    final weightFocusNode = tester.widget<TextField>(weightField).focusNode!;
+    await tester.tap(weightField);
+    await tester.pump();
+    expect(weightFocusNode.hasFocus, isTrue);
+
+    await tester.tap(find.text('HISTORIAL'));
+    await tester.pumpAndSettle();
+
+    expect(weightFocusNode.hasFocus, isFalse);
   });
 }

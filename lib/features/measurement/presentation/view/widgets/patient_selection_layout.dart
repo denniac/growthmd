@@ -148,6 +148,7 @@ class _PatientSelectionLayoutState extends State<PatientSelectionLayout> {
                             context.read<MeasurementViewModel>().selectPatient(
                               SelectedPatientByInstance(patient),
                             );
+                            _patientFocusNode.unfocus();
                           },
                         ),
                       ),

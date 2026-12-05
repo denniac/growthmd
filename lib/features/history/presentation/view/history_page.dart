@@ -91,6 +91,7 @@ class _HistoryPageState extends State<HistoryPage> {
           final visibleRows = viewModel.filteredRows;
 
           return CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
               const HistoryPageTitle(title: 'MEDICIONES RECIENTES'),
               HistorySearchField(

@@ -19,6 +19,7 @@ class MeasurementPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomScaffold(
       body: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
           const PatientSelectionLayout(),
           GrowthMeasurements(onCalculate: () => _onCalculate(context)),

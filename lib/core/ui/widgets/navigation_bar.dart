@@ -28,6 +28,8 @@ class _NavigationViewState extends State<NavigationView> {
   int _currentPageIndex = _measurements;
 
   void _onDestinationSelected(int index) {
+    FocusManager.instance.primaryFocus?.unfocus();
+
     // The history is read from the store, so a round saved since the last visit
     // has to be picked up when the tab is opened again.
     if (index == _history) {
