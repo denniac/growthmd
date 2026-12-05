@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/application/result_report.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/presentation/models/report_qr_codec.dart';
+import 'package:growthmd/domain/models/result_report.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/ui/results/models/report_qr_codec.dart';
 
 void main() {
   group('ReportQrCodec', () {

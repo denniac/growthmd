@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/ui/widgets/page_title.dart';
+import 'package:growthmd/ui/core/widgets/page_title.dart';
 
 class HistoryPageTitle extends StatelessWidget {
   final String title;

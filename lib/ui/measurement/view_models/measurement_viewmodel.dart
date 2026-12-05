@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/features/measurement/application/exceptions.dart';
-import 'package:growthmd/features/measurement/application/measurement_repository.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/patient/application/patient_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/utils/app_logger.dart';
+import 'package:growthmd/domain/exceptions/measurement_exceptions.dart';
+import 'package:growthmd/domain/repositories/measurement_repository.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurement_record.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/domain/repositories/patient_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// Which measurement input a validation failure points at, so the view can
 /// move focus to the offending field.

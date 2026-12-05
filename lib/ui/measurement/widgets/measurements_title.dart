@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/ui/theme/android_theme.dart';
+import 'package:growthmd/ui/core/themes/app_theme.dart';
 
 class MeasurementsTitle extends StatelessWidget {
   const MeasurementsTitle({super.key, required this.text});

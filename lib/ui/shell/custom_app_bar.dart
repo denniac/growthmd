@@ -1,4 +1,4 @@
-import 'package:growthmd/core/ui/widgets/user_profile_badge.dart';
+import 'package:growthmd/ui/shell/user_profile_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {

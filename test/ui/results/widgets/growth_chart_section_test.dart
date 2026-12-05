@@ -1,21 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/application/exceptions.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-import 'package:growthmd/features/measurement/presentation/view/growth_chart_section.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_card.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_indicator_selector.dart';
+import 'package:growthmd/domain/exceptions/measurement_exceptions.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/calculators/growth_curve_calculator.dart';
+import 'package:growthmd/domain/models/growth_chart_data.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/domain/models/patient.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart_section.dart';
+import 'package:growthmd/ui/results/view_models/growth_chart_viewmodel.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_card.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_indicator_selector.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../support/fake_who_standard_repository.dart';
+import '../../../support/fake_who_standard_repository.dart';
 
 final _profile = PatientProfile(
   sex: Sex.female,

@@ -1,10 +1,10 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurement_record.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// Serializes a [MeasurementRecord] for the local store.
 ///

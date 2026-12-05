@@ -1,17 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart'
-    as chart;
-import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
-import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
-import 'package:growthmd/features/measurement/application/exceptions.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-import 'package:growthmd/features/measurement/presentation/models/growth_chart_data_builder.dart';
+import 'package:growthmd/domain/models/growth_chart_data.dart' as chart;
+import 'package:growthmd/data/services/who_standard_json_data_source.dart';
+import 'package:growthmd/data/repositories/who_standard_repository_impl.dart';
+import 'package:growthmd/domain/exceptions/measurement_exceptions.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/calculators/growth_curve_calculator.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/domain/repositories/who_standard_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
+import 'package:growthmd/ui/results/models/growth_chart_data_builder.dart';
 
 /// These tests deliberately use the real adapters and the real `rootBundle`
 /// instead of fakes.

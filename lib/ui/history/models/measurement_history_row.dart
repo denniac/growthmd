@@ -1,8 +1,8 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
+import 'package:growthmd/domain/models/measurement_record.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient.dart';
+import 'package:growthmd/ui/core/formatters/patient_age_formatter.dart';
 import 'package:intl/intl.dart';
 
 /// One saved measurement round, flattened for the history list.

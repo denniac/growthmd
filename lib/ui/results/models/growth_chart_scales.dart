@@ -1,4 +1,4 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart';
+import 'package:growthmd/domain/models/growth_chart_data.dart';
 
 /// How often the value axis of each indicator is labelled.
 ///

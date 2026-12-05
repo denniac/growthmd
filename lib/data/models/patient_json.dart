@@ -1,4 +1,4 @@
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// Maps a [Patient] to and from the JSON the local store keeps.
 ///

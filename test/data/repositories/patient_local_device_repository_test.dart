@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/data/repositories/patient_local_device_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
-import '../../../support/fake_local_store.dart';
+import '../../support/fake_local_store.dart';
 
 void main() {
   group('PatientLocalDeviceRepository', () {

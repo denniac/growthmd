@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
-import 'package:growthmd/features/measurement/presentation/models/z_score_reference_band.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
+import 'package:growthmd/ui/results/models/z_score_reference_band.dart';
 
 void main() {
   group('ZScoreReferenceBand.all', () {

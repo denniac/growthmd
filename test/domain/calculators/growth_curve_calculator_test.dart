@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/application/exceptions.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/lms_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/percentile_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/age.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/who_lms.dart';
-import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/exceptions/measurement_exceptions.dart';
+import 'package:growthmd/domain/calculators/growth_curve_calculator.dart';
+import 'package:growthmd/domain/calculators/lms_calculator.dart';
+import 'package:growthmd/domain/calculators/percentile_calculator.dart';
+import 'package:growthmd/domain/models/age.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/who_lms.dart';
+import 'package:growthmd/domain/repositories/who_standard_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// A WHO table served month by month, so a curve can be asserted exactly and
 /// the end of the coverage can be exercised without the bundled asset.

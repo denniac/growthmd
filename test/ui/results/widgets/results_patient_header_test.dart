@@ -1,8 +1,8 @@
-import 'package:growthmd/core/ui/theme/android_theme.dart';
-import 'package:growthmd/core/ui/widgets/custom_app_bar.dart';
-import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
-import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
+import 'package:growthmd/ui/core/themes/app_theme.dart';
+import 'package:growthmd/ui/shell/custom_app_bar.dart';
+import 'package:growthmd/ui/shell/custom_scaffold.dart';
+import 'package:growthmd/ui/results/models/results_patient_header_presentation.dart';
+import 'package:growthmd/ui/results/widgets/results_patient_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

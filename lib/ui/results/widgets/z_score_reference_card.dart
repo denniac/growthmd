@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/measurement/presentation/models/z_score_reference_band.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
+import 'package:growthmd/ui/core/themes/growth_status_visuals.dart';
+import 'package:growthmd/ui/results/models/z_score_reference_band.dart';
 
 /// The static reading key of the WHO z-score bands, printed under the chart.
 ///

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/domain/entities/age.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/age.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 void main() {
   final measurementDate = DateTime(2026, 3, 1);

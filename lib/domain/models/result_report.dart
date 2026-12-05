@@ -1,5 +1,5 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
 
 /// Immutable, formatted snapshot of a measurement round for read-only export
 /// (PDF and offline QR summary).

@@ -1,12 +1,14 @@
+import 'package:growthmd/config/dependencies.dart';
+import 'package:growthmd/ui/core/themes/app_theme.dart';
+import 'package:growthmd/ui/core/widgets/unfocus_on_tap_outside.dart';
+import 'package:growthmd/ui/history/view_models/history_viewmodel.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
+import 'package:growthmd/ui/measurement/view_models/patient_viewmodel.dart';
+import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
+import 'package:growthmd/ui/results/view_models/growth_chart_viewmodel.dart';
+import 'package:growthmd/ui/results/view_models/result_share_viewmodel.dart';
+import 'package:growthmd/ui/shell/navigation_view.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/di/injection.dart';
-import 'package:growthmd/core/ui/theme/theme_factory.dart';
-import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
-import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
-import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -30,7 +32,12 @@ class MainApp extends StatelessWidget {
           create: (_) => getIt<ProfileViewModel>()..loadProfile(),
         ),
       ],
-      child: getMainView(),
+      child: MaterialApp(
+        home: const NavigationView(),
+        theme: material3Theme,
+        builder: (_, child) =>
+            UnfocusOnTapOutside(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

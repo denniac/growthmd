@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
-import 'package:growthmd/features/profile/application/profile_repository.dart';
-import 'package:growthmd/features/profile/domain/professional_profile.dart';
-import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
+import 'package:growthmd/data/services/profile_photo_picker.dart';
+import 'package:growthmd/domain/repositories/profile_repository.dart';
+import 'package:growthmd/domain/models/professional_profile.dart';
+import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
 
 class _FakeProfileRepository implements ProfileRepository {
   ProfessionalProfile stored = ProfessionalProfile.empty;

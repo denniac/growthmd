@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/core/ui/theme/color_shades.dart';
+import 'package:growthmd/ui/core/themes/color_shades.dart';
 
 double _lightnessOf(Color color) => HSLColor.fromColor(color).lightness;
 

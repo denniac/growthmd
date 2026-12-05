@@ -1,18 +1,18 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/application/exceptions.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/lms_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/percentile_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/exceptions/measurement_exceptions.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/calculators/lms_calculator.dart';
+import 'package:growthmd/domain/calculators/percentile_calculator.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
-import '../../../../support/fake_who_standard_repository.dart';
+import '../../support/fake_who_standard_repository.dart';
 
 const _lms = LMSCalculator();
 const _percentiles = PercentileCalculator();

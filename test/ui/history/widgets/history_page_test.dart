@@ -1,23 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/history/presentation/view/history_page.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/measurement_history_card.dart';
-import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
-import 'package:growthmd/features/measurement/application/measurement_repository.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/new_measurement_button.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/features/patient/application/patient_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/ui/history/widgets/history_page.dart';
+import 'package:growthmd/ui/history/widgets/measurement_history_card.dart';
+import 'package:growthmd/ui/history/view_models/history_viewmodel.dart';
+import 'package:growthmd/domain/repositories/measurement_repository.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurement_record.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/ui/core/widgets/new_measurement_button.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
+import 'package:growthmd/domain/repositories/patient_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../support/fake_who_standard_repository.dart';
+import '../../../support/fake_who_standard_repository.dart';
 
 final _ana = Patient(
   id: 1000000001,

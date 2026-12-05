@@ -1,4 +1,4 @@
-import 'package:growthmd/features/profile/domain/professional_profile.dart';
+import 'package:growthmd/domain/models/professional_profile.dart';
 
 /// Persistence contract for the professional's local profile settings.
 abstract interface class ProfileRepository {

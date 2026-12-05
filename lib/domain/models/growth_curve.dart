@@ -1,5 +1,5 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// The WHO percentile bands read at one position along an indicator axis.
 ///

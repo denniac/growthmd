@@ -1,4 +1,4 @@
-import 'package:growthmd/features/patient/domain/person.dart';
+import 'package:growthmd/domain/models/person.dart';
 
 enum Sex { male, female }
 

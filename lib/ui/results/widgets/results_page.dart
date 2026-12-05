@@ -1,20 +1,20 @@
-import 'package:growthmd/core/ui/widgets/empty_state_sliver.dart';
+import 'package:growthmd/ui/core/widgets/empty_state_sliver.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
-import 'package:growthmd/features/measurement/presentation/models/result_report_mapper.dart';
-import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
-import 'package:growthmd/features/measurement/presentation/view/growth_chart_section.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/new_measurement_button.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_button.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_sheet.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/z_score_reference_card.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
-import 'package:growthmd/features/profile/domain/professional_profile.dart';
-import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/ui/results/models/growth_result_presentation.dart';
+import 'package:growthmd/ui/results/models/result_report_mapper.dart';
+import 'package:growthmd/ui/results/models/results_patient_header_presentation.dart';
+import 'package:growthmd/ui/results/widgets/growth_result_card.dart';
+import 'package:growthmd/ui/results/widgets/results_patient_header.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart_section.dart';
+import 'package:growthmd/ui/core/widgets/new_measurement_button.dart';
+import 'package:growthmd/ui/results/widgets/share_result_button.dart';
+import 'package:growthmd/ui/results/widgets/share_result_sheet.dart';
+import 'package:growthmd/ui/results/widgets/z_score_reference_card.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
+import 'package:growthmd/ui/results/view_models/result_share_viewmodel.dart';
+import 'package:growthmd/domain/models/professional_profile.dart';
+import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class ResultsPage extends StatelessWidget {

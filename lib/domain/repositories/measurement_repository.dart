@@ -1,6 +1,6 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurement_record.dart';
+import 'package:growthmd/domain/models/measurements.dart';
 
 /// Write and read access to the measurement rounds kept on the device.
 ///

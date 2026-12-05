@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:growthmd/core/storage/local_store.dart';
-import 'package:growthmd/features/measurement/adapter/models/measurement_record_json.dart';
-import 'package:growthmd/features/measurement/application/exceptions.dart';
-import 'package:growthmd/features/measurement/application/measurement_repository.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurement_record.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/data/services/local_store.dart';
+import 'package:growthmd/data/models/measurement_record_json.dart';
+import 'package:growthmd/domain/exceptions/measurement_exceptions.dart';
+import 'package:growthmd/domain/repositories/measurement_repository.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurement_record.dart';
+import 'package:growthmd/domain/models/measurements.dart';
 
 /// The saved measurement rounds, kept on the device as one JSON document.
 ///

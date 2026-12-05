@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/core/storage/local_store.dart';
-import 'package:growthmd/features/profile/application/profile_repository.dart';
-import 'package:growthmd/features/profile/domain/professional_profile.dart';
+import 'package:growthmd/utils/app_logger.dart';
+import 'package:growthmd/data/services/local_store.dart';
+import 'package:growthmd/domain/repositories/profile_repository.dart';
+import 'package:growthmd/domain/models/professional_profile.dart';
 
 /// Persists the professional's local profile in [LocalStore].
 class ProfileLocalDeviceRepository implements ProfileRepository {

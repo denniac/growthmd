@@ -1,13 +1,13 @@
-import 'package:growthmd/features/measurement/domain/calculators/bmi_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/lms_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/percentile_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/calculators/bmi_calculator.dart';
+import 'package:growthmd/domain/calculators/lms_calculator.dart';
+import 'package:growthmd/domain/calculators/percentile_calculator.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/domain/repositories/who_standard_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// Turns a validated [Measurements] plus the child's [PatientProfile] into WHO
 /// z-scores and percentiles.

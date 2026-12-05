@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_measurements.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/patient_profile_sheet.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/patient_selection_layout.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/ui/measurement/widgets/growth_measurements.dart';
+import 'package:growthmd/ui/measurement/widgets/patient_profile_sheet.dart';
+import 'package:growthmd/ui/measurement/widgets/patient_selection_layout.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
+import 'package:growthmd/ui/measurement/view_models/patient_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class MeasurementPage extends StatelessWidget {

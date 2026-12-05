@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
+import 'package:growthmd/ui/core/themes/growth_status_visuals.dart';
 
 /// The state of a saved round, in the same palette the result cards use.
 ///

@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/ui/theme/android_theme.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/calculate_button.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_card.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_input.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/measurements_title.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/ui/core/themes/app_theme.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/ui/measurement/widgets/calculate_button.dart';
+import 'package:growthmd/ui/measurement/widgets/measurement_card.dart';
+import 'package:growthmd/ui/measurement/widgets/measurement_input.dart';
+import 'package:growthmd/ui/measurement/widgets/measurements_title.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class GrowthMeasurements extends StatefulWidget {

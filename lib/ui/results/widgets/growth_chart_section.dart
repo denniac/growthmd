@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_card.dart';
-import 'package:growthmd/features/measurement/presentation/models/growth_chart_scales.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_theme.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/ui/results/view_models/growth_chart_viewmodel.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_card.dart';
+import 'package:growthmd/ui/results/models/growth_chart_scales.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_theme.dart';
 import 'package:provider/provider.dart';
 
 /// The WHO growth chart of the round on screen.

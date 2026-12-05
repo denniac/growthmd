@@ -4,15 +4,15 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
-import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/lms_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/percentile_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/data/services/who_standard_json_data_source.dart';
+import 'package:growthmd/data/repositories/who_standard_repository_impl.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/calculators/lms_calculator.dart';
+import 'package:growthmd/domain/calculators/percentile_calculator.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// WHO Child Growth Standards validation suite (W6, PRD NFR-009 / AC-010).
 ///

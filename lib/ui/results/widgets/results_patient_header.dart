@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/ui/widgets/custom_app_bar.dart';
-import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
+import 'package:growthmd/ui/shell/custom_app_bar.dart';
+import 'package:growthmd/ui/results/models/results_patient_header_presentation.dart';
 
 class ResultsPatientHeader extends StatelessWidget {
   const ResultsPatientHeader({super.key, required this.header});

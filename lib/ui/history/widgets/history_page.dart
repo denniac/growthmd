@@ -1,11 +1,11 @@
-import 'package:growthmd/features/history/presentation/models/measurement_history_row.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/history_empty_state.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/history_no_matches_state.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/history_page_title.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/history_search_field.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/measurement_history_card_list.dart';
-import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
+import 'package:growthmd/ui/history/models/measurement_history_row.dart';
+import 'package:growthmd/ui/history/widgets/history_empty_state.dart';
+import 'package:growthmd/ui/history/widgets/history_no_matches_state.dart';
+import 'package:growthmd/ui/history/widgets/history_page_title.dart';
+import 'package:growthmd/ui/history/widgets/history_search_field.dart';
+import 'package:growthmd/ui/history/widgets/measurement_history_card_list.dart';
+import 'package:growthmd/ui/history/view_models/history_viewmodel.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 

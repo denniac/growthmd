@@ -1,10 +1,10 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
-import '../../domain/entities/who_lms.dart';
-import '../../domain/repositories/who_standard_repository.dart';
-import '../datasources/who_standard_data_source.dart';
-import '../models/who_lms_model.dart';
+import 'package:growthmd/domain/models/who_lms.dart';
+import 'package:growthmd/domain/repositories/who_standard_repository.dart';
+import 'package:growthmd/data/services/who_standard_data_source.dart';
+import 'package:growthmd/data/models/who_lms_model.dart';
 
 final class WhoStandardRepositoryImpl implements WhoStandardRepository {
   const WhoStandardRepositoryImpl(this._dataSource);

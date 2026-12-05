@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/adapter/share/device_result_share_channel.dart';
-import 'package:growthmd/features/measurement/application/result_share_service.dart';
+import 'package:growthmd/data/services/device_result_share_channel.dart';
+import 'package:growthmd/data/services/result_share_service.dart';
 import 'package:share_plus/share_plus.dart';
 
 void main() {

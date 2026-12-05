@@ -1,4 +1,4 @@
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 abstract interface class PatientRepository {
   Future<Patient> getPatient(int id);

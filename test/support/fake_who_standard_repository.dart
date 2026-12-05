@@ -1,8 +1,8 @@
-import 'package:growthmd/features/measurement/application/exceptions.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/who_lms.dart';
-import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/exceptions/measurement_exceptions.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/who_lms.dart';
+import 'package:growthmd/domain/repositories/who_standard_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// Serves a fixed median per indicator so a calculation can be asserted
 /// exactly, without depending on the bundled asset.

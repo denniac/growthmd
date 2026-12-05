@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:growthmd/domain/models/patient.dart';
+import 'package:growthmd/ui/measurement/view_models/patient_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 // ToDo: add a debounce for onValueChange()

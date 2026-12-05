@@ -1,6 +1,6 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/who_lms.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/who_lms.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// Read access to the bundled WHO child growth standards.
 ///

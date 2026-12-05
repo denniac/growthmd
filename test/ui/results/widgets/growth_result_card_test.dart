@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/core/ui/theme/android_theme.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/measurement_status_badge.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
-import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
+import 'package:growthmd/ui/core/themes/app_theme.dart';
+import 'package:growthmd/ui/core/widgets/measurement_status_badge.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
+import 'package:growthmd/ui/results/models/growth_result_presentation.dart';
+import 'package:growthmd/ui/core/themes/growth_status_visuals.dart';
+import 'package:growthmd/ui/results/widgets/growth_result_card.dart';
 
-import '../../../../../support/real_fonts.dart';
+import '../../../support/real_fonts.dart';
 
 const _normal = Color(0xFF08A850);
 const _watch = Color(0xFFE28A00);

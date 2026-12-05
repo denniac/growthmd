@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/ui/widgets/sex_icon.dart';
-import 'package:growthmd/features/history/presentation/models/measurement_history_row.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/consultation_card_details.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/measurement_status_badge.dart';
+import 'package:growthmd/ui/core/widgets/measurement_status_badge.dart';
+import 'package:growthmd/ui/core/widgets/sex_icon.dart';
+import 'package:growthmd/ui/history/models/measurement_history_row.dart';
+import 'package:growthmd/ui/history/widgets/measurement_history_card_details.dart';
 
 /// One saved round in the history list, tappable to open its result.
 class MeasurementHistoryCard extends StatelessWidget {
@@ -38,9 +38,9 @@ class MeasurementHistoryCard extends StatelessWidget {
             children: [
               SexIcon(sex: row.sex),
               const SizedBox(width: 16.0),
-              ConsultationCardDetails(
-                pacientName: row.patientName,
-                consultationDate: row.dateLabel,
+              MeasurementHistoryCardDetails(
+                patientName: row.patientName,
+                dateLabel: row.dateLabel,
                 age: row.ageLabel,
                 weight: row.summary,
               ),

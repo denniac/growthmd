@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/control_button.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/measurement_input.dart';
+import 'package:growthmd/ui/measurement/widgets/control_button.dart';
+import 'package:growthmd/ui/measurement/widgets/measurement_input.dart';
 
 class MeasurementCard extends StatelessWidget {
   const MeasurementCard({

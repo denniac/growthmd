@@ -1,4 +1,4 @@
-import 'package:growthmd/core/storage/local_store.dart';
+import 'package:growthmd/data/services/local_store.dart';
 
 /// An in-memory [LocalStore] that keeps whatever the repositories write.
 ///

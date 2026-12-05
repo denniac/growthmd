@@ -1,4 +1,4 @@
-import 'package:growthmd/core/storage/local_store.dart';
+import 'package:growthmd/data/services/local_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// [LocalStore] backed by `shared_preferences`.

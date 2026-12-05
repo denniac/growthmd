@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/patient_create_sheet.dart';
+import 'package:growthmd/ui/measurement/widgets/patient_create_sheet.dart';
 
 void main() {
   testWidgets('requires a numeric NUIP when registering a patient', (

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/new_measurement_button.dart';
+import 'package:growthmd/ui/core/widgets/new_measurement_button.dart';
 
 Future<void> _pumpButton(WidgetTester tester, VoidCallback onPressed) async {
   await tester.pumpWidget(

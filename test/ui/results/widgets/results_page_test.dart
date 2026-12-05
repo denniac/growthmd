@@ -2,22 +2,22 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
-import 'package:growthmd/features/measurement/application/result_report.dart';
-import 'package:growthmd/features/measurement/application/result_share_service.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
-import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_result_card.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/results_patient_header.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/share_result_sheet.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/ui/shell/custom_scaffold.dart';
+import 'package:growthmd/domain/models/result_report.dart';
+import 'package:growthmd/data/services/result_share_service.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/calculators/growth_curve_calculator.dart';
+import 'package:growthmd/ui/results/widgets/results_page.dart';
+import 'package:growthmd/ui/results/widgets/growth_result_card.dart';
+import 'package:growthmd/ui/results/widgets/results_patient_header.dart';
+import 'package:growthmd/ui/results/widgets/share_result_sheet.dart';
+import 'package:growthmd/ui/results/view_models/growth_chart_viewmodel.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
+import 'package:growthmd/ui/results/view_models/result_share_viewmodel.dart';
+import 'package:growthmd/domain/models/patient.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../support/fake_who_standard_repository.dart';
+import '../../../support/fake_who_standard_repository.dart';
 
 class _FakePdfGenerator implements ResultPdfGenerator {
   @override

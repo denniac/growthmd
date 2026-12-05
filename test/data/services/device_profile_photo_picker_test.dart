@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/profile/adapter/device_profile_photo_picker.dart';
-import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
+import 'package:growthmd/data/services/device_profile_photo_picker.dart';
+import 'package:growthmd/data/services/profile_photo_picker.dart';
 import 'package:image_picker/image_picker.dart';
 
 void main() {

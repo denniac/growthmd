@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/history/presentation/models/measurement_history_row.dart';
-import 'package:growthmd/features/history/presentation/view/widgets/measurement_history_card.dart';
+import 'package:growthmd/ui/history/models/measurement_history_row.dart';
+import 'package:growthmd/ui/history/widgets/measurement_history_card.dart';
 
 class MeasurementHistoryCardList extends StatelessWidget {
   const MeasurementHistoryCardList({

@@ -1,6 +1,6 @@
-import 'package:growthmd/features/measurement/application/result_report.dart';
-import 'package:growthmd/features/measurement/application/result_share_service.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
+import 'package:growthmd/domain/models/result_report.dart';
+import 'package:growthmd/data/services/result_share_service.dart';
+import 'package:growthmd/ui/results/view_models/result_share_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';

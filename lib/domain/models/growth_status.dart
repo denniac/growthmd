@@ -1,4 +1,4 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
 
 /// How a computed metric reads against the WHO / Res. 2465 clinical bands.
 enum GrowthStatus {

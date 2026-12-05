@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart' show DateUtils;
-import 'package:growthmd/core/storage/local_store.dart';
-import 'package:growthmd/features/patient/adapter/models/patient_json.dart';
-import 'package:growthmd/features/patient/application/exceptions.dart';
-import 'package:growthmd/features/patient/application/patient_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/data/services/local_store.dart';
+import 'package:growthmd/data/models/patient_json.dart';
+import 'package:growthmd/domain/exceptions/patient_exceptions.dart';
+import 'package:growthmd/domain/repositories/patient_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// The patient roster, kept on the device.
 class PatientLocalDeviceRepository implements PatientRepository {

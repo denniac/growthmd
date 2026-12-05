@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 class SexIcon extends StatelessWidget {
   final Sex sex;

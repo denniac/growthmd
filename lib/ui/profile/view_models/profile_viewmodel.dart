@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
-import 'package:growthmd/features/profile/application/profile_repository.dart';
-import 'package:growthmd/features/profile/domain/professional_profile.dart';
+import 'package:growthmd/utils/app_logger.dart';
+import 'package:growthmd/data/services/profile_photo_picker.dart';
+import 'package:growthmd/domain/repositories/profile_repository.dart';
+import 'package:growthmd/domain/models/professional_profile.dart';
 
 /// Holds and persists the pediatric professional's local profile and avatar.
 class ProfileViewModel extends ChangeNotifier {

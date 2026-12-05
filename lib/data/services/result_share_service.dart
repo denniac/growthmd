@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:growthmd/features/measurement/application/result_report.dart';
+import 'package:growthmd/domain/models/result_report.dart';
 
 /// Builds a read-only PDF binary from a formatted [ResultReport].
 abstract interface class ResultPdfGenerator {

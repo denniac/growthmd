@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:growthmd/features/measurement/application/result_report.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/domain/models/result_report.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
+import 'package:growthmd/domain/models/measurements.dart';
 
 /// Compact, zero-backend URL codec for read-only QR sharing of a [ResultReport].
 ///

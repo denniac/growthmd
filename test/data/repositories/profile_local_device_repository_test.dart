@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/profile/adapter/profile_local_device_repository.dart';
-import 'package:growthmd/features/profile/domain/professional_profile.dart';
+import 'package:growthmd/data/repositories/profile_local_device_repository.dart';
+import 'package:growthmd/domain/models/professional_profile.dart';
 
-import '../../../support/fake_local_store.dart';
+import '../../support/fake_local_store.dart';
 
 void main() {
   group('ProfileLocalDeviceRepository', () {

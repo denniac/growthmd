@@ -1,5 +1,5 @@
-import 'package:growthmd/core/ui/widgets/empty_state_sliver.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/new_measurement_button.dart';
+import 'package:growthmd/ui/core/widgets/empty_state_sliver.dart';
+import 'package:growthmd/ui/core/widgets/new_measurement_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Empty state for the history tab when no measurements have been saved yet.

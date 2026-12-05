@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/patient_autocomplete.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/patient_create_sheet.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:growthmd/utils/app_logger.dart';
+import 'package:growthmd/ui/measurement/widgets/patient_autocomplete.dart';
+import 'package:growthmd/ui/measurement/widgets/patient_create_sheet.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
+import 'package:growthmd/domain/models/patient.dart';
+import 'package:growthmd/ui/measurement/view_models/patient_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class PatientSelectionLayout extends StatefulWidget {

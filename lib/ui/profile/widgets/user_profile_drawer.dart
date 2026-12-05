@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:growthmd/features/profile/domain/professional_profile.dart';
+import 'package:growthmd/domain/models/professional_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UserProfileDrawer extends StatelessWidget {

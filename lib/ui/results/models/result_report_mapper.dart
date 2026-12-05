@@ -1,14 +1,14 @@
-import 'package:growthmd/features/measurement/application/result_report.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
-import 'package:growthmd/features/measurement/presentation/models/growth_result_presentation.dart';
-import 'package:growthmd/features/measurement/presentation/models/report_qr_codec.dart';
-import 'package:growthmd/features/measurement/presentation/models/results_patient_header_presentation.dart';
-import 'package:growthmd/features/measurement/presentation/models/z_score_reference_band.dart';
+import 'package:growthmd/domain/models/result_report.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
+import 'package:growthmd/domain/models/measurements.dart';
+import 'package:growthmd/ui/results/models/growth_result_presentation.dart';
+import 'package:growthmd/ui/results/models/report_qr_codec.dart';
+import 'package:growthmd/ui/results/models/results_patient_header_presentation.dart';
+import 'package:growthmd/ui/results/models/z_score_reference_band.dart';
 
 /// Builds a [ResultReport] from a calculated or reopened measurement round.
 ///

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/domain/calculators/bmi_calculator.dart';
+import 'package:growthmd/domain/calculators/bmi_calculator.dart';
 
 void main() {
   const calculator = BMICalculator();

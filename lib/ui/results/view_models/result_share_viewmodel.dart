@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/features/measurement/application/result_report.dart';
-import 'package:growthmd/features/measurement/application/result_share_service.dart';
+import 'package:growthmd/utils/app_logger.dart';
+import 'package:growthmd/domain/models/result_report.dart';
+import 'package:growthmd/data/services/result_share_service.dart';
 
 /// Coordinates offline PDF generation and device sharing for a [ResultReport].
 class ResultShareViewModel extends ChangeNotifier {

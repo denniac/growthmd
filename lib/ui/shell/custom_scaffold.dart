@@ -1,11 +1,11 @@
-import 'package:growthmd/core/ui/widgets/custom_app_bar.dart';
-import 'package:growthmd/core/ui/widgets/user_profile_drawer.dart';
-import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
-import 'package:growthmd/features/profile/domain/professional_profile.dart';
-import 'package:growthmd/features/profile/presentation/view/widgets/about_growthmd_sheet.dart';
-import 'package:growthmd/features/profile/presentation/view/widgets/edit_profile_sheet.dart';
-import 'package:growthmd/features/profile/presentation/view/widgets/profile_photo_action_sheet.dart';
-import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
+import 'package:growthmd/ui/shell/custom_app_bar.dart';
+import 'package:growthmd/ui/profile/widgets/user_profile_drawer.dart';
+import 'package:growthmd/data/services/profile_photo_picker.dart';
+import 'package:growthmd/domain/models/professional_profile.dart';
+import 'package:growthmd/ui/profile/widgets/about_growthmd_sheet.dart';
+import 'package:growthmd/ui/profile/widgets/edit_profile_sheet.dart';
+import 'package:growthmd/ui/profile/widgets/profile_photo_action_sheet.dart';
+import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 

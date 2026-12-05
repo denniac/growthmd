@@ -1,5 +1,5 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/measurements.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/measurements.dart';
 
 /// One measurement round as it was saved on the device.
 ///

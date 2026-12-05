@@ -56,6 +56,7 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 | W20 | History name filter & empty state | Done | Added accent-, case-, and whitespace-insensitive patient name filter (`HistoryViewModel`, `HistorySearchField`, `HistoryNoMatchesState`) plus upgraded `HistoryEmptyState` with `Icons.history_outlined` and `NewMeasurementButton` wired back to `MEDIR` (`dart format`, `flutter analyze`, `434` tests green). |
 | W21 | Tap-outside unfocus & scroll keyboard dismiss | Done | Added `UnfocusOnTapOutside` (`EditableTextTapOutsideIntent`) via `MaterialApp.builder`, `ScrollViewKeyboardDismissBehavior.onDrag` on form scroll views, and unfocus on autocomplete selection and tab switches (`dart format`, `flutter analyze`, `443` tests green). |
 | W22 | Single shell `CustomScaffold` & profile drawer | Done | Hoisted `CustomScaffold` (shared `CustomAppBar`, `UserProfileDrawer`, and `NavigationBar`) to `NavigationView` and removed nested `Scaffold` wrappers from `MeasurementPage`, `ResultsPage`, and `HistoryPage` (`dart format`, `flutter analyze`, `444` tests green). |
+| W23 | Flutter Compass hybrid scaffolding refactor | Done | Reorganized `lib/` & `test/` to Flutter's hybrid Compass layout (`config/`, `data/`, `domain/`, `ui/`, `utils/`), extracted shared `GrowthStatusVisuals` and `patient_age_formatter`, broke circular/inverted dependencies, and deleted 14 dead legacy files (`dart format`, `flutter analyze`, `444` tests green). |
 
 ## Open decisions
 

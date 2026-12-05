@@ -1,5 +1,5 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
 
 /// Every WHO indicator computed for one measurement round.
 ///

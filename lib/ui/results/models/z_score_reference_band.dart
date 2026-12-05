@@ -1,4 +1,4 @@
-import 'package:growthmd/features/measurement/domain/entities/growth_status.dart';
+import 'package:growthmd/domain/models/growth_status.dart';
 
 /// One row of the static z-score reference the results legend prints.
 ///

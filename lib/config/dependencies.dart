@@ -1,31 +1,29 @@
 import 'package:get_it/get_it.dart';
-import 'package:growthmd/core/storage/local_store.dart';
-import 'package:growthmd/core/storage/shared_preferences_local_store.dart';
-import 'package:growthmd/features/consultation/adapter/consultation_mocked_repository.dart';
-import 'package:growthmd/features/consultation/application/consultation_repository.dart';
-import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
-import 'package:growthmd/features/measurement/adapter/datasources/who_standard_data_source.dart';
-import 'package:growthmd/features/measurement/adapter/datasources/who_standard_json_data_source.dart';
-import 'package:growthmd/features/measurement/adapter/pdf/who_result_pdf_generator.dart';
-import 'package:growthmd/features/measurement/adapter/repositories/measurement_local_device_repository.dart';
-import 'package:growthmd/features/measurement/adapter/repositories/who_standard_repository_impl.dart';
-import 'package:growthmd/features/measurement/adapter/share/device_result_share_channel.dart';
-import 'package:growthmd/features/measurement/application/measurement_repository.dart';
-import 'package:growthmd/features/measurement/application/result_share_service.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_calculator.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
-import 'package:growthmd/features/measurement/domain/repositories/who_standard_repository.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/growth_chart_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/measurement_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
-import 'package:growthmd/features/patient/adapter/patient_local_device_repository.dart';
-import 'package:growthmd/features/patient/application/patient_repository.dart';
-import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
-import 'package:growthmd/features/profile/adapter/device_profile_photo_picker.dart';
-import 'package:growthmd/features/profile/adapter/profile_local_device_repository.dart';
-import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
-import 'package:growthmd/features/profile/application/profile_repository.dart';
-import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
+import 'package:growthmd/data/repositories/measurement_local_device_repository.dart';
+import 'package:growthmd/data/repositories/patient_local_device_repository.dart';
+import 'package:growthmd/data/repositories/profile_local_device_repository.dart';
+import 'package:growthmd/data/repositories/who_standard_repository_impl.dart';
+import 'package:growthmd/data/services/device_profile_photo_picker.dart';
+import 'package:growthmd/data/services/device_result_share_channel.dart';
+import 'package:growthmd/data/services/local_store.dart';
+import 'package:growthmd/data/services/profile_photo_picker.dart';
+import 'package:growthmd/data/services/result_share_service.dart';
+import 'package:growthmd/data/services/shared_preferences_local_store.dart';
+import 'package:growthmd/data/services/who_result_pdf_generator.dart';
+import 'package:growthmd/data/services/who_standard_data_source.dart';
+import 'package:growthmd/data/services/who_standard_json_data_source.dart';
+import 'package:growthmd/domain/calculators/growth_calculator.dart';
+import 'package:growthmd/domain/calculators/growth_curve_calculator.dart';
+import 'package:growthmd/domain/repositories/measurement_repository.dart';
+import 'package:growthmd/domain/repositories/patient_repository.dart';
+import 'package:growthmd/domain/repositories/profile_repository.dart';
+import 'package:growthmd/domain/repositories/who_standard_repository.dart';
+import 'package:growthmd/ui/history/view_models/history_viewmodel.dart';
+import 'package:growthmd/ui/measurement/view_models/measurement_viewmodel.dart';
+import 'package:growthmd/ui/measurement/view_models/patient_viewmodel.dart';
+import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
+import 'package:growthmd/ui/results/view_models/growth_chart_viewmodel.dart';
+import 'package:growthmd/ui/results/view_models/result_share_viewmodel.dart';
 
 final getIt = GetIt.instance;
 
@@ -42,11 +40,6 @@ void configureDependencies() {
   );
   getIt.registerLazySingleton<MeasurementRepository>(
     () => MeasurementLocalDeviceRepository(store: getIt<LocalStore>()),
-  );
-  getIt.registerLazySingleton<ConsultationRepository>(
-    () => ConsultationMockedRepository(
-      patientRepository: getIt<PatientRepository>(),
-    ),
   );
   getIt.registerLazySingleton<WhoStandardDataSource>(
     () => WhoStandardJsonDataSource(),

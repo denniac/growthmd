@@ -1,16 +1,16 @@
+import 'package:growthmd/ui/core/themes/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/core/ui/theme/android_theme.dart';
 
-class ConsultationCardDetails extends StatelessWidget {
-  final String pacientName;
-  final String consultationDate;
+class MeasurementHistoryCardDetails extends StatelessWidget {
+  final String patientName;
+  final String dateLabel;
   final String age;
   final String weight;
 
-  const ConsultationCardDetails({
+  const MeasurementHistoryCardDetails({
     super.key,
-    required this.pacientName,
-    required this.consultationDate,
+    required this.patientName,
+    required this.dateLabel,
     required this.age,
     required this.weight,
   });
@@ -23,7 +23,7 @@ class ConsultationCardDetails extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            pacientName,
+            patientName,
             style: const TextStyle(
               fontSize: 14.0,
               fontWeight: FontWeight.bold,
@@ -32,7 +32,7 @@ class ConsultationCardDetails extends StatelessWidget {
           ),
           const SizedBox(height: 4.0),
           Text(
-            '$age · $consultationDate',
+            '$age · $dateLabel',
             style: const TextStyle(
               fontSize: 11.0,
               color: Color.fromRGBO(100, 116, 139, 1),

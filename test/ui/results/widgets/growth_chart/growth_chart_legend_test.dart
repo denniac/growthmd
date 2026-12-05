@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_legend.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_series.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_legend.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_series.dart';
 
 Future<void> pumpLegend(WidgetTester tester) async {
   await tester.pumpWidget(

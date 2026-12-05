@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/application/result_report.dart';
-import 'package:growthmd/features/measurement/application/result_share_service.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/domain/entities/patient_profile.dart';
-import 'package:growthmd/features/measurement/presentation/models/result_report_mapper.dart';
-import 'package:growthmd/features/measurement/presentation/viewmodel/result_share_viewmodel.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/domain/models/result_report.dart';
+import 'package:growthmd/data/services/result_share_service.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/domain/models/patient_profile.dart';
+import 'package:growthmd/ui/results/models/result_report_mapper.dart';
+import 'package:growthmd/ui/results/view_models/result_share_viewmodel.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 class _FakePdfGenerator implements ResultPdfGenerator {
   _FakePdfGenerator({this.onGenerate});

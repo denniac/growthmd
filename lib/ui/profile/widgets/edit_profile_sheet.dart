@@ -1,4 +1,4 @@
-import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
+import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 

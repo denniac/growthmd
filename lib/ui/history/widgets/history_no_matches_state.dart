@@ -1,4 +1,4 @@
-import 'package:growthmd/core/ui/widgets/empty_state_sliver.dart';
+import 'package:growthmd/ui/core/widgets/empty_state_sliver.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Feedback state shown when the history has records but none match the query.

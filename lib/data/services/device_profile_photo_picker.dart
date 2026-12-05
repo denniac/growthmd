@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
+import 'package:growthmd/utils/app_logger.dart';
+import 'package:growthmd/data/services/profile_photo_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 

@@ -1,15 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart'
-    as chart;
-import 'package:growthmd/features/measurement/application/exceptions.dart';
-import 'package:growthmd/features/measurement/domain/calculators/growth_curve_calculator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_indicator.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_point.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_result.dart';
-import 'package:growthmd/features/measurement/presentation/models/growth_chart_data_builder.dart';
+import 'package:growthmd/utils/app_logger.dart';
+import 'package:growthmd/domain/models/growth_chart_data.dart' as chart;
+import 'package:growthmd/domain/exceptions/measurement_exceptions.dart';
+import 'package:growthmd/domain/calculators/growth_curve_calculator.dart';
+import 'package:growthmd/domain/models/growth_indicator.dart';
+import 'package:growthmd/domain/models/growth_point.dart';
+import 'package:growthmd/domain/models/growth_result.dart';
+import 'package:growthmd/ui/results/models/growth_chart_data_builder.dart';
 
 /// Which WHO indicator each charted curve is read from.
 ///

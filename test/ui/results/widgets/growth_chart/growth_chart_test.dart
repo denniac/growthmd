@@ -2,13 +2,12 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart'
-    as chart;
-import 'package:growthmd/features/measurement/domain/entities/growth_curve.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart.dart';
-import 'package:growthmd/features/measurement/presentation/models/growth_chart_data_builder.dart';
-import 'package:growthmd/features/measurement/presentation/models/growth_chart_scales.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_series.dart';
+import 'package:growthmd/domain/models/growth_chart_data.dart' as chart;
+import 'package:growthmd/domain/models/growth_curve.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart.dart';
+import 'package:growthmd/ui/results/models/growth_chart_data_builder.dart';
+import 'package:growthmd/ui/results/models/growth_chart_scales.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_series.dart';
 
 /// A two-year weight curve, the shape the WHO tables have for every child.
 List<GrowthCurveRow> _weightCurve({int months = 25}) => [

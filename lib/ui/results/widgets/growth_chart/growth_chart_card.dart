@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_indicator_selector.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_legend.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_theme.dart';
+import 'package:growthmd/domain/models/growth_chart_data.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_indicator_selector.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_legend.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_theme.dart';
 
 /// The frame of the growth chart: header, indicator selector, legend and the
 /// chart area itself.

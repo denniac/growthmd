@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
+import 'package:growthmd/ui/shell/custom_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/history/presentation/view/history_page.dart';
-import 'package:growthmd/features/history/presentation/viewmodel/history_viewmodel.dart';
-import 'package:growthmd/features/measurement/presentation/view/measurement_page.dart';
-import 'package:growthmd/features/measurement/presentation/view/results_page.dart';
+import 'package:growthmd/ui/history/widgets/history_page.dart';
+import 'package:growthmd/ui/history/view_models/history_viewmodel.dart';
+import 'package:growthmd/ui/measurement/widgets/measurement_page.dart';
+import 'package:growthmd/ui/results/widgets/results_page.dart';
 import 'package:provider/provider.dart';
 
 /// Bottom-navigation shell.

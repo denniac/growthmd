@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/features/patient/application/patient_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
-import 'package:growthmd/features/patient/presentation/viewmodel/patient_viewmodel.dart';
+import 'package:growthmd/domain/repositories/patient_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
+import 'package:growthmd/ui/measurement/view_models/patient_viewmodel.dart';
 
 Patient _patient(int id, String name, {Sex sex = Sex.female}) => Patient(
   id: id,

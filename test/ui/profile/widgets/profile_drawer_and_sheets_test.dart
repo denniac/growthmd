@@ -1,17 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:growthmd/core/ui/widgets/custom_scaffold.dart';
-import 'package:growthmd/core/ui/widgets/user_profile_badge.dart';
-import 'package:growthmd/core/ui/widgets/user_profile_drawer.dart';
-import 'package:growthmd/features/profile/adapter/profile_local_device_repository.dart';
-import 'package:growthmd/features/profile/application/profile_photo_picker.dart';
-import 'package:growthmd/features/profile/presentation/view/widgets/about_growthmd_sheet.dart';
-import 'package:growthmd/features/profile/presentation/view/widgets/edit_profile_sheet.dart';
-import 'package:growthmd/features/profile/presentation/view/widgets/profile_photo_action_sheet.dart';
-import 'package:growthmd/features/profile/presentation/viewmodel/profile_viewmodel.dart';
+import 'package:growthmd/ui/shell/custom_scaffold.dart';
+import 'package:growthmd/ui/shell/user_profile_badge.dart';
+import 'package:growthmd/ui/profile/widgets/user_profile_drawer.dart';
+import 'package:growthmd/data/repositories/profile_local_device_repository.dart';
+import 'package:growthmd/data/services/profile_photo_picker.dart';
+import 'package:growthmd/ui/profile/widgets/about_growthmd_sheet.dart';
+import 'package:growthmd/ui/profile/widgets/edit_profile_sheet.dart';
+import 'package:growthmd/ui/profile/widgets/profile_photo_action_sheet.dart';
+import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../support/fake_local_store.dart';
+import '../../../support/fake_local_store.dart';
 
 class _FakePhotoPicker implements ProfilePhotoPicker {
   _FakePhotoPicker({this.pickedFilePath});

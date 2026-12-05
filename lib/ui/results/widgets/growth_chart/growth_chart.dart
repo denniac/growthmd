@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:growthmd/features/measurement/domain/entities/growth_chart_data.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_series.dart';
-import 'package:growthmd/features/measurement/presentation/view/widgets/growth_chart/growth_chart_theme.dart';
+import 'package:growthmd/domain/models/growth_chart_data.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_series.dart';
+import 'package:growthmd/ui/results/widgets/growth_chart/growth_chart_theme.dart';
 
 List<FlSpot> _toFlSpots(List<GrowthPoint> points) {
   return points.map((point) => FlSpot(point.ageMonths, point.value)).toList();

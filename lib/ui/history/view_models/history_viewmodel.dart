@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:growthmd/core/logging/app_logger.dart';
-import 'package:growthmd/features/history/presentation/models/measurement_history_row.dart';
-import 'package:growthmd/features/measurement/application/measurement_repository.dart';
-import 'package:growthmd/features/patient/application/patient_repository.dart';
-import 'package:growthmd/features/patient/domain/patient.dart';
+import 'package:growthmd/utils/app_logger.dart';
+import 'package:growthmd/ui/history/models/measurement_history_row.dart';
+import 'package:growthmd/domain/repositories/measurement_repository.dart';
+import 'package:growthmd/domain/repositories/patient_repository.dart';
+import 'package:growthmd/domain/models/patient.dart';
 
 /// The saved measurement rounds, newest first.
 ///
