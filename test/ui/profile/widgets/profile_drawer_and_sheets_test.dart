@@ -6,6 +6,7 @@ import 'package:growthmd/data/repositories/profile_local_device_repository.dart'
 import 'package:growthmd/data/services/profile_photo_picker.dart';
 import 'package:growthmd/ui/profile/widgets/about_growthmd_sheet.dart';
 import 'package:growthmd/ui/profile/widgets/edit_profile_sheet.dart';
+import 'package:growthmd/ui/profile/widgets/privacy_policy_sheet.dart';
 import 'package:growthmd/ui/profile/widgets/profile_photo_action_sheet.dart';
 import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,6 +72,13 @@ void main() {
         expect(find.text('Editar perfil'), findsOneWidget);
         expect(find.text('Actualizar foto de perfil'), findsOneWidget);
         expect(find.text('Información de GrowthMD'), findsOneWidget);
+        expect(find.text('Privacidad y uso de datos'), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text('Privacidad y uso de datos')).dy,
+          greaterThan(
+            tester.getTopLeft(find.text('Información de GrowthMD')).dy,
+          ),
+        );
 
         expect(find.text('Nombre del usuario'), findsNothing);
         expect(find.text('usuario@email.com'), findsNothing);
@@ -99,7 +107,7 @@ void main() {
             .where((material) => material.shape is RoundedRectangleBorder)
             .toList();
 
-        expect(cardMaterials, hasLength(4));
+        expect(cardMaterials, hasLength(5));
         for (final card in cardMaterials) {
           final shape = card.shape! as RoundedRectangleBorder;
           expect(shape.borderRadius, BorderRadius.circular(16));
@@ -223,6 +231,48 @@ void main() {
           find.textContaining('Organización Mundial de la Salud'),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'Privacidad y uso de datos opens offline privacy policy sheet',
+      (tester) async {
+        final viewModel = ProfileViewModel(
+          ProfileLocalDeviceRepository(store: FakeLocalStore()),
+          _FakePhotoPicker(),
+        );
+        await viewModel.loadProfile();
+
+        await _pumpScaffold(tester, viewModel);
+        await _openDrawer(tester);
+
+        await tester.tap(find.text('Privacidad y uso de datos'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PrivacyPolicySheet), findsOneWidget);
+        expect(
+          find.text('Modo offline · Almacenamiento local en tu dispositivo'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Denilson Anachury'), findsOneWidget);
+        expect(
+          find.textContaining('denilson.anachury@gmail.com'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('https://denniac.github.io/growthmd/privacy/'),
+          findsOneWidget,
+        );
+
+        final closeButton = find.descendant(
+          of: find.byType(PrivacyPolicySheet),
+          matching: find.text('Cerrar'),
+        );
+        await tester.ensureVisible(closeButton);
+        await tester.tap(closeButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PrivacyPolicySheet), findsNothing);
       },
     );
   });

@@ -707,6 +707,14 @@
             'Privacidad y solo lectura: toda la información clínica viaja codificada en el código QR y se procesa únicamente en este navegador; ningún servidor recibe los datos del paciente.'
           )
         );
+        var privacyLinkWrap = el('div', '');
+        var privacyLink = el('a', '', 'Política de privacidad y uso de datos');
+        privacyLink.href = './privacy/';
+        privacyLink.style.color = 'var(--primary)';
+        privacyLink.style.fontWeight = '600';
+        privacyLink.style.textDecoration = 'none';
+        privacyLinkWrap.appendChild(privacyLink);
+        footer.appendChild(privacyLinkWrap);
         root.appendChild(footer);
       }
 

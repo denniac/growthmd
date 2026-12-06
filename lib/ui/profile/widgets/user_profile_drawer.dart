@@ -11,6 +11,7 @@ class UserProfileDrawer extends StatelessWidget {
     this.onAvatarPressed,
     this.onEditProfilePressed,
     this.onAboutPressed,
+    this.onPrivacyPressed,
   });
 
   final ProfessionalProfile profile;
@@ -19,6 +20,7 @@ class UserProfileDrawer extends StatelessWidget {
   final VoidCallback? onAvatarPressed;
   final VoidCallback? onEditProfilePressed;
   final VoidCallback? onAboutPressed;
+  final VoidCallback? onPrivacyPressed;
 
   static const Color _drawerBackground = Color(0xFFEEF2F7);
   static const Color _cardBorder = Color(0xFFE1E7EC);
@@ -86,6 +88,12 @@ class UserProfileDrawer extends StatelessWidget {
                     icon: Icons.info_outline,
                     label: 'Información de GrowthMD',
                     onPressed: onAboutPressed,
+                  ),
+                  const SizedBox(height: 12),
+                  _DrawerItem(
+                    icon: Icons.privacy_tip_outlined,
+                    label: 'Privacidad y uso de datos',
+                    onPressed: onPrivacyPressed,
                   ),
                 ],
               ),

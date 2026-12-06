@@ -1,5 +1,5 @@
-const CACHE_NAME = 'growthmd-viewer-v1';
-const ASSETS = ['./', './index.html'];
+const CACHE_NAME = 'growthmd-viewer-v2';
+const ASSETS = ['./', './index.html', './privacy/'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -24,7 +24,7 @@ Hybrid layered layout following Flutter's official App Architecture guide (Compa
 - `lib/ui/` — UI layer grouped by screen/feature:
   - `lib/ui/core/` — shared UI only: `themes/` (`app_theme.dart`, `color_shades.dart` with `lighten`/`darken`, `growth_status_visuals.dart`), `formatters/` (`patient_age_formatter.dart`), `widgets/` (`EmptyStateSliver`, `PageTitle`, `SexIcon`, `UnfocusOnTapOutside`, `MeasurementStatusBadge`, `NewMeasurementButton`). May import `domain/` and `utils/`, never `ui/shell/` or UI features.
   - `lib/ui/shell/` — bottom-navigation shell (`NavigationView`, `CustomScaffold`, `CustomAppBar`, `UserProfileBadge`).
-  - `lib/ui/{measurement,results,history,profile}/` — feature UI modules with `view_models/`, `models/` (presentation mappers where needed), and `widgets/`. `lib/ui/profile/` holds the local professional profile UI (`ProfileViewModel`, `UserProfileDrawer`, `EditProfileSheet`, `ProfilePhotoActionSheet`, `AboutGrowthMdSheet`) wired into `CustomScaffold` and shared PDF/QR reports.
+  - `lib/ui/{measurement,results,history,profile}/` — feature UI modules with `view_models/`, `models/` (presentation mappers where needed), and `widgets/`. `lib/ui/profile/` holds the local professional profile UI (`ProfileViewModel`, `UserProfileDrawer`, `EditProfileSheet`, `ProfilePhotoActionSheet`, `AboutGrowthMdSheet`, `PrivacyPolicySheet`) wired into `CustomScaffold` and shared PDF/QR reports.
 
 ### State and dependency injection
 

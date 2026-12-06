@@ -4,6 +4,7 @@ import 'package:growthmd/data/services/profile_photo_picker.dart';
 import 'package:growthmd/domain/models/professional_profile.dart';
 import 'package:growthmd/ui/profile/widgets/about_growthmd_sheet.dart';
 import 'package:growthmd/ui/profile/widgets/edit_profile_sheet.dart';
+import 'package:growthmd/ui/profile/widgets/privacy_policy_sheet.dart';
 import 'package:growthmd/ui/profile/widgets/profile_photo_action_sheet.dart';
 import 'package:growthmd/ui/profile/view_models/profile_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -129,6 +130,21 @@ class _CustomScaffoldState extends State<CustomScaffold> {
     );
   }
 
+  Future<void> _openPrivacy(BuildContext context) async {
+    Navigator.of(context).pop();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: const Duration(milliseconds: 500),
+        reverseDuration: const Duration(milliseconds: 250),
+      ),
+      builder: (_) => const PrivacyPolicySheet(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final profile =
@@ -149,6 +165,7 @@ class _CustomScaffoldState extends State<CustomScaffold> {
         onAvatarPressed: () => _openPhotoActions(context, profile),
         onEditProfilePressed: () => _openEditProfile(context, profile),
         onAboutPressed: () => _openAbout(context),
+        onPrivacyPressed: () => _openPrivacy(context),
       ),
       body: widget.body,
       floatingActionButton: widget.floatingActionButton,

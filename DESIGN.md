@@ -169,7 +169,7 @@ Reuse these instead of composing new ones from scratch.
   `UserProfileDrawer` as its end drawer, driven by `ProfileViewModel` (local
   professional name, specialty/email, and optional local avatar photo, with
   initials fallback in `UserProfileBadge` and wired `EditProfileSheet`,
-  `ProfilePhotoActionSheet`, and `AboutGrowthMdSheet`). `UserProfileDrawer`
+  `ProfilePhotoActionSheet`, `AboutGrowthMdSheet`, and `PrivacyPolicySheet`). `UserProfileDrawer`
   uses `#EEF2F7` background and standalone `16`px-radius white `#E1E7EC`
   cards separated by `12`px gaps with no dividers; unwired post-MVP entries are
   omitted.
