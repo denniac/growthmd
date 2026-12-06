@@ -61,7 +61,7 @@ The offline core of the flow — patient → measurement → WHO calculation (al
 | Production calculation: `GrowthCalculator` computes all 9 WHO indicators (`weightForLength`/`weightForHeight` via posture, `±0.7 cm` WHO adjustment, exact-day lookup, `SD23` tails) | `lib/features/measurement/domain/calculators/growth_calculator.dart` |
 | Pure calculators & entities: `LMSCalculator` (`SD23`), `PercentileCalculator`, `BMICalculator`, `GrowthVelocityCalculator`, `Age` (UTC calendar days), `GrowthStatus` (WHO / Res. 2465 per-indicator cutoffs) | `lib/features/measurement/domain/` |
 | Measurement capture: weight, length/height, posture (`Acostado`/`De pie` auto-suggested by age), head circumference, and collapsible advanced section (arm circumference, triceps/subscapular skinfolds) | `GrowthMeasurements`, `MeasurementViewModel` |
-| Patient creation (name, NUIP, birth date, sex) persisted on the device, empty roster on a new install | `PatientLocalDeviceRepository` over `LocalStore` (`shared_preferences`) |
+| Patient creation (name, birth date, sex) persisted on the device, empty roster on a new install | `PatientLocalDeviceRepository` over `LocalStore` (`shared_preferences`) |
 | Age derived from the birth date only; the profile sheet never defaults the sex | `PatientProfileSheet`, `PatientProfile.fromBirthDate` |
 | Results: one card per indicator with value, percentile, z-score and status; the 0–5 year coverage stated in the app bar | `ResultsPage`, `GrowthResultCard`, `CustomAppBar` |
 | WHO reference curves (P3/P15/P50/P85/P97) with the child's trajectory | `GrowthCurveCalculator`, `fl_chart` |
@@ -148,7 +148,7 @@ WHO data and licensing (`assets/data/WHO_ATTRIBUTION.md`, C-004); Google Play / 
 
 | ID | Requirement | Traces to |
 | --- | --- | --- |
-| FR-001 | The app can create a patient with name, NUIP, birth date, and sex (`male`/`female`). | PR-008, RN-003 |
+| FR-001 | The app can create a patient with name, birth date, and sex (`male`/`female`). | PR-008, RN-003 |
 | FR-002 | The app can list and open existing patients. | PR-005, BRD §2.3.6 |
 | FR-003 | Every measurement and result is bound to exactly one patient. | RN-003 |
 
@@ -302,7 +302,7 @@ The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscripti
 
 | ID | Criterion (Given / When / Then) | Covers |
 | --- | --- | --- |
-| AC-001 | Given a new consultation, When the professional creates a patient with name, NUIP, birth date, and sex, Then the patient is persisted and selectable. | FR-001 |
+| AC-001 | Given a new consultation, When the professional creates a patient with name, birth date, and sex, Then the patient is persisted and selectable. | FR-001 |
 | AC-002 | Given a selected patient, When valid measurements are entered, Then they are accepted and bound to that patient. | FR-004, FR-005, FR-003 |
 | AC-003 | Given a patient and a complete measurement set, When calculations run, Then percentile and z-score are produced on-device for each applicable WHO indicator. | FR-009, FR-011, US-002 |
 | AC-004 | Given a measurement at a non-integer age, When calculated, Then LMS values are linearly interpolated from the bracketing WHO rows rather than snapped to the nearest row. | FR-009, §9.1 |
@@ -333,7 +333,7 @@ These are implementation considerations, **not** product requirements. They refl
 
 - **OQ-1 — `S` interpolation space (Resolved).** Eliminated for age-based calculations by migrating to the official WHO Expanded daily tables (`0–1856` days). Sub-`0.1 cm` length/height queries use linear interpolation between adjacent `0.1 cm` rows.
 - **OQ-2 — Commercial validation of §10.** The Basic/Advanced metric split is now defined but is a commercial proposal; the owner must validate it before plan gating is built.
-- **OQ-3 — PDF visual/content design (Resolved).** Resolved as a 1-page A4 report aligned with `DESIGN.md` (teal `#196B7C` header with embedded patient/NUIP card, recorded measurements + posture note, indicators table in clinical order with value, percentile, z-score, status badge and per-indicator WHO 2006 reference, 5-band Z-score key, and WHO attribution + read-only offline footer). The QR encodes a plain-text Spanish clinical summary readable offline by any phone camera without an account.
+- **OQ-3 — PDF visual/content design (Resolved).** Resolved as a 1-page A4 report aligned with `DESIGN.md` (teal `#196B7C` header with embedded patient card, recorded measurements + posture note, indicators table in clinical order with value, percentile, z-score, status badge and per-indicator WHO 2006 reference, 5-band Z-score key, and WHO attribution + read-only offline footer). The QR encodes a plain-text Spanish clinical summary readable offline by any phone camera without an account.
 - **OQ-4 — Validation tolerance (Resolved, subject to future tightening).** Agreed at `±0.01` SD (z-score) and `±0.1` percentile points against the official WHO Expanded z-score tables (`who_anthro_validation_test.dart`). Revisit in a future audit to evaluate whether that tolerance gap can be tightened further.
 - **OQ-5 — Backup and sync infrastructure.** BRD (§7) leaves backup/sync infrastructure open; not needed for the offline MVP.
 - **OQ-6 — Commercial success indicators.** BRD (§7) defers final commercial success metrics; not needed for the MVP.

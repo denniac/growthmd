@@ -77,7 +77,6 @@ class WhoResultPdfGenerator implements ResultPdfGenerator {
 
   pw.Widget _buildHeader(ResultReport report, WhoPdfFonts fonts) {
     final demographicParts = <String>[
-      if (report.nuip case final nuip?) 'NUIP $nuip',
       report.sexLabel,
       'Nac: ${report.birthDateLabel}',
       'Edad: ${report.ageLabel} (${report.ageDays} días)',

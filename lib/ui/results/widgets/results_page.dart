@@ -146,7 +146,6 @@ class ResultsPage extends StatelessWidget {
       result: result,
       measurements: viewModel.measurements,
       patientName: viewModel.patientLabel ?? 'Paciente Anónimo',
-      patientNuip: viewModel.patient?.nuip,
       professionalName: professional?.fullName,
       professionalSubtitle: professional?.subtitle,
     );

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/domain/models/result_report.dart';
@@ -50,7 +51,6 @@ void main() {
 
         final url = ReportQrCodec.encode(
           patientName: 'María José Ñáñez',
-          nuip: '1098765432',
           sexLabel: 'Femenino',
           birthDateLabel: '01/07/2024',
           measurementDateLabel: '01/01/2025 09:05',
@@ -77,8 +77,14 @@ void main() {
 
         final decoded = ReportQrCodec.decode(url);
         expect(decoded.patientName, 'María José Ñáñez');
-        expect(decoded.nuip, '1098765432');
         expect(decoded.sexCode, 'F');
+
+        final compressedBytes = base64Url.decode(base64Url.normalize(token));
+        final rawJson = utf8.decode(
+          ZLibCodec(raw: true).decode(compressedBytes),
+        );
+        final payloadMap = jsonDecode(rawJson) as Map<String, Object?>;
+        expect(payloadMap.containsKey('id'), isFalse);
         expect(decoded.birthDateLabel, '01/07/2024');
         expect(decoded.measurementDateLabel, '01/01/2025 09:05');
         expect(decoded.ageLabel, '6 meses');
@@ -127,7 +133,6 @@ void main() {
 
       final noSlash = ReportQrCodec.encode(
         patientName: 'Lucas',
-        nuip: null,
         sexLabel: 'Masculino',
         birthDateLabel: '01/01/2024',
         measurementDateLabel: '01/01/2025 10:00',
@@ -145,16 +150,16 @@ void main() {
       expect(noSlash, startsWith('https://example.com/viewer/#z1.'));
       final decoded = ReportQrCodec.decode(noSlash);
       expect(decoded.sexCode, 'M');
-      expect(decoded.nuip, isNull);
       expect(decoded.postureCode, isNull);
       expect(decoded.postureAdjustmentCode, isNull);
       expect(decoded.recordedMeasurements, isEmpty);
       expect(decoded.professionalName, isNull);
     });
 
-    test('decodes v1 uncompressed fragment', () {
+    test('decodes v1 uncompressed fragment including legacy id field', () {
       final json = jsonEncode({
         'p': 'Sofía',
+        'id': '1098765432',
         's': 'F',
         'b': '01/01/2024',
         'd': '01/07/2024 08:00',

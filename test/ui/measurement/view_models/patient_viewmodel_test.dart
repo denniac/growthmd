@@ -37,7 +37,6 @@ class _FakePatientRepository implements PatientRepository {
   @override
   Future<Patient> createPatient({
     required String fullName,
-    required String nuip,
     required DateTime birthDate,
     required Sex sex,
   }) async {
@@ -46,7 +45,6 @@ class _FakePatientRepository implements PatientRepository {
     final patient = Patient(
       id: 1000000000 + creates,
       fullName: fullName,
-      nuip: nuip,
       birthDate: birthDate,
       sex: sex,
     );
@@ -147,13 +145,11 @@ void main() {
 
       final created = await viewModel.createPatient(
         fullName: 'Diego Soto',
-        nuip: '0012345678',
         birthDate: DateTime.utc(2024, 8, 10),
         sex: Sex.male,
       );
 
       expect(created.fullName, 'Diego Soto');
-      expect(created.nuip, '0012345678');
       expect(created.sex, Sex.male);
       expect(viewModel.patients, [_ana, created]);
       expect(repository.creates, 1);
@@ -182,19 +178,6 @@ void main() {
 
     test('matches on an id fragment', () {
       expect(viewModel.search('1000000002'), [_bruno]);
-    });
-
-    test('matches on a NUIP fragment', () async {
-      final repository = _FakePatientRepository();
-      final repositoryViewModel = PatientViewModel(repository);
-      await repositoryViewModel.createPatient(
-        fullName: 'Diego Soto',
-        nuip: '0012345678',
-        birthDate: DateTime.utc(2024, 8, 10),
-        sex: Sex.male,
-      );
-
-      expect(repositoryViewModel.search('12345').single.nuip, '0012345678');
     });
 
     test('returns nothing when there is no match', () {

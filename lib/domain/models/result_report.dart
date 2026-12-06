@@ -9,7 +9,6 @@ import 'package:growthmd/domain/models/growth_status.dart';
 final class ResultReport {
   const ResultReport({
     required this.patientName,
-    required this.nuip,
     required this.sexLabel,
     required this.birthDateLabel,
     required this.measurementDateLabel,
@@ -29,7 +28,6 @@ final class ResultReport {
   });
 
   final String patientName;
-  final String? nuip;
   final String sexLabel;
   final String birthDateLabel;
   final String measurementDateLabel;

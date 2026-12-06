@@ -38,19 +38,13 @@ class PatientLocalDeviceRepository implements PatientRepository {
   @override
   Future<Patient> createPatient({
     required String fullName,
-    required String nuip,
     required DateTime birthDate,
     required Sex sex,
   }) async {
     final name = fullName.trim();
-    final normalizedNuip = nuip.trim();
 
     if (name.isEmpty) {
       throw ArgumentError.value(fullName, 'fullName', 'The name is required.');
-    }
-
-    if (normalizedNuip.isEmpty) {
-      throw ArgumentError.value(nuip, 'nuip', 'The NUIP is required.');
     }
 
     final birth = DateUtils.dateOnly(birthDate);
@@ -68,7 +62,6 @@ class PatientLocalDeviceRepository implements PatientRepository {
     final patient = Patient(
       id: _nextId(patients),
       fullName: name,
-      nuip: normalizedNuip,
       birthDate: birth,
       sex: sex,
     );

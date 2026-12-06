@@ -14,7 +14,7 @@ and keep detail only for in-progress or blocked items. A row is `Done` only when
 
 The offline pediatric core works end to end for **all 9 MVP WHO indicators**
 against the official WHO Expanded daily tables (`0–1856` days; `0.1 cm`
-length/height): patient registration with NUIP, birth date and sex (W2/W7),
+length/height): patient registration with name, birth date and sex (W2/W7/W24),
 age-suggested posture (`Acostado`/`De pie`) with `±0.7 cm` WHO adjustment plus
 collapsible optional MUAC/skinfolds (W5), exact-day scoring with `SD23` tails
 (`|z| > 3`) validated within `±0.01` SD / `±0.1` percentile (W1/W4/W6/W11),
@@ -28,7 +28,7 @@ Open next steps: release preparation (`applicationId` + Play Store signing) and
 future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance. All MVP
 acceptance criteria are complete and verified on physical Android (**OPPO Reno 11 /
 ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
-`dart format lib test`, `flutter analyze` and `flutter test` (`444` tests) are green.
+`dart format lib test`, `flutter analyze` and `flutter test` (`443` tests) are green.
 
 ## Work items
 
@@ -40,7 +40,7 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 | W4 | Daily WHO Expanded tables, interpolation & `SD23` | Done | WHO Expanded daily (`0–1856` days) & `0.1 cm` tables, binary-search exact/interpolated lookup, UTC calendar-day `Age`, and `SD23` tail restriction (`|z| > 3`). |
 | W5 | Remaining WHO indicators & posture | Done | Added posture (`Acostado`/`De pie`, `±0.7 cm`), `weightForLength`/`weightForHeight`, collapsible MUAC/skinfolds, JSON persistence, history summary, and WHO/Res. 2465 `GrowthStatus` bands. |
 | W6 | Validation against WHO reference cases | Done | Agreed tolerance (`±0.01` SD / `±0.1` percentile, revisit tightening later); `who_anthro_validation_test.dart` verifies all 9 indicators × 2 sexes & end-to-end cases. |
-| W7 | Persistence of measurements and results | Done | `LocalStore` (`shared_preferences`), `PatientLocalDeviceRepository` (empty start, NUIP), `MeasurementLocalDeviceRepository`, `persistenceError` fallback. |
+| W7 | Persistence of measurements and results | Done | `LocalStore` (`shared_preferences`), `PatientLocalDeviceRepository` (empty start), `MeasurementLocalDeviceRepository`, `persistenceError` fallback. |
 | W8 | History and growth trajectory | Done | `HistoryViewModel` (newest first, `Paciente <id>` fallback), `openRecord` restores without recalculating, multi-point chart trajectory. |
 | W9 | WHO curves for the charts | Done | `GrowthCurveCalculator` (P3–P97 inverted from LMS, monthly day-sampling), dynamic X/Y axes, `GrowthChartConvention` legend and readout. |
 | W10 | Read-only PDF and QR share | Done | Resolved OQ-3: 1-page A4 `WhoResultPdfGenerator`, zero-backend `#z1.` URL QR (`ReportQrCodec`, `web_viewer/` + GH Pages workflow), and `DeviceResultShareChannel`. |
@@ -57,6 +57,7 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 | W21 | Tap-outside unfocus & scroll keyboard dismiss | Done | Added `UnfocusOnTapOutside` (`EditableTextTapOutsideIntent`) via `MaterialApp.builder`, `ScrollViewKeyboardDismissBehavior.onDrag` on form scroll views, and unfocus on autocomplete selection and tab switches (`dart format`, `flutter analyze`, `443` tests green). |
 | W22 | Single shell `CustomScaffold` & profile drawer | Done | Hoisted `CustomScaffold` (shared `CustomAppBar`, `UserProfileDrawer`, and `NavigationBar`) to `NavigationView` and removed nested `Scaffold` wrappers from `MeasurementPage`, `ResultsPage`, and `HistoryPage` (`dart format`, `flutter analyze`, `444` tests green). |
 | W23 | Flutter Compass hybrid scaffolding refactor | Done | Reorganized `lib/` & `test/` to Flutter's hybrid Compass layout (`config/`, `data/`, `domain/`, `ui/`, `utils/`), extracted shared `GrowthStatusVisuals` and `patient_age_formatter`, broke circular/inverted dependencies, and deleted 14 dead legacy files (`dart format`, `flutter analyze`, `444` tests green). |
+| W24 | Remove patient NUIP identifier | Done | Removed patient `nuip` across `Patient`/`PatientDraft`/`ResultReport`, local JSON persistence (legacy `'nuip'` keys ignored safely), UI sheets/autocomplete, PDF/QR export & `web_viewer/` while keeping `Person` intact (`dart format`, `flutter analyze`, `443` tests green). |
 
 ## Open decisions
 

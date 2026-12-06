@@ -5,7 +5,7 @@ import 'package:growthmd/ui/measurement/widgets/calculate_button.dart';
 import 'package:growthmd/ui/measurement/widgets/patient_demographics_fields.dart';
 import 'package:growthmd/domain/models/patient.dart';
 
-/// Collects the NUIP, birth date and sex of a patient who is not in the roster.
+/// Collects the birth date and sex of a patient who is not in the roster.
 ///
 /// The WHO standards are published per sex and per month, so these two values
 /// are all that is missing to score a measurement: the professional is not
@@ -17,7 +17,7 @@ import 'package:growthmd/domain/models/patient.dart';
 /// input scores the child against the wrong reference band. The birth date is
 /// captured instead and the age is derived from it.
 ///
-/// Pops with the collected profile and NUIP, or with nothing when dismissed.
+/// Pops with the collected [PatientProfile], or with nothing when dismissed.
 class PatientProfileSheet extends StatefulWidget {
   const PatientProfileSheet({super.key, required this.patientLabel});
 
@@ -30,8 +30,6 @@ class PatientProfileSheet extends StatefulWidget {
 }
 
 class _PatientProfileSheetState extends State<PatientProfileSheet> {
-  final TextEditingController _nuipController = TextEditingController();
-
   /// Starts unselected on purpose: guessing the sex would silently produce a
   /// percentile from the wrong reference.
   Sex? _sex;
@@ -39,12 +37,6 @@ class _PatientProfileSheetState extends State<PatientProfileSheet> {
   DateTime? _birthDate;
 
   String? _error;
-
-  @override
-  void dispose() {
-    _nuipController.dispose();
-    super.dispose();
-  }
 
   /// The age the chosen birth date resolves to, shown so the professional can
   /// review exactly what the percentile will be computed at.
@@ -83,13 +75,6 @@ class _PatientProfileSheetState extends State<PatientProfileSheet> {
   }
 
   void _submit() {
-    final nuip = _nuipController.text.trim();
-
-    if (nuip.isEmpty) {
-      setState(() => _error = 'Ingresa el NUIP del paciente.');
-      return;
-    }
-
     final birthDate = _birthDate;
 
     if (birthDate == null) {
@@ -104,14 +89,13 @@ class _PatientProfileSheetState extends State<PatientProfileSheet> {
       return;
     }
 
-    Navigator.of(context).pop((
-      profile: PatientProfile.fromBirthDate(
+    Navigator.of(context).pop(
+      PatientProfile.fromBirthDate(
         sex: sex,
         birthDate: birthDate,
         measurementDate: DateTime.now(),
       ),
-      nuip: nuip,
-    ));
+    );
   }
 
   @override
@@ -146,16 +130,12 @@ class _PatientProfileSheetState extends State<PatientProfileSheet> {
               const SizedBox(height: 8),
 
               const Text(
-                'Este paciente no está registrado. Ingresa su NUIP, fecha '
+                'Este paciente no está registrado. Ingresa su fecha '
                 'de nacimiento y sexo para calcular los percentiles OMS.',
                 style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
               ),
 
               const SizedBox(height: 20),
-
-              NuipField(controller: _nuipController),
-
-              const SizedBox(height: 12),
 
               BirthDateField(
                 birthDate: _birthDate,

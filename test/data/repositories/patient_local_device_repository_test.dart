@@ -22,15 +22,17 @@ void main() {
       expect(store.values['growthmd.patients.v1'], '[]');
     });
 
-    test('reads a roster saved before NUIP was collected', () async {
+    test('ignores legacy NUIP field when reading an older roster', () async {
       store.values['growthmd.patients.v1'] =
-          '[{"id":1000000001,"name":"Ana Ruiz",'
+          '[{"id":1000000001,"name":"Ana Ruiz","nuip":"0012345678",'
           '"birthDate":"2024-03-01","sex":"female"}]';
 
       final patients = await repository.getPatients();
 
+      expect(patients.single.id, 1000000001);
       expect(patients.single.fullName, 'Ana Ruiz');
-      expect(patients.single.nuip, isEmpty);
+      expect(patients.single.birthDate, DateTime(2024, 3, 1));
+      expect(patients.single.sex, Sex.female);
     });
 
     test(
@@ -38,7 +40,6 @@ void main() {
       () async {
         final created = await repository.createPatient(
           fullName: '  Ana Ruiz  ',
-          nuip: ' 0012345678 ',
           birthDate: DateTime(2024, 3, 1, 12),
           sex: Sex.female,
         );
@@ -46,14 +47,13 @@ void main() {
 
         expect(created.id, 1000000001);
         expect(created.fullName, 'Ana Ruiz');
-        expect(created.nuip, '0012345678');
         expect(created.birthDate, DateTime(2024, 3, 1));
+        expect(store.values['growthmd.patients.v1'], isNot(contains('nuip')));
         final restored = await restoredRepository.getPatient(created.id);
         final roster = await restoredRepository.getPatients();
 
         expect(restored.id, created.id);
         expect(restored.fullName, created.fullName);
-        expect(restored.nuip, created.nuip);
         expect(restored.birthDate, created.birthDate);
         expect(restored.sex, created.sex);
         expect(roster.map((patient) => patient.id), [created.id]);

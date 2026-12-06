@@ -7,11 +7,9 @@ abstract interface class PatientRepository {
 
   /// Registers a new patient and returns the record the store now holds.
   ///
-  /// The local record identifier is assigned by the repository. The NUIP is
-  /// collected from the patient and stored as a separate value.
+  /// The local record identifier is assigned by the repository.
   Future<Patient> createPatient({
     required String fullName,
-    required String nuip,
     required DateTime birthDate,
     required Sex sex,
   });

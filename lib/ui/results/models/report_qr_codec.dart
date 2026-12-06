@@ -25,7 +25,6 @@ abstract final class ReportQrCodec {
   /// Encodes a formatted report snapshot into a self-contained viewer URL.
   static String encode({
     required String patientName,
-    required String? nuip,
     required String sexLabel,
     required String birthDateLabel,
     required String measurementDateLabel,
@@ -39,13 +38,11 @@ abstract final class ReportQrCodec {
     required String? professionalSubtitle,
     String baseUrl = defaultBaseUrl,
   }) {
-    final normalizedNuip = _normalizeOptional(nuip);
     final normalizedProfName = _normalizeOptional(professionalName);
     final normalizedProfSubtitle = _normalizeOptional(professionalSubtitle);
 
     final payload = <String, Object?>{
       'p': patientName,
-      'id': ?normalizedNuip,
       's': _encodeSex(sexLabel),
       'b': birthDateLabel,
       'd': measurementDateLabel,
@@ -199,7 +196,6 @@ abstract final class ReportQrCodec {
 final class DecodedReportQr {
   const DecodedReportQr({
     required this.patientName,
-    required this.nuip,
     required this.sexCode,
     required this.birthDateLabel,
     required this.measurementDateLabel,
@@ -275,7 +271,6 @@ final class DecodedReportQr {
 
     return DecodedReportQr(
       patientName: patientName,
-      nuip: json['id'] as String?,
       sexCode: sexCode,
       birthDateLabel: birthDateLabel,
       measurementDateLabel: measurementDateLabel,
@@ -291,7 +286,6 @@ final class DecodedReportQr {
   }
 
   final String patientName;
-  final String? nuip;
   final String sexCode;
   final String birthDateLabel;
   final String measurementDateLabel;

@@ -9,7 +9,7 @@ subscription-plan features are outside this checklist.
 
 ## Implemented
 
-- [x] Register patients locally with NUIP, birth date, and sex.
+- [x] Register patients locally with name, birth date, and sex (NUIP removed in W24 to minimize sensitive-data exposure).
 - [x] Capture measurements (including posture `±0.7 cm` and optional MUAC/skinfolds)
   and calculate all nine WHO MVP indicators with WHO / Res. 2465 per-indicator
   clinical status bands.

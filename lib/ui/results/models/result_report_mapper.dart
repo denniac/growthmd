@@ -23,7 +23,6 @@ abstract final class ResultReportMapper {
     required GrowthResult result,
     required String patientName,
     Measurements? measurements,
-    String? patientNuip,
     String? professionalName,
     String? professionalSubtitle,
   }) {
@@ -32,7 +31,6 @@ abstract final class ResultReportMapper {
     final normalizedName = patientName.trim().isEmpty
         ? 'Paciente Anónimo'
         : patientName.trim();
-    final normalizedNuip = _normalizeOptional(patientNuip);
     final normalizedProfessionalName = _normalizeOptional(professionalName);
     final normalizedProfessionalSubtitle = _normalizeOptional(
       professionalSubtitle,
@@ -94,7 +92,6 @@ abstract final class ResultReportMapper {
 
     final qrPayload = ReportQrCodec.encode(
       patientName: normalizedName,
-      nuip: normalizedNuip,
       sexLabel: sexLabel,
       birthDateLabel: birthDateLabel,
       measurementDateLabel: measurementDateLabel,
@@ -110,7 +107,6 @@ abstract final class ResultReportMapper {
 
     return ResultReport(
       patientName: normalizedName,
-      nuip: normalizedNuip,
       sexLabel: sexLabel,
       birthDateLabel: birthDateLabel,
       measurementDateLabel: measurementDateLabel,

@@ -71,7 +71,6 @@ void main() {
         final report = ResultReportMapper.fromRound(
           result: result,
           patientName: 'María José Ñáñez',
-          patientNuip: ' 1098765432 ',
           professionalName: ' Dra. Camila Torres ',
           professionalSubtitle: ' Pediatría · RM 12345 ',
           measurements: const Measurements(
@@ -83,7 +82,6 @@ void main() {
         );
 
         expect(report.patientName, 'María José Ñáñez');
-        expect(report.nuip, '1098765432');
         expect(report.professionalName, 'Dra. Camila Torres');
         expect(report.professionalSubtitle, 'Pediatría · RM 12345');
         expect(report.sexLabel, 'Femenino');
@@ -136,7 +134,6 @@ void main() {
 
         final decodedQr = ReportQrCodec.decode(report.qrPayload);
         expect(decodedQr.patientName, 'María José Ñáñez');
-        expect(decodedQr.nuip, '1098765432');
         expect(decodedQr.sexCode, 'F');
         expect(decodedQr.birthDateLabel, '01/07/2024');
         expect(decodedQr.measurementDateLabel, '01/01/2025 09:05');
@@ -154,74 +151,68 @@ void main() {
       },
     );
 
-    test(
-      'includes standing/recumbent adjustment notes and omits blank NUIP',
-      () {
-        final result = GrowthResult(
-          profile: PatientProfile(
+    test('includes standing/recumbent adjustment notes', () {
+      final result = GrowthResult(
+        profile: PatientProfile(
+          sex: Sex.male,
+          birthDate: DateTime.utc(2022, 1, 1),
+          measurementDate: DateTime.utc(2025, 1, 1),
+        ),
+        points: const [
+          GrowthPoint(
+            indicator: GrowthIndicator.lengthForAge,
             sex: Sex.male,
-            birthDate: DateTime.utc(2022, 1, 1),
-            measurementDate: DateTime.utc(2025, 1, 1),
+            value: 95.3,
+            referencePosition: 36,
+            l: 1,
+            m: 96,
+            s: 0.04,
+            zScore: -0.18,
+            percentile: 42.9,
           ),
-          points: const [
-            GrowthPoint(
-              indicator: GrowthIndicator.lengthForAge,
-              sex: Sex.male,
-              value: 95.3,
-              referencePosition: 36,
-              l: 1,
-              m: 96,
-              s: 0.04,
-              zScore: -0.18,
-              percentile: 42.9,
-            ),
-            GrowthPoint(
-              indicator: GrowthIndicator.weightForHeight,
-              sex: Sex.male,
-              value: 14.2,
-              referencePosition: 95.3,
-              l: 1,
-              m: 14.2,
-              s: 0.08,
-              zScore: 0,
-              percentile: 50,
-            ),
-          ],
-        );
-
-        final report = ResultReportMapper.fromRound(
-          result: result,
-          patientName: 'Lucas',
-          patientNuip: '   ',
-          measurements: const Measurements(
-            weight: 14.2,
-            height: 96.0,
-            lengthPosition: LengthMeasurementPosition.recumbent,
+          GrowthPoint(
+            indicator: GrowthIndicator.weightForHeight,
+            sex: Sex.male,
+            value: 14.2,
+            referencePosition: 95.3,
+            l: 1,
+            m: 14.2,
+            s: 0.08,
+            zScore: 0,
+            percentile: 50,
           ),
-        );
+        ],
+      );
 
-        expect(report.nuip, isNull);
-        expect(report.professionalName, isNull);
-        expect(report.postureLabel, 'Acostado');
-        expect(
-          report.postureAdjustmentNote,
-          'Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años)',
-        );
-        expect(
-          report.indicators.first.referenceLabel,
-          'OMS 2006 · Estatura/Edad 24–60 meses',
-        );
-        expect(
-          report.indicators.last.referenceLabel,
-          'OMS 2006 · Peso/Estatura (65–120 cm)',
-        );
-        expect(report.recordedMeasurements.last.label, 'Talla');
-        final decodedQr = ReportQrCodec.decode(report.qrPayload);
-        expect(decodedQr.nuip, isNull);
-        expect(decodedQr.professionalName, isNull);
-        expect(decodedQr.postureCode, 'R');
-        expect(decodedQr.postureAdjustmentCode, -1);
-      },
-    );
+      final report = ResultReportMapper.fromRound(
+        result: result,
+        patientName: 'Lucas',
+        measurements: const Measurements(
+          weight: 14.2,
+          height: 96.0,
+          lengthPosition: LengthMeasurementPosition.recumbent,
+        ),
+      );
+
+      expect(report.professionalName, isNull);
+      expect(report.postureLabel, 'Acostado');
+      expect(
+        report.postureAdjustmentNote,
+        'Ajuste OMS aplicado: −0.7 cm (longitud acostado en ≥ 2 años)',
+      );
+      expect(
+        report.indicators.first.referenceLabel,
+        'OMS 2006 · Estatura/Edad 24–60 meses',
+      );
+      expect(
+        report.indicators.last.referenceLabel,
+        'OMS 2006 · Peso/Estatura (65–120 cm)',
+      );
+      expect(report.recordedMeasurements.last.label, 'Talla');
+      final decodedQr = ReportQrCodec.decode(report.qrPayload);
+      expect(decodedQr.professionalName, isNull);
+      expect(decodedQr.postureCode, 'R');
+      expect(decodedQr.postureAdjustmentCode, -1);
+    });
   });
 }

@@ -3,35 +3,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/ui/measurement/widgets/patient_create_sheet.dart';
 
 void main() {
-  testWidgets('requires a numeric NUIP when registering a patient', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: PatientCreateSheet())),
-    );
+  testWidgets(
+    'collects name, birth date and sex without a NUIP field when registering',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: PatientCreateSheet())),
+      );
 
-    final fields = find.byType(TextField);
-    expect(fields, findsNWidgets(2));
-    expect(find.text('NUIP DEL NIÑO'), findsOneWidget);
+      final fields = find.byType(TextField);
+      expect(fields, findsOneWidget);
+      expect(find.text('NUIP DEL NIÑO'), findsNothing);
+      expect(find.byKey(const Key('patient_nuip_field')), findsNothing);
 
-    await tester.enterText(fields.first, 'Ana Ruiz');
-    await tester.tap(find.text('Registrar paciente →'));
-    await tester.pump();
+      await tester.tap(find.text('Registrar paciente →'));
+      await tester.pump();
+      expect(find.text('Ingresa el nombre del paciente.'), findsOneWidget);
 
-    expect(find.text('Ingresa el NUIP del paciente.'), findsOneWidget);
+      await tester.enterText(fields.first, 'Ana Ruiz');
+      await tester.tap(find.text('Registrar paciente →'));
+      await tester.pump();
 
-    await tester.enterText(
-      find.byKey(const Key('patient_nuip_field')),
-      '00123abc',
-    );
-    await tester.pump();
-
-    expect(
-      tester
-          .widget<TextField>(find.byKey(const Key('patient_nuip_field')))
-          .controller!
-          .text,
-      '00123',
-    );
-  });
+      expect(find.text('Selecciona la fecha de nacimiento.'), findsOneWidget);
+    },
+  );
 }

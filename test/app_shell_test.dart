@@ -85,14 +85,12 @@ class _FakePatientRepository implements PatientRepository {
   @override
   Future<Patient> createPatient({
     required String fullName,
-    required String nuip,
     required DateTime birthDate,
     required Sex sex,
   }) async {
     final patient = Patient(
       id: _nextId++,
       fullName: fullName,
-      nuip: nuip,
       birthDate: birthDate,
       sex: sex,
     );
@@ -163,13 +161,6 @@ DateTime _birthDateMonthsAgo(int monthsBack) {
 Future<void> _openBirthDatePicker(WidgetTester tester) async {
   await tester.tap(_inSheet(find.text('Selecciona la fecha')));
   await tester.pumpAndSettle();
-}
-
-Future<void> _enterNuip(WidgetTester tester) async {
-  await tester.enterText(
-    _inSheet(find.byKey(const Key('patient_nuip_field'))),
-    '0012345678',
-  );
 }
 
 /// Steps the calendar back one month per tap.
@@ -332,7 +323,6 @@ void main() {
     // Second round for another registered patient.
     final secondPatient = await getIt<PatientViewModel>().createPatient(
       fullName: 'Sofía Núñez',
-      nuip: '0098765432',
       birthDate: _birthDateMonthsAgo(6),
       sex: Sex.female,
     );
@@ -541,7 +531,7 @@ void main() {
     },
   );
 
-  testWidgets('an unregistered patient is asked for NUIP and demographics', (
+  testWidgets('an unregistered patient is asked for demographics', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -556,10 +546,6 @@ void main() {
     expect(find.byType(PatientProfileSheet), findsOneWidget);
     expect(find.text('Datos del paciente'), findsOneWidget);
     expect(find.text('Paciente Sin Registro'), findsOneWidget);
-    expect(
-      _inSheet(find.byKey(const Key('patient_nuip_field'))),
-      findsOneWidget,
-    );
     expect(
       getIt<MeasurementViewModel>().hasResult,
       isFalse,
@@ -580,11 +566,6 @@ void main() {
     await _tapCalculate(tester);
 
     // Neither value yet.
-    await tester.tap(_inSheet(find.text('Calcular percentiles →')));
-    await tester.pumpAndSettle();
-    expect(find.text('Ingresa el NUIP del paciente.'), findsOneWidget);
-
-    await _enterNuip(tester);
     await tester.tap(_inSheet(find.text('Calcular percentiles →')));
     await tester.pumpAndSettle();
     expect(find.text('Selecciona la fecha de nacimiento.'), findsOneWidget);
@@ -611,7 +592,6 @@ void main() {
     await _enterMeasurements(tester);
     await _tapCalculate(tester);
 
-    await _enterNuip(tester);
     await _pickBirthDate(tester, monthsBack: 9);
     await tester.tap(find.text('Masculino'));
     await tester.pump();
@@ -626,10 +606,10 @@ void main() {
     expect(result, isNotNull);
     expect(result!.profile.sex, Sex.male);
     expect(
-      getIt<PatientViewModel>().patients
-          .singleWhere((patient) => patient.fullName == 'Paciente Sin Registro')
-          .nuip,
-      '0012345678',
+      getIt<PatientViewModel>().patients.any(
+        (patient) => patient.fullName == 'Paciente Sin Registro',
+      ),
+      isTrue,
     );
     expect(
       result.profile.months,
@@ -700,7 +680,6 @@ void main() {
     );
 
     await tester.tap(find.text('Femenino'));
-    await _enterNuip(tester);
     await tester.pump();
     await tester.tap(_inSheet(find.text('Calcular percentiles →')));
     await tester.pumpAndSettle();
@@ -939,11 +918,11 @@ void main() {
         isFalse,
       );
 
-      final nuipField = find.descendant(
+      final nameField = find.descendant(
         of: find.byType(PatientCreateSheet),
-        matching: find.byKey(const Key('patient_nuip_field')),
+        matching: find.byType(TextField),
       );
-      await tester.tap(nuipField);
+      await tester.tap(nameField);
       await tester.pump();
       expect(FocusManager.instance.primaryFocus?.hasFocus, isTrue);
 
@@ -960,7 +939,7 @@ void main() {
           tester
               .widget<EditableText>(
                 find.descendant(
-                  of: nuipField,
+                  of: nameField,
                   matching: find.byType(EditableText),
                 ),
               )

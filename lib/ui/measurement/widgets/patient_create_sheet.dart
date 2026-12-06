@@ -18,7 +18,6 @@ class PatientCreateSheet extends StatefulWidget {
 
 class _PatientCreateSheetState extends State<PatientCreateSheet> {
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _nuipController = TextEditingController();
 
   Sex? _sex;
 
@@ -36,7 +35,6 @@ class _PatientCreateSheetState extends State<PatientCreateSheet> {
   @override
   void dispose() {
     _nameController.dispose();
-    _nuipController.dispose();
     super.dispose();
   }
 
@@ -73,13 +71,6 @@ class _PatientCreateSheetState extends State<PatientCreateSheet> {
       return;
     }
 
-    final nuip = _nuipController.text.trim();
-
-    if (nuip.isEmpty) {
-      setState(() => _error = 'Ingresa el NUIP del paciente.');
-      return;
-    }
-
     final birthDate = _birthDate;
 
     if (birthDate == null) {
@@ -94,9 +85,9 @@ class _PatientCreateSheetState extends State<PatientCreateSheet> {
       return;
     }
 
-    Navigator.of(context).pop(
-      PatientDraft(fullName: name, nuip: nuip, birthDate: birthDate, sex: sex),
-    );
+    Navigator.of(
+      context,
+    ).pop(PatientDraft(fullName: name, birthDate: birthDate, sex: sex));
   }
 
   @override
@@ -162,10 +153,6 @@ class _PatientCreateSheetState extends State<PatientCreateSheet> {
                   ),
                 ),
               ),
-
-              const SizedBox(height: 12),
-
-              NuipField(controller: _nuipController),
 
               const SizedBox(height: 12),
 

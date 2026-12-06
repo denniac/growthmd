@@ -160,7 +160,7 @@ Reuse these instead of composing new ones from scratch.
   generating, never a spinner), and `Cerrar`.
 - **Read-only A4 PDF report** (`adapter/pdf/who_result_pdf_generator.dart`) —
   1-page A4 report using `DM Sans` and `JetBrains Mono`: `#196B7C` header with
-  `SOLO LECTURA` badge and embedded patient/NUIP card, `MEDICIONES REGISTRADAS`
+  `SOLO LECTURA` badge and embedded patient card, `MEDICIONES REGISTRADAS`
   with posture/adjustment note, `INDICADORES OMS` table in `clinicalOrder` with
   per-indicator WHO 2006 reference and `DESIGN.md` status pills, 5-band Z-score
   key, and WHO attribution + read-only footer.

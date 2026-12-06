@@ -93,7 +93,6 @@ void main() {
             ],
           ),
           patientName: 'Ana Ruiz',
-          patientNuip: '1000234567',
           measurements: const Measurements(
             weight: 7.5,
             height: 67,
@@ -212,7 +211,6 @@ void main() {
             ],
           ),
           patientName: 'Martín Álvarez Gómez',
-          patientNuip: '1029384756',
           professionalName: 'Dra. Camila Torres',
           professionalSubtitle: 'Pediatría · RM 12345',
           measurements: const Measurements(

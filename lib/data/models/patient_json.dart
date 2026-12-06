@@ -2,8 +2,9 @@ import 'package:growthmd/domain/models/patient.dart';
 
 /// Maps a [Patient] to and from the JSON the local store keeps.
 ///
-/// The shape is stored locally with the record ID, name, NUIP, birth date and
-/// sex. The empty NUIP fallback keeps records from older app versions readable.
+/// The shape is stored locally with the record ID, name, birth date and sex.
+/// Any legacy `'nuip'` keys in records from older app versions are safely
+/// ignored on read.
 final class PatientJson {
   const PatientJson._();
 
@@ -11,7 +12,6 @@ final class PatientJson {
     return Patient(
       id: json['id'] as int,
       fullName: json['name'] as String,
-      nuip: json['nuip'] as String? ?? '',
       birthDate: DateTime.parse(json['birthDate'] as String),
       sex: Sex.values.byName(json['sex'] as String),
     );
@@ -20,7 +20,6 @@ final class PatientJson {
   static Map<String, dynamic> toJson(Patient patient) => {
     'id': patient.id,
     'name': patient.fullName,
-    'nuip': patient.nuip,
     'birthDate': _isoDate(patient.birthDate),
     'sex': patient.sex.name,
   };

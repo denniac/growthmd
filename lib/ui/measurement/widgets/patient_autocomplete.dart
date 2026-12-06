@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:growthmd/domain/models/patient.dart';
 import 'package:growthmd/ui/measurement/view_models/patient_viewmodel.dart';
+import 'package:growthmd/ui/measurement/widgets/patient_demographics_fields.dart';
 import 'package:provider/provider.dart';
 
 // ToDo: add a debounce for onValueChange()
@@ -150,9 +151,8 @@ class _PatientAutocompleteState extends State<PatientAutocomplete> {
                         ),
                       ),
                       subtitle: Text(
-                        patient.nuip.isEmpty
-                            ? 'NUIP no registrado'
-                            : 'NUIP: ${patient.nuip}',
+                        '${patient.sex == Sex.female ? 'Femenino' : 'Masculino'}'
+                        ' · Nac: ${formatBirthDate(patient.birthDate)}',
                         style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFF71808C),

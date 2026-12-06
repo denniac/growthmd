@@ -56,13 +56,11 @@ class PatientViewModel extends ChangeNotifier {
   /// the new patient immediately.
   Future<Patient> createPatient({
     required String fullName,
-    required String nuip,
     required DateTime birthDate,
     required Sex sex,
   }) async {
     final patient = await _repository.createPatient(
       fullName: fullName,
-      nuip: nuip,
       birthDate: birthDate,
       sex: sex,
     );
@@ -85,7 +83,6 @@ class PatientViewModel extends ChangeNotifier {
         .where(
           (patient) =>
               patient.fullName.toLowerCase().contains(normalized) ||
-              patient.nuip.contains(normalized) ||
               patient.id.toString().contains(normalized),
         )
         .toList();
