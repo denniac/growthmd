@@ -252,6 +252,10 @@ void main() {
         expect(find.byType(PrivacyPolicySheet), findsOneWidget);
         expect(
           find.text('Modo offline · Almacenamiento local en tu dispositivo'),
+          findsNothing,
+        );
+        expect(
+          find.text('Almacenamiento local y sin servidores'),
           findsOneWidget,
         );
         expect(find.textContaining('Denilson Anachury'), findsOneWidget);

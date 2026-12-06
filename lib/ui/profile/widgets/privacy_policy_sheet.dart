@@ -7,7 +7,6 @@ class PrivacyPolicySheet extends StatelessWidget {
   static const Color _ink = Color(0xFF101820);
   static const Color _muted = Color(0xFF64748B);
   static const Color _border = Color(0xFFE1E7EC);
-  static const Color _tealAccent = Color(0xFF206B7B);
 
   static const String publicPolicyUrl =
       'https://denniac.github.io/growthmd/privacy/';
@@ -28,15 +27,6 @@ class PrivacyPolicySheet extends StatelessWidget {
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: _ink,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Modo offline · Almacenamiento local en tu dispositivo',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: _tealAccent,
                 ),
               ),
               const SizedBox(height: 16),
@@ -115,7 +105,7 @@ class PrivacyPolicySheet extends StatelessWidget {
                     _PolicySection(
                       title: 'Responsable y contacto',
                       body:
-                          'Responsable: Denilson Anachury (persona natural)\n'
+                          'Responsable: Denilson Anachury\n'
                           'Correo: denilson.anachury@gmail.com\n'
                           'Versión web: $publicPolicyUrl',
                     ),

@@ -7,7 +7,7 @@
 
 ## 1. Responsable del tratamiento y contacto
 
-- **Responsable:** Denilson Anachury (persona natural)
+- **Responsable:** Denilson Anachury
 - **Aplicación:** GrowthMD
 - **Correo de contacto:** denilson.anachury@gmail.com
 
