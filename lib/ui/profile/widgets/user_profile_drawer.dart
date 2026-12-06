@@ -86,13 +86,13 @@ class UserProfileDrawer extends StatelessWidget {
                   const SizedBox(height: 12),
                   _DrawerItem(
                     icon: Icons.info_outline,
-                    label: 'Información de GrowthMD',
+                    label: 'Acerca de GrowthMD',
                     onPressed: onAboutPressed,
                   ),
                   const SizedBox(height: 12),
                   _DrawerItem(
                     icon: Icons.privacy_tip_outlined,
-                    label: 'Privacidad y uso de datos',
+                    label: 'Política de privacidad',
                     onPressed: onPrivacyPressed,
                   ),
                 ],

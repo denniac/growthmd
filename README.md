@@ -26,6 +26,7 @@ dart format lib test && flutter analyze && flutter test
 | [DESIGN.md](DESIGN.md) | Visual system and component specifications |
 | [AGENTS.md](AGENTS.md) | Architecture and engineering rules |
 | [assets/data/WHO_ATTRIBUTION.md](assets/data/WHO_ATTRIBUTION.md) | WHO reference data provenance and licensing |
+| [PRIVACY.md](PRIVACY.md) | Privacy policy and data use documentation (Spanish) |
 | [docs/archive/](docs/archive/README.md) | Historical implementation briefs (unmaintained) |
 
 ## Design reference

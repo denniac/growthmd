@@ -1,124 +1,194 @@
+import 'package:flutter/services.dart';
+import 'package:growthmd/ui/profile/widgets/copyable_info_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Read-only sheet presenting GrowthMD's offline privacy notice and data use.
-class PrivacyPolicySheet extends StatelessWidget {
+/// Read-only sheet presenting GrowthMD's layered offline privacy notice.
+class PrivacyPolicySheet extends StatefulWidget {
   const PrivacyPolicySheet({super.key});
 
-  static const Color _ink = Color(0xFF101820);
-  static const Color _muted = Color(0xFF64748B);
-  static const Color _border = Color(0xFFE1E7EC);
-
+  static const String contactEmail = 'denilson.anachury@gmail.com';
   static const String publicPolicyUrl =
       'https://denniac.github.io/growthmd/privacy/';
 
   @override
+  State<PrivacyPolicySheet> createState() => _PrivacyPolicySheetState();
+}
+
+class _PrivacyPolicySheetState extends State<PrivacyPolicySheet> {
+  static const Color _ink = Color(0xFF101820);
+  static const Color _muted = Color(0xFF64748B);
+  static const Color _border = Color(0xFFE1E7EC);
+
+  String? _copiedValue;
+
+  Future<void> _copyValue(String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!mounted) return;
+    setState(() => _copiedValue = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Privacidad y uso de datos',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: _ink,
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Política de privacidad',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: _ink,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Actualizada el 6 de diciembre de 2026',
+                        style: TextStyle(fontSize: 12, color: _muted),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  key: const Key('privacy_sheet_close_icon'),
+                  tooltip: 'Cerrar',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close, color: _ink),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _PolicySection(
+                        title: 'Almacenamiento local sin servidores',
+                        body:
+                            'Los registros de pacientes y tu perfil '
+                            'profesional se guardan exclusivamente en el '
+                            'almacenamiento privado de este dispositivo. '
+                            'GrowthMD funciona sin conexión y no transmite '
+                            'datos a servidores externos.',
+                      ),
+                      const SizedBox(height: 12),
+                      const _PolicySection(
+                        title: 'Qué no recopila',
+                        body:
+                            'No solicita documentos oficiales de identidad '
+                            'como NUIP o registro civil, y no incluye cuentas, '
+                            'telemetría, analíticas ni publicidad.',
+                      ),
+                      const SizedBox(height: 12),
+                      const _PolicySection(
+                        title: 'Compartición voluntaria',
+                        body:
+                            'Los reportes PDF y códigos QR se generan sin '
+                            'conexión. En el enlace QR, el resumen viaja en el '
+                            'fragmento #z1. y se decodifica localmente en el '
+                            'navegador sin enviarse a servidores; sin embargo, '
+                            'no está cifrado y cualquiera con acceso al código '
+                            'puede leerlo. Compártelo solo con acudientes '
+                            'autorizados.',
+                      ),
+                      const SizedBox(height: 12),
+                      const _PolicySection(
+                        title: 'Permisos del dispositivo',
+                        body:
+                            'La cámara y la galería se solicitan de forma '
+                            'opcional solo cuando decides añadir o cambiar tu '
+                            'foto de perfil local.',
+                      ),
+                      const SizedBox(height: 12),
+                      const _PolicySection(
+                        title: 'Retención y eliminación',
+                        body:
+                            'Los datos permanecen en este dispositivo hasta '
+                            'que los elimines. Puedes borrar la foto de perfil '
+                            'dentro de la app, o eliminar toda la información '
+                            'borrando los datos de la aplicación en los '
+                            'ajustes del sistema o desinstalándola.',
+                      ),
+                      const SizedBox(height: 12),
+                      const _PolicySection(
+                        title: 'Responsabilidad profesional y aviso clínico',
+                        body:
+                            'Dirigida exclusivamente a profesionales de la '
+                            'salud adultos. Conforme a la Ley 1581 de 2012, el '
+                            'profesional o institución actúa como Responsable '
+                            'del Tratamiento, debe contar con autorización de '
+                            'los acudientes y custodiar el dispositivo. Basada '
+                            'en la OMS 2006 y la Resolución 2465; no sustituye '
+                            'la historia clínica ni el criterio médico.',
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Desarrollador y política completa',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _ink,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Desarrollador: Denilson Anachury',
+                        style: TextStyle(fontSize: 12.5, color: _muted),
+                      ),
+                      const SizedBox(height: 8),
+                      CopyableInfoRow(
+                        key: const Key('privacy_copy_email'),
+                        icon: Icons.mail_outline,
+                        value: PrivacyPolicySheet.contactEmail,
+                        isCopied:
+                            _copiedValue == PrivacyPolicySheet.contactEmail,
+                        onTap: () =>
+                            _copyValue(PrivacyPolicySheet.contactEmail),
+                      ),
+                      const SizedBox(height: 8),
+                      CopyableInfoRow(
+                        key: const Key('privacy_copy_url'),
+                        icon: Icons.link,
+                        value: PrivacyPolicySheet.publicPolicyUrl,
+                        isCopied:
+                            _copiedValue == PrivacyPolicySheet.publicPolicyUrl,
+                        onTap: () =>
+                            _copyValue(PrivacyPolicySheet.publicPolicyUrl),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _border),
-                ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _PolicySection(
-                      title: 'Almacenamiento local y sin servidores',
-                      body:
-                          'Los registros de pacientes (nombre, fecha de '
-                          'nacimiento, sexo, mediciones e historial) y tu '
-                          'perfil profesional local (nombre, subtítulo y foto '
-                          'opcional) se almacenan exclusivamente en este '
-                          'dispositivo. GrowthMD no recopila telemetría, '
-                          'analíticas ni identificadores publicitarios, y no '
-                          'envía datos de pacientes a servidores externos.',
-                    ),
-                    SizedBox(height: 12),
-                    _PolicySection(
-                      title: 'Sin documentos oficiales de identidad',
-                      body:
-                          'Para proteger la privacidad de los menores, GrowthMD '
-                          'no solicita ni almacena NUIP, registro civil ni '
-                          'otros números oficiales de identificación.',
-                    ),
-                    SizedBox(height: 12),
-                    _PolicySection(
-                      title: 'Exportación PDF y códigos QR',
-                      body:
-                          'Los reportes PDF y códigos QR se generan sin '
-                          'conexión en el dispositivo. En los enlaces QR, el '
-                          'resumen clínico viaja únicamente en el fragmento '
-                          'URL (#z1.), por lo que ningún servidor recibe la '
-                          'información; sin embargo, el enlace no está '
-                          'cifrado y cualquier persona con acceso al código '
-                          'puede leerlo. Compártelo solo con padres o '
-                          'acudientes autorizados.',
-                    ),
-                    SizedBox(height: 12),
-                    _PolicySection(
-                      title: 'Permisos del dispositivo',
-                      body:
-                          'Los permisos de cámara y galería se solicitan '
-                          'únicamente si decides agregar o actualizar tu foto '
-                          'de perfil profesional local.',
-                    ),
-                    SizedBox(height: 12),
-                    _PolicySection(
-                      title: 'Uso profesional y protección de menores',
-                      body:
-                          'Esta aplicación está dirigida exclusivamente a '
-                          'profesionales de la salud adultos. Conforme a la '
-                          'Ley 1581 de 2012, el profesional es responsable del '
-                          'tratamiento de los datos registrados en su '
-                          'dispositivo, debe contar con la autorización previa '
-                          'e informada de los padres o representantes legales '
-                          'y debe custodiar la seguridad del equipo.',
-                    ),
-                    SizedBox(height: 12),
-                    _PolicySection(
-                      title: 'Descargo clínico',
-                      body:
-                          'GrowthMD es una herramienta de apoyo antropométrico '
-                          'basada en los estándares OMS (2006) y la '
-                          'Resolución 2465. No sustituye una historia clínica '
-                          'oficial ni el criterio médico.',
-                    ),
-                    SizedBox(height: 12),
-                    _PolicySection(
-                      title: 'Responsable y contacto',
-                      body:
-                          'Responsable: Denilson Anachury\n'
-                          'Correo: denilson.anachury@gmail.com\n'
-                          'Versión web: $publicPolicyUrl',
-                    ),
-                  ],
-                ),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text(
+                'Cerrar',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cerrar'),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -141,7 +211,7 @@ class _PolicySection extends StatelessWidget {
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: PrivacyPolicySheet._ink,
+            color: _PrivacyPolicySheetState._ink,
           ),
         ),
         const SizedBox(height: 6),
@@ -149,7 +219,7 @@ class _PolicySection extends StatelessWidget {
           body,
           style: const TextStyle(
             fontSize: 12.5,
-            color: PrivacyPolicySheet._muted,
+            color: _PrivacyPolicySheetState._muted,
           ),
         ),
       ],

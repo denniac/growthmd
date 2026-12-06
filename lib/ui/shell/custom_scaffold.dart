@@ -122,6 +122,10 @@ class _CustomScaffoldState extends State<CustomScaffold> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
+      useSafeArea: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.80,
+      ),
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 500),
         reverseDuration: const Duration(milliseconds: 250),
@@ -137,6 +141,10 @@ class _CustomScaffoldState extends State<CustomScaffold> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
+      useSafeArea: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.80,
+      ),
       sheetAnimationStyle: AnimationStyle(
         duration: const Duration(milliseconds: 500),
         reverseDuration: const Duration(milliseconds: 250),

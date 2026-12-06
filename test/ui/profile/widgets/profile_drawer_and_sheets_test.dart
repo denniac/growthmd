@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growthmd/ui/shell/custom_scaffold.dart';
 import 'package:growthmd/ui/shell/user_profile_badge.dart';
@@ -51,6 +52,23 @@ Future<void> _openDrawer(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+List<String> _mockClipboard(WidgetTester tester) {
+  final copied = <String>[];
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          final args = call.arguments as Map<dynamic, dynamic>;
+          copied.add(args['text'] as String);
+        }
+        return null;
+      });
+  addTearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null);
+  });
+  return copied;
+}
+
 void main() {
   group('Profile drawer and customization sheets', () {
     testWidgets(
@@ -71,13 +89,11 @@ void main() {
         expect(find.text('Toca para personalizar tu perfil'), findsOneWidget);
         expect(find.text('Editar perfil'), findsOneWidget);
         expect(find.text('Actualizar foto de perfil'), findsOneWidget);
-        expect(find.text('Información de GrowthMD'), findsOneWidget);
-        expect(find.text('Privacidad y uso de datos'), findsOneWidget);
+        expect(find.text('Acerca de GrowthMD'), findsOneWidget);
+        expect(find.text('Política de privacidad'), findsOneWidget);
         expect(
-          tester.getTopLeft(find.text('Privacidad y uso de datos')).dy,
-          greaterThan(
-            tester.getTopLeft(find.text('Información de GrowthMD')).dy,
-          ),
+          tester.getTopLeft(find.text('Política de privacidad')).dy,
+          greaterThan(tester.getTopLeft(find.text('Acerca de GrowthMD')).dy),
         );
 
         expect(find.text('Nombre del usuario'), findsNothing);
@@ -208,8 +224,9 @@ void main() {
     });
 
     testWidgets(
-      'Información de GrowthMD opens offline & WHO attribution sheet',
+      'Acerca de GrowthMD opens clinical info, licenses, and capped sheet',
       (tester) async {
+        final copied = _mockClipboard(tester);
         final viewModel = ProfileViewModel(
           ProfileLocalDeviceRepository(store: FakeLocalStore()),
           _FakePhotoPicker(),
@@ -219,24 +236,55 @@ void main() {
         await _pumpScaffold(tester, viewModel);
         await _openDrawer(tester);
 
-        await tester.tap(find.text('Información de GrowthMD'));
+        await tester.tap(find.text('Acerca de GrowthMD'));
         await tester.pumpAndSettle();
 
         expect(find.byType(AboutGrowthMdSheet), findsOneWidget);
         expect(
-          find.text('Percentiles OMS (0–5 años) · Modo offline · v0.1.0'),
+          find.text('Percentiles OMS de 0 a 5 años · v0.1.0'),
           findsOneWidget,
         );
-        expect(
-          find.textContaining('Organización Mundial de la Salud'),
-          findsOneWidget,
+        expect(find.text('Uso previsto'), findsOneWidget);
+        expect(find.text('Aviso clínico'), findsOneWidget);
+        expect(find.text('Referencias y atribución OMS'), findsOneWidget);
+        expect(find.text('Desarrollador y licencias'), findsOneWidget);
+        expect(find.textContaining('0–60 meses'), findsNothing);
+
+        final viewportHeight =
+            tester.view.physicalSize.height / tester.view.devicePixelRatio;
+        final sheetSize = tester.getSize(find.byType(AboutGrowthMdSheet));
+        expect(sheetSize.height, lessThanOrEqualTo(viewportHeight * 0.80));
+
+        final emailRow = find.byKey(const Key('about_copy_email'));
+        await tester.ensureVisible(emailRow);
+        await tester.tap(emailRow);
+        await tester.pumpAndSettle();
+        expect(copied, ['denilson.anachury@gmail.com']);
+        expect(find.text('Copiado'), findsOneWidget);
+
+        final licensesButton = find.byKey(
+          const Key('about_open_licenses_button'),
         );
+        await tester.ensureVisible(licensesButton);
+        await tester.tap(licensesButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LicensePage), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AboutGrowthMdSheet), findsOneWidget);
+        await tester.tap(find.byKey(const Key('about_sheet_close_icon')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AboutGrowthMdSheet), findsNothing);
       },
     );
 
     testWidgets(
-      'Privacidad y uso de datos opens offline privacy policy sheet',
+      'Política de privacidad caps height, stays dismissible, and copies info',
       (tester) async {
+        final copied = _mockClipboard(tester);
         final viewModel = ProfileViewModel(
           ProfileLocalDeviceRepository(store: FakeLocalStore()),
           _FakePhotoPicker(),
@@ -246,16 +294,34 @@ void main() {
         await _pumpScaffold(tester, viewModel);
         await _openDrawer(tester);
 
-        await tester.tap(find.text('Privacidad y uso de datos'));
+        await tester.tap(find.text('Política de privacidad'));
         await tester.pumpAndSettle();
 
         expect(find.byType(PrivacyPolicySheet), findsOneWidget);
-        expect(
-          find.text('Modo offline · Almacenamiento local en tu dispositivo'),
-          findsNothing,
+
+        final viewportHeight =
+            tester.view.physicalSize.height / tester.view.devicePixelRatio;
+        final sheetSize = tester.getSize(find.byType(PrivacyPolicySheet));
+        final sheetTop = tester.getTopLeft(find.byType(PrivacyPolicySheet)).dy;
+        expect(sheetSize.height, lessThanOrEqualTo(viewportHeight * 0.80));
+        expect(sheetTop, greaterThan(40));
+
+        final closeIcon = find.byKey(const Key('privacy_sheet_close_icon'));
+        final closeButton = find.descendant(
+          of: find.byType(PrivacyPolicySheet),
+          matching: find.text('Cerrar'),
         );
+        expect(closeIcon, findsOneWidget);
+        expect(closeButton, findsOneWidget);
+
         expect(
-          find.text('Almacenamiento local y sin servidores'),
+          find.text('Almacenamiento local sin servidores'),
+          findsOneWidget,
+        );
+        expect(find.text('Qué no recopila'), findsOneWidget);
+        expect(find.text('Retención y eliminación'), findsOneWidget);
+        expect(
+          find.text('Responsabilidad profesional y aviso clínico'),
           findsOneWidget,
         );
         expect(find.textContaining('Denilson Anachury'), findsOneWidget);
@@ -268,14 +334,41 @@ void main() {
           findsOneWidget,
         );
 
-        final closeButton = find.descendant(
-          of: find.byType(PrivacyPolicySheet),
-          matching: find.text('Cerrar'),
-        );
-        await tester.ensureVisible(closeButton);
+        final emailRow = find.byKey(const Key('privacy_copy_email'));
+        await tester.ensureVisible(emailRow);
+        await tester.tap(emailRow);
+        await tester.pumpAndSettle();
+        expect(copied, ['denilson.anachury@gmail.com']);
+        expect(find.text('Copiado'), findsOneWidget);
+
+        final urlRow = find.byKey(const Key('privacy_copy_url'));
+        await tester.ensureVisible(urlRow);
+        await tester.tap(urlRow);
+        await tester.pumpAndSettle();
+        expect(copied, [
+          'denilson.anachury@gmail.com',
+          'https://denniac.github.io/growthmd/privacy/',
+        ]);
+
+        // Tapping the barrier above the capped sheet dismisses it.
+        await tester.tapAt(const Offset(20, 20));
+        await tester.pumpAndSettle();
+        expect(find.byType(PrivacyPolicySheet), findsNothing);
+
+        // Reopen and dismiss via pinned bottom Cerrar without scrolling.
+        await _openDrawer(tester);
+        await tester.tap(find.text('Política de privacidad'));
+        await tester.pumpAndSettle();
         await tester.tap(closeButton);
         await tester.pumpAndSettle();
+        expect(find.byType(PrivacyPolicySheet), findsNothing);
 
+        // Reopen and dismiss via pinned top close icon.
+        await _openDrawer(tester);
+        await tester.tap(find.text('Política de privacidad'));
+        await tester.pumpAndSettle();
+        await tester.tap(closeIcon);
+        await tester.pumpAndSettle();
         expect(find.byType(PrivacyPolicySheet), findsNothing);
       },
     );
