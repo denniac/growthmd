@@ -1,10 +1,14 @@
 import 'package:flutter/services.dart';
+import 'package:growthmd/data/services/app_build_info.dart';
+import 'package:growthmd/ui/core/formatters/build_date_formatter.dart';
 import 'package:growthmd/ui/profile/widgets/copyable_info_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Read-only sheet presenting GrowthMD's layered offline privacy notice.
 class PrivacyPolicySheet extends StatefulWidget {
-  const PrivacyPolicySheet({super.key});
+  const PrivacyPolicySheet({super.key, this.buildDate});
+
+  final DateTime? buildDate;
 
   static const String contactEmail = 'denilson.anachury@gmail.com';
   static const String publicPolicyUrl =
@@ -40,11 +44,11 @@ class _PrivacyPolicySheetState extends State<PrivacyPolicySheet> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Política de privacidad',
                         style: TextStyle(
                           fontSize: 20,
@@ -52,10 +56,13 @@ class _PrivacyPolicySheetState extends State<PrivacyPolicySheet> {
                           color: _ink,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        'Actualizada el 6 de diciembre de 2026',
-                        style: TextStyle(fontSize: 12, color: _muted),
+                        privacyUpdatedLabel(
+                          buildDate: widget.buildDate ?? AppBuildInfo.buildDate,
+                          appVersion: AppBuildInfo.appVersion,
+                        ),
+                        style: const TextStyle(fontSize: 12, color: _muted),
                       ),
                     ],
                   ),

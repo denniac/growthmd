@@ -1,4 +1,5 @@
 import 'package:growthmd/config/dependencies.dart';
+import 'package:growthmd/data/services/app_build_info.dart';
 import 'package:growthmd/ui/core/themes/app_theme.dart';
 import 'package:growthmd/ui/core/widgets/unfocus_on_tap_outside.dart';
 import 'package:growthmd/ui/history/view_models/history_viewmodel.dart';
@@ -11,7 +12,9 @@ import 'package:growthmd/ui/shell/navigation_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppBuildInfo.initialize();
   configureDependencies();
   runApp(const MainApp());
 }

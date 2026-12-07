@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:growthmd/data/services/app_build_info.dart';
 import 'package:growthmd/ui/shell/custom_scaffold.dart';
 import 'package:growthmd/ui/shell/user_profile_badge.dart';
 import 'package:growthmd/ui/profile/widgets/user_profile_drawer.dart';
@@ -284,6 +285,9 @@ void main() {
     testWidgets(
       'Política de privacidad caps height, stays dismissible, and copies info',
       (tester) async {
+        AppBuildInfo.setBuildDateForTesting(DateTime.utc(2026, 12, 7));
+        addTearDown(AppBuildInfo.resetForTesting);
+
         final copied = _mockClipboard(tester);
         final viewModel = ProfileViewModel(
           ProfileLocalDeviceRepository(store: FakeLocalStore()),
@@ -298,6 +302,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(PrivacyPolicySheet), findsOneWidget);
+        expect(
+          find.text('Actualizada el 7 de diciembre de 2026'),
+          findsOneWidget,
+        );
 
         final viewportHeight =
             tester.view.physicalSize.height / tester.view.devicePixelRatio;
@@ -370,6 +378,28 @@ void main() {
         await tester.tap(closeIcon);
         await tester.pumpAndSettle();
         expect(find.byType(PrivacyPolicySheet), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Política de privacidad falls back to app version when build date is null',
+      (tester) async {
+        AppBuildInfo.setBuildDateForTesting(null);
+        addTearDown(AppBuildInfo.resetForTesting);
+
+        final viewModel = ProfileViewModel(
+          ProfileLocalDeviceRepository(store: FakeLocalStore()),
+          _FakePhotoPicker(),
+        );
+        await viewModel.loadProfile();
+
+        await _pumpScaffold(tester, viewModel);
+        await _openDrawer(tester);
+
+        await tester.tap(find.text('Política de privacidad'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Actualizada en la versión 0.1.0'), findsOneWidget);
       },
     );
   });

@@ -28,7 +28,7 @@ Open next steps: release preparation (`applicationId` + Play Store signing) and
 future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance. All MVP
 acceptance criteria are complete and verified on physical Android (**OPPO Reno 11 /
 ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
-`dart format lib test`, `flutter analyze` and `flutter test` (`444` tests) are green.
+`dart format lib test`, `flutter analyze` and `flutter test` (`452` tests) are green.
 
 ## Work items
 
@@ -59,7 +59,7 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 | W23 | Flutter Compass hybrid scaffolding refactor | Done | Reorganized `lib/` & `test/` to Flutter's hybrid Compass layout (`config/`, `data/`, `domain/`, `ui/`, `utils/`), extracted shared `GrowthStatusVisuals` and `patient_age_formatter`, broke circular/inverted dependencies, and deleted 14 dead legacy files (`dart format`, `flutter analyze`, `444` tests green). |
 | W24 | Remove patient NUIP identifier | Done | Removed patient `nuip` across `Patient`/`PatientDraft`/`ResultReport`, local JSON persistence (legacy `'nuip'` keys ignored safely), UI sheets/autocomplete, PDF/QR export & `web_viewer/` while keeping `Person` intact (`dart format`, `flutter analyze`, `443` tests green). |
 | W25 | In-app privacy menu & GitHub Pages privacy policy | Done | Added `Privacidad y uso de datos` (`PrivacyPolicySheet`) below `Información de GrowthMD` in `UserProfileDrawer`/`CustomScaffold`, published `PRIVACY.md` and `web_viewer/privacy/index.html` (`sw.js` cache v2), and updated drawer tests (`dart format`, `flutter analyze`, `444` tests green). |
-| W26 | Standardize privacy & about docs, fix sheet UX | Done | Rewrote `PRIVACY.md`, `web_viewer/privacy/index.html` (`sw.js` v3), `PrivacyPolicySheet` (`Política de privacidad`), and `AboutGrowthMdSheet` (`Acerca de GrowthMD`) to industry standards without parenthetical clutter; added `CopyableInfoRow`, `showLicensePage`, and 80%-max-height + pinned-close sheet UX (`dart format`, `flutter analyze`, `444` tests green). |
+| W26 | Standardize privacy & about docs, fix sheet UX | Done | Rewrote `PRIVACY.md`, `web_viewer/privacy/index.html` (`sw.js` v3), `PrivacyPolicySheet` (`Política de privacidad`), and `AboutGrowthMdSheet` (`Acerca de GrowthMD`) to industry standards without parenthetical clutter; added `CopyableInfoRow`, `showLicensePage`, 80%-max-height + pinned-close sheet UX, and dynamic build-date subtitle via Gradle `BuildConfig.BUILD_DATE` + `GROWTHMD_BUILD_DATE` (`dart format`, `flutter analyze`, `452` tests green). |
 
 ## Open decisions
 

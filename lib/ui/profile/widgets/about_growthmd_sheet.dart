@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:growthmd/data/services/app_build_info.dart';
 import 'package:growthmd/ui/profile/widgets/copyable_info_row.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 class AboutGrowthMdSheet extends StatefulWidget {
   const AboutGrowthMdSheet({super.key});
 
-  static const String appVersion = '0.1.0';
+  static const String appVersion = AppBuildInfo.appVersion;
   static const String contactEmail = 'denilson.anachury@gmail.com';
 
   @override
@@ -29,8 +30,6 @@ class _AboutGrowthMdSheetState extends State<AboutGrowthMdSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-
     return SafeArea(
       top: false,
       child: Padding(
@@ -42,11 +41,11 @@ class _AboutGrowthMdSheetState extends State<AboutGrowthMdSheet> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Acerca de GrowthMD',
                         style: TextStyle(
                           fontSize: 20,
@@ -54,14 +53,10 @@ class _AboutGrowthMdSheetState extends State<AboutGrowthMdSheet> {
                           color: _ink,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2),
                       Text(
                         'Percentiles OMS de 0 a 5 años · v${AboutGrowthMdSheet.appVersion}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: primary,
-                        ),
+                        style: TextStyle(fontSize: 12, color: _muted),
                       ),
                     ],
                   ),
