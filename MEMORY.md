@@ -68,8 +68,9 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 
 | Decision | Blocks | If unanswered | Where the answer lands |
 | --- | --- | --- | --- |
-| Standard vs Premium/Complete plan & naming (OQ-2) | Post-MVP | — | Subscription gating |
+| Standard vs Premium/Complete plan & naming (OQ-2) | Post-MVP | — | Subscription gating (`docs/SUBSCRIPTION_ROADMAP.md`) |
 
 ## Next steps
 
 1. **Release preparation:** Generate the local upload keystore (`android/key.properties`) and complete Play Console / App Store Connect declarations before publishing (`dev.denniac.growthmd`, R8, backup exclusion, and iOS privacy manifest/usage strings are wired).
+2. **Post-MVP subscriptions:** Execute after MVP validation; full prerequisites and phased roadmap documented in `docs/SUBSCRIPTION_ROADMAP.md`.
