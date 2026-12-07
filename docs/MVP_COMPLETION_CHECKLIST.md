@@ -65,8 +65,9 @@ subscription-plan features are outside this checklist.
 
 ## Release preparation
 
-- [ ] Replace the example Android application ID (`com.example.growthmd`) and
-  configure production release signing before publishing to Google Play.
+- [ ] Generate the local upload keystore and `android/key.properties` before
+  publishing to Google Play (`dev.denniac.growthmd` ID, R8 minification, and
+  `key.properties` release signing wiring are complete).
 - [x] Replace or hide the placeholder user data and the unwired entries of the
   profile drawer (`CustomScaffold`, `UserProfileDrawer`) and enable local
   professional profile + photo customization (`ProfileViewModel`,

@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties (which is gitignored) and fill in
+# your private upload keystore values before building a Play Store release.
+storePassword=<replace-with-keystore-password>
+keyPassword=<replace-with-key-password>
+keyAlias=upload
+storeFile=<absolute-or-app-relative-path-to-upload-keystore.jks>

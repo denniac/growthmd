@@ -68,5 +68,11 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
+		<key>NSCameraUsageDescription</key>
+		<string>GrowthMD usa la cámara solo cuando decides tomar una foto para tu perfil profesional local.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>GrowthMD accede a tu galería solo cuando decides elegir una foto para tu perfil profesional local.</string>
 	</dict>
 </plist>

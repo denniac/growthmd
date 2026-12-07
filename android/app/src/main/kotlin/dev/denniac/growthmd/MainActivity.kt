@@ -1,4 +1,4 @@
-package com.example.growthmd
+package dev.denniac.growthmd
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

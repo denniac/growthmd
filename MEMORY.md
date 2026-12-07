@@ -24,11 +24,10 @@ and newest-first history (W7/W8), WHO reference curves (P3–P97) with trajector
 + `#z1.` QR web viewer (`WhoResultPdfGenerator`, `ReportQrCodec`, `web_viewer/`,
 W10), and local professional profile + avatar photo (`ProfileViewModel`, W16).
 
-Open next steps: release preparation (`applicationId` + Play Store signing) and
-future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance. All MVP
+Open next steps: generate the private upload keystore (`android/key.properties`) and complete store console declarations (Data Safety, Health Apps, Apple Nutrition Labels & Age Rating), plus future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance. All MVP
 acceptance criteria are complete and verified on physical Android (**OPPO Reno 11 /
 ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
-`dart format lib test`, `flutter analyze` and `flutter test` (`452` tests) are green.
+`dart format lib test`, `flutter analyze`, `flutter test` (`452` tests), `flutter build apk --release` and the store compliance guard (`CLEAR.`, `0` critical) are green.
 
 ## Work items
 
@@ -60,6 +59,7 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 | W24 | Remove patient NUIP identifier | Done | Removed patient `nuip` across `Patient`/`PatientDraft`/`ResultReport`, local JSON persistence (legacy `'nuip'` keys ignored safely), UI sheets/autocomplete, PDF/QR export & `web_viewer/` while keeping `Person` intact (`dart format`, `flutter analyze`, `443` tests green). |
 | W25 | In-app privacy menu & GitHub Pages privacy policy | Done | Added `Privacidad y uso de datos` (`PrivacyPolicySheet`) below `Información de GrowthMD` in `UserProfileDrawer`/`CustomScaffold`, published `PRIVACY.md` and `web_viewer/privacy/index.html` (`sw.js` cache v2), and updated drawer tests (`dart format`, `flutter analyze`, `444` tests green). |
 | W26 | Standardize privacy & about docs, fix sheet UX | Done | Rewrote `PRIVACY.md`, `web_viewer/privacy/index.html` (`sw.js` v3), `PrivacyPolicySheet` (`Política de privacidad`), and `AboutGrowthMdSheet` (`Acerca de GrowthMD`) to industry standards without parenthetical clutter; added `CopyableInfoRow`, `showLicensePage`, 80%-max-height + pinned-close sheet UX, and dynamic build-date subtitle via Gradle `BuildConfig.BUILD_DATE` + `GROWTHMD_BUILD_DATE` (`dart format`, `flutter analyze`, `452` tests green). |
+| W27 | Store compliance & `dev.denniac.growthmd` ID | Done | Replaced `com.example.growthmd` with `dev.denniac.growthmd` across Android (`MainActivity`, `build.gradle.kts`), iOS, macOS, and Linux; enabled Android R8/ProGuard, `android/key.properties` signing wiring (`key.properties.example`), and backup/transfer exclusion (`allowBackup=false`, `data_extraction_rules.xml`); added `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=false`, and camera/photo usage descriptions (`dart format`, `flutter analyze`, `452` tests, `flutter build apk --release`, compliance guard `CLEAR.` `0` critical). |
 
 ## Open decisions
 
@@ -70,5 +70,5 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 
 ## Next steps
 
-1. **Release preparation:** Replace `com.example.growthmd` application ID and configure production release signing for Google Play.
+1. **Release preparation:** Generate the local upload keystore (`android/key.properties`) and complete Play Console / App Store Connect declarations before publishing (`dev.denniac.growthmd`, R8, backup exclusion, and iOS privacy manifest/usage strings are wired).
 2. **Post-W6 audit (OQ-4):** Review whether the `±0.01` SD / `±0.1` percentile validation tolerance in `who_anthro_validation_test.dart` can be tightened.
