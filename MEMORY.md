@@ -61,12 +61,13 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 | W26 | Standardize privacy & about docs, fix sheet UX | Done | Rewrote `PRIVACY.md`, `web_viewer/privacy/index.html` (`sw.js` v3), `PrivacyPolicySheet` (`Política de privacidad`), and `AboutGrowthMdSheet` (`Acerca de GrowthMD`) to industry standards without parenthetical clutter; added `CopyableInfoRow`, `showLicensePage`, 80%-max-height + pinned-close sheet UX, and dynamic build-date subtitle via Gradle `BuildConfig.BUILD_DATE` + `GROWTHMD_BUILD_DATE` (`dart format`, `flutter analyze`, `452` tests green). |
 | W27 | Store compliance & `dev.denniac.growthmd` ID | Done | Replaced `com.example.growthmd` with `dev.denniac.growthmd` across Android (`MainActivity`, `build.gradle.kts`), iOS, macOS, and Linux; enabled Android R8/ProGuard, `android/key.properties` signing wiring (`key.properties.example`), and backup/transfer exclusion (`allowBackup=false`, `data_extraction_rules.xml`); added `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=false`, and camera/photo usage descriptions (`dart format`, `flutter analyze`, `452` tests, `flutter build apk --release`, compliance guard `CLEAR.` `0` critical). |
 | W28 | Post-W6 tolerance audit (OQ-4) | Done | Tightened Z-score validation in `who_anthro_validation_test.dart` from `±0.01` to `±0.004` SD (global WHO 3-decimal quantization max `0.003048` SD across 250,434 XLSX cells), kept `±0.1` pct pts (`0.081970` `SD0` rounding floor), added worst-case rows + `±1e-12` SD / `±1e-5` pct-pt engine precision tests (`dart format`, `flutter analyze`, `454` tests green). |
+| W29 | Header, share copy, drawer footer & 2-plan model | Done | Updated `CustomAppBar` subtitle to `PERCENTILES OMS · 0–5 AÑOS`, trimmed `ShareResultSheet` copy (removed offline/local disclaimers), added `GrowthMD · v0.1.0` footer to `UserProfileDrawer`, and consolidated the subscription model in `BRD.md`/`PRD.md` into `Estándar` and `Premium (Complete)` (`dart format`, `flutter analyze`, `454` tests green). |
 
 ## Open decisions
 
 | Decision | Blocks | If unanswered | Where the answer lands |
 | --- | --- | --- | --- |
-| Basic vs Advanced plan split (OQ-2) | Post-MVP | — | Subscription gating |
+| Standard vs Premium/Complete plan & naming (OQ-2) | Post-MVP | — | Subscription gating |
 
 ## Next steps
 

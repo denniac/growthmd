@@ -2,7 +2,7 @@
 
 - **Status:** Draft
 - **Author:** Denilson Anachury
-- **Last updated:** 2026-12-01
+- **Last updated:** 2026-12-07
 - **Source:** `docs/BRD.md` (BR-001…BR-008, RN-001…RN-012, C-001…C-006)
 - **Scope of this document:** The product solution, product requirements, user stories, functional/non-functional requirements, WHO calculation specification, and acceptance criteria for the MVP. It does not prescribe architecture; technical considerations are isolated in §13.
 
@@ -95,7 +95,7 @@ The offline core of the flow — patient → measurement → WHO calculation (al
 
 ### 4.2 In scope (post-MVP, defined here, built later)
 
-- Subscription plans Basic / Standard / Premium and their differentiated benefits (BR-006, BRD §3). The **metric classification** that differentiates them is now fixed in §10.
+- Two subscription tiers — Standard and Premium (Complete) — and their differentiated benefits (BR-006, BRD §3). The plan and metric classification that differentiates them is fixed in §10.
 - Manual / automatic WHO standards sync (RN-011, BRD §2.1).
 - Backups and cross-device restore (BR-008, C-003, C-006).
 
@@ -124,7 +124,7 @@ WHO data and licensing (`assets/data/WHO_ATTRIBUTION.md`, C-004); Google Play / 
 | PR-004 | Measurements and results persist locally and remain available offline. | RN-001, RN-006, C-001 |
 | PR-005 | The app maintains and displays a per-patient history of measurements. | BR-005, RN-006 |
 | PR-006 | The app produces a read-only shareable result (PDF + QR / device share) that a parent can receive without an account. | BR-004, RN-007, RN-008 |
-| PR-007 | WHO metrics are gated by the contracted plan (Basic vs. Advanced, §10). | BR-003, BR-006, BRD §3 |
+| PR-007 | WHO metrics and advanced capabilities are gated by the contracted plan (Standard vs. Premium / Complete, §10). | BR-003, BR-006, BRD §3 |
 | PR-008 | The app can create a patient and associate all measurements/results to them. | RN-003, BRD §2.3.1 |
 | PR-009 | Standards update from a product-controlled source; a pending update never breaks the installed version's offline operation. | RN-011 |
 | PR-010 | A professional's account determines plan access and, on another device, the recoverable data set. | RN-009, RN-010, BR-008 |
@@ -239,7 +239,7 @@ Coverage is derived from the value carried by each row, never from the JSON grou
 
 ### 9.3 Supported age range
 
-The app supports **0–60 months** (BRD §2.1). Every page states that coverage in the shared app bar (`PERCENTILES OMS (0–5 AÑOS)`), which satisfies AC-011; the old `0–24 meses` badge is gone.
+The app supports **0–60 months** (BRD §2.1). Every page states that coverage in the shared app bar (`PERCENTILES OMS · 0–5 AÑOS`), which satisfies AC-011; the old `0–24 meses` badge is gone.
 
 Because the app captures a birth date and never a typed age (FR-007), this range is enforced at capture time: the date picker is bounded to "today minus 60 months" through today, so a birth date that would place the child outside the published coverage cannot be selected, and the calculation itself stays guarded by the typed out-of-coverage failure (§9.4).
 
@@ -266,27 +266,31 @@ Consequences, all of them intentional:
 - The age is shown next to the confirmed birth date as read-only derived information, so the professional sees exactly what the percentile was computed at before confirming.
 - There is no fallback path that guesses either value. Missing demographics block the calculation; they are never defaulted, because a wrong-but-plausible percentile is worse than no percentile (BRD C-001).
 
-## 10. Metric classification (Basic vs. Advanced)
+## 10. Plan and metric classification (Standard vs. Premium / Complete)
 
-Deferred by the BRD (§7) and now defined, per owner decision. This is a **proposal pending commercial validation** (OQ-2).
+Deferred by the BRD (§7) and reorganized into a two-tier model, per owner decision. Commercial validation of the split and final naming of the upper tier (`Premium` vs. `Complete`) remain open (OQ-2).
 
-**Basic** — core adoption metrics present on standard WHO growth charts:
+**Standard** — core offline clinical workflow and consultation productivity:
 
 - `weightForAge`
 - `lengthHeightForAge` (length ≤24 mo, height 24–60 mo)
 - `headCircumferenceForAge`
 - `weightForLength` / `weightForHeight`
 - `bmiForAge`
+- WHO reference curves (`P3`–`P97`) and local patient history
+- Single-round read-only sharing via QR and PDF (or device share sheet)
+- Local professional profile attribution, e-invoicing, and manual WHO standards sync
 
-**Advanced** — differentiated value:
+**Premium (Complete)** — cloud continuity, longitudinal sharing, and advanced anthropometry:
 
+- Everything included in Standard
 - `armCircumferenceForAge`
 - `tricepsSkinfoldForAge`
 - `subscapularSkinfoldForAge`
 - Growth velocity (absolute only)
-- Preferred-metric configuration
-- Complete per-child history
-- Complete history sharing
+- Preferred-metric configuration and automated analysis
+- Complete per-child longitudinal history and complete history sharing
+- Automatic cloud backups, cross-device restore, and automatic WHO standards sync
 
 The MVP ships all nine metrics; plan gating (PR-007) is enforced when subscriptions are built post-MVP.
 
@@ -332,7 +336,7 @@ These are implementation considerations, **not** product requirements. They refl
 ## 14. Open questions
 
 - **OQ-1 — `S` interpolation space (Resolved).** Eliminated for age-based calculations by migrating to the official WHO Expanded daily tables (`0–1856` days). Sub-`0.1 cm` length/height queries use linear interpolation between adjacent `0.1 cm` rows.
-- **OQ-2 — Commercial validation of §10.** The Basic/Advanced metric split is now defined but is a commercial proposal; the owner must validate it before plan gating is built.
+- **OQ-2 — Commercial validation of §10.** The Standard vs. Premium (Complete) plan split is defined in §10, but pricing, trial design, and the final commercial name of the upper tier (`Premium` vs. `Complete`) must be validated before plan gating is built.
 - **OQ-3 — PDF visual/content design (Resolved).** Resolved as a 1-page A4 report aligned with `DESIGN.md` (teal `#196B7C` header with embedded patient card, recorded measurements + posture note, indicators table in clinical order with value, percentile, z-score, status badge and per-indicator WHO 2006 reference, 5-band Z-score key, and WHO attribution + read-only offline footer). The QR encodes a plain-text Spanish clinical summary readable offline by any phone camera without an account.
 - **OQ-4 — Validation tolerance (Resolved — Post-W6 audit complete).** Tightened Z-score validation from `±0.01` to `±0.004` SD against the official WHO Expanded z-score tables (`who_anthro_validation_test.dart`); across all 18 WHO Expanded XLSX tables (250,434 SD cells), 3-decimal table rounding produces a `0.003048` SD ceiling (`weightForLength`, male, `45.6 cm`, `SD3neg`). Retained `±0.1` percentile points because WHO's 3-decimal `SD0` rounding introduces up to `0.081970` percentile points (`weightForLength`, male, `46.4 cm`). Unrounded engine roundtrip (`LMSCalculator`) and CDF (`PercentileCalculator`) are separately verified to `±1e-12` SD and `±1e-5` percentile points.
 - **OQ-5 — Backup and sync infrastructure.** BRD (§7) leaves backup/sync infrastructure open; not needed for the offline MVP.

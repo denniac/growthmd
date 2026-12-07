@@ -440,7 +440,7 @@ void main() {
     // The WHO coverage the round was read from is stated once, in the app bar.
     // The position each value was scored at is not repeated under every card.
     expect(find.byType(ResultsPatientHeader), findsOneWidget);
-    expect(find.text('PERCENTILES OMS (0–5 AÑOS)'), findsOneWidget);
+    expect(find.text('PERCENTILES OMS · 0–5 AÑOS'), findsOneWidget);
     expect(find.textContaining('Referencia OMS '), findsNothing);
 
     // The age comes from the record, so nothing has to be asked for.

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:growthmd/data/services/app_build_info.dart';
 import 'package:growthmd/domain/models/professional_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +25,7 @@ class UserProfileDrawer extends StatelessWidget {
 
   static const Color _drawerBackground = Color(0xFFEEF2F7);
   static const Color _cardBorder = Color(0xFFE1E7EC);
+  static const Color _muted = Color(0xFF64748B);
   static const double _cardRadius = 16;
 
   @override
@@ -96,6 +98,19 @@ class UserProfileDrawer extends StatelessWidget {
                     onPressed: onPrivacyPressed,
                   ),
                 ],
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Text(
+                'GrowthMD · v${AppBuildInfo.appVersion}',
+                key: Key('profile_drawer_footer'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  color: _muted,
+                ),
               ),
             ),
           ],

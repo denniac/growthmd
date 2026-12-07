@@ -2,7 +2,7 @@
 
 - **Estado:** Borrador
 - **Autor:** Denilson Anachury
-- **Última actualización:** 2026-09-24
+- **Última actualización:** 2026-12-07
 - **Alcance de este documento:** Necesidad de negocio, objetivos, público, requerimientos de negocio, reglas de negocio, alcance y modelo comercial. No describe implementación técnica.
 
 ## 1. Contexto del negocio
@@ -82,10 +82,10 @@ El producto se enfoca específicamente en el seguimiento del crecimiento pediát
 - Generación de un PDF de solo lectura con los resultados.
 - Compartir resultados mediante QR y otros medios disponibles en el dispositivo.
 - Compartir el historial completo por niño según el plan contratado.
-- Planes de suscripción y sus beneficios diferenciados.
-- Sincronización manual de estándares OMS en Standard.
-- Sincronización automática de estándares OMS en Premium.
-- Backups y restauración de información en Premium.
+- Planes de suscripción y sus beneficios diferenciados (`Estándar` y `Premium (Complete)`).
+- Sincronización manual de estándares OMS en Estándar.
+- Sincronización automática de estándares OMS en Premium (Complete).
+- Backups y restauración de información en Premium (Complete).
 
 ### 2.2 Fuera de alcance
 
@@ -134,67 +134,64 @@ Las funciones de suscripción, backups, sincronización y recuperación multidis
 
 ## 3. Modelo de suscripción
 
-Los planes se organizan alrededor de tres niveles de valor:
+Los planes se organizan en **dos niveles de valor**:
 
-- **Basic:** acceso a la herramienta esencial de crecimiento pediátrico.
-- **Standard:** funcionalidades orientadas a productividad y uso profesional.
-- **Premium:** continuidad, respaldo y capacidades avanzadas.
+- **Estándar:** núcleo offline completo de crecimiento pediátrico y productividad en consulta.
+- **Premium (Complete):** continuidad en la nube, historial longitudinal compartible y capacidades antropométricas avanzadas.
 
-Los precios actuales son hipótesis comerciales iniciales y podrán validarse posteriormente con usuarios reales y datos de conversión.
+Los precios, descuentos y la denominación comercial definitiva del nivel superior (`Premium` vs. `Complete`) son hipótesis comerciales iniciales y se validarán posteriormente con usuarios reales y datos de conversión. La clasificación detallada de métricas y capacidades entre ambos planes se define en `docs/PRD.md` §10.
 
-### Plan Basic — $24.900 COP/mes
+### Plan Estándar — $39.900 COP/mes
 
-**Propósito:** permitir que el profesional utilice el núcleo de GrowthMD durante su consulta.
+**Propósito:** permitir el uso profesional diario del núcleo offline de GrowthMD sin fricciones artificiales.
 
-- Soporte offline.
-- Cálculos en el celular de acuerdo con los estándares de la OMS.
-- Métricas básicas de crecimiento.
-- Historial local de mediciones.
-- Compartir cálculos por QR.
-- Descuento por suscripción anual del 5%.
-
-### Plan Standard — $59.900 COP/mes
-
-**Propósito:** facilitar el uso profesional recurrente de GrowthMD.
-
-- Todo lo incluido en Basic.
-- Factura electrónica.
-- Compartir cálculos por QR y otros medios.
+- Soporte offline y cálculos OMS en el dispositivo (0–5 años).
+- Métricas esenciales de crecimiento OMS (Peso/Edad, Longitud o Talla/Edad, Perímetro cefálico/Edad, Peso/Longitud o Peso/Talla, IMC/Edad) y curvas de referencia P3–P97.
+- Historial local de mediciones por paciente.
+- Compartir resultados individuales de solo lectura por código QR y PDF (u otros medios disponibles en el dispositivo).
+- Perfil profesional local para atribución en reportes.
 - Sincronización manual de los estándares de la OMS.
+- Factura electrónica.
 - Descuento por suscripción anual del 10%.
-- Descuento por renovación del 5%.
 
-### Plan Premium — $99.900 COP/mes
+### Plan Premium (Complete) — $89.900 COP/mes
 
-**Propósito:** ofrecer continuidad de información y capacidades avanzadas.
+**Propósito:** ofrecer continuidad multidispositivo, respaldo en la nube, historial longitudinal compartible y capacidades antropométricas avanzadas.
 
-- Todo lo incluido en Standard.
-- Backups automáticos.
-- Restauración de información en otro dispositivo.
-- Métricas avanzadas de crecimiento.
-- Análisis automático.
-- Configuración de métricas preferentes.
-- Historial completo por niño.
-- Compartir historial completo por niño.
+- Todo lo incluido en Estándar.
+- Métricas avanzadas de crecimiento OMS (Perímetro brazal/Edad, Pliegue tricipital/Edad, Pliegue subescapular/Edad) y velocidad de crecimiento absoluta.
+- Análisis automático y configuración de métricas preferentes.
+- Historial longitudinal completo por niño y opción de compartir el historial completo.
+- Backups automáticos en la nube y restauración de información en otro dispositivo.
 - Sincronización automática de los estándares de la OMS.
 - Descuento por suscripción anual del 15%.
 - Descuento por renovación del 10%.
 
-> La clasificación detallada de métricas básicas y avanzadas se definirá posteriormente.
+| Capacidad | Estándar | Premium (Complete) |
+| --- | --- | --- |
+| Cálculos OMS offline (0–5 años) | Sí | Sí |
+| Métricas esenciales + curvas P3–P97 | Sí | Sí |
+| Métricas avanzadas (MUAC, pliegues) y velocidad | — | Sí |
+| Historial local de mediciones | Sí | Sí |
+| Compartir resultado individual (QR y PDF) | Sí | Sí |
+| Compartir historial completo por niño | — | Sí |
+| Análisis automático y métricas preferentes | — | Sí |
+| Actualización de estándares OMS | Manual | Automática |
+| Backups automáticos y restauración multidispositivo | — | Sí |
+| Factura electrónica | Sí | Sí |
 
 ### 3.1 Principio de monetización
 
-Basic no se elimina del producto. Su función es reducir la barrera de entrada y permitir que el profesional adopte el núcleo de GrowthMD.
+Consolidar los anteriores niveles Basic y Standard en un único plan **Estándar** elimina fricciones artificiales durante la consulta (como separar la exportación por QR de la exportación en PDF) y facilita la adopción completa del núcleo offline (opcionalmente acompañada de un periodo de prueba inicial en lugar de un tercer plan pago permanente).
 
-La diferenciación comercial debe producirse principalmente por:
+La diferenciación comercial de **Premium (Complete)** se concentra en:
 
-- productividad;
-- continuidad de los datos;
-- backups y restauración;
-- sincronización;
-- capacidades avanzadas.
+- continuidad de los datos y respaldo multidispositivo (backups automáticos y restauración);
+- historial longitudinal completo y compartible por niño;
+- sincronización automática de estándares;
+- antropometría avanzada, análisis automático y métricas preferentes.
 
-Los precios y la distribución de usuarios entre planes serán validados posteriormente mediante el comportamiento real de los usuarios.
+Los precios, la denominación comercial final (`Premium` vs. `Complete`) y la distribución de usuarios entre planes serán validados posteriormente mediante el comportamiento real de los usuarios.
 
 ## 4. Requisitos de entorno del usuario
 
@@ -252,8 +249,8 @@ Cuando un profesional inicia sesión en otro dispositivo, GrowthMD debe permitir
 
 Las actualizaciones de estándares deben originarse en una fuente controlada por el producto. La aplicación podrá recibir dichas actualizaciones según las capacidades del plan:
 
-- Standard: actualización manual.
-- Premium: actualización automática.
+- Estándar: actualización manual.
+- Premium (Complete): actualización automática.
 
 La disponibilidad de una actualización de estándares no debe impedir el funcionamiento offline de la versión de estándares actualmente instalada.
 
@@ -285,8 +282,8 @@ Las decisiones que no sean necesarias para validar el núcleo del producto se ma
 
 Entre ellas:
 
-- Definición detallada de métricas básicas y avanzadas.
-- Reglas comerciales definitivas de descuentos y renovaciones.
+- Validación comercial de la segmentación entre `Estándar` y `Premium (Complete)` (definida en `docs/PRD.md` §10) y definición del nombre comercial final del nivel superior (`Premium` vs. `Complete`).
+- Definición de periodo de prueba inicial y reglas comerciales definitivas de precios, descuentos y renovaciones.
 - Tratamiento definitivo de impuestos y costos de las tiendas.
 - Detalles de recuperación de cuenta.
 - Detalles de infraestructura de backups y sincronización.

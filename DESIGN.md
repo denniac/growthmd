@@ -154,10 +154,10 @@ Reuse these instead of composing new ones from scratch.
   directly above `NewMeasurementButton` on `RESULTADOS` once a round exists.
 - **`ShareResultSheet`** (`widgets/share_result_sheet.dart`) — drag handle,
   scroll-controlled, 500ms in / 250ms out; displays `Compartir resultado`, the
-  patient name, `Solo lectura · Sin conexión`, a white `#E1E7EC`-bordered card
-  holding a 200px `QrImageView` with the offline plain-text summary, inline
-  error/local-save feedback, primary `Compartir PDF` action (disabled while
-  generating, never a spinner), and `Cerrar`.
+  patient name, `Solo lectura`, a white `#E1E7EC`-bordered card holding a
+  220px `QrImageView` with a concise browser-view prompt, inline error or
+  `'PDF guardado en: ...'` fallback feedback, primary `Compartir PDF` action
+  (disabled while generating, never a spinner), and `Cerrar`.
 - **Read-only A4 PDF report** (`adapter/pdf/who_result_pdf_generator.dart`) —
   1-page A4 report using `DM Sans` and `JetBrains Mono`: `#196B7C` header with
   `SOLO LECTURA` badge and embedded patient card, `MEDICIONES REGISTRADAS`
@@ -170,11 +170,11 @@ Reuse these instead of composing new ones from scratch.
   professional name, specialty/email, and optional local avatar photo, with
   initials fallback in `UserProfileBadge` and wired `EditProfileSheet`,
   `ProfilePhotoActionSheet`, `AboutGrowthMdSheet`, and `PrivacyPolicySheet`). `UserProfileDrawer`
-  uses `#EEF2F7` background and standalone `16`px-radius white `#E1E7EC`
-  cards separated by `12`px gaps with no dividers; unwired post-MVP entries are
-  omitted.
+  uses `#EEF2F7` background, standalone `16`px-radius white `#E1E7EC` cards
+  separated by `12`px gaps with no dividers, and a pinned footer displaying
+  `GrowthMD · v<version>`; unwired post-MVP entries are omitted.
 - **`CustomAppBar`** — primary background, `toolbarHeight 90`. The uppercase
-  subtitle states the coverage (`PERCENTILES OMS (0–5 AÑOS)`) over the title
+  subtitle states the coverage (`PERCENTILES OMS · 0–5 AÑOS`) over the title
   `GrowthMD`; the action is the `UserProfileBadge`, which opens the drawer. Its
   shared styles (`subtitleStyle`, `titleStyle`, `badgeFillColor`) are the source
   for every other header surface.
@@ -184,7 +184,7 @@ Reuse these instead of composing new ones from scratch.
 
   ```text
   ┌──────────────────────────────────────────────────┐
-  │ PERCENTILES OMS (0–5 AÑOS)                  (👤) │  ← CustomAppBar
+  │ PERCENTILES OMS · 0–5 AÑOS                  (👤) │  ← CustomAppBar
   │ GrowthMD                                         │
   │ ┌──────────────────────────────────────────────┐ │
   │ │ Ana Ruiz                                     │ │  ← ResultsPatientHeader

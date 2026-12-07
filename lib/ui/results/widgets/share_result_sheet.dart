@@ -50,7 +50,7 @@ class ShareResultSheet extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Solo lectura · Sin conexión',
+                'Solo lectura',
                 style: TextStyle(fontSize: 13, color: _muted),
               ),
               const SizedBox(height: 16),
@@ -73,9 +73,7 @@ class ShareResultSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Escanea con la cámara de cualquier celular para abrir '
-                      'el reporte de solo lectura en el navegador, sin instalar '
-                      'apps ni crear cuenta.',
+                      'Escanea el código QR para ver el reporte en el navegador.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12, color: _muted),
                     ),
@@ -103,7 +101,7 @@ class ShareResultSheet extends StatelessWidget {
                     border: Border.all(color: _border),
                   ),
                   child: Text(
-                    'PDF guardado localmente: $filePath',
+                    'PDF guardado en: $filePath',
                     style: const TextStyle(fontSize: 12, color: _muted),
                   ),
                 ),

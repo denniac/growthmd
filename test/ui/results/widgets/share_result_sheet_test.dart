@@ -99,7 +99,12 @@ void main() {
 
       expect(find.text('Compartir resultado'), findsOneWidget);
       expect(find.text('Ana Ruiz'), findsOneWidget);
-      expect(find.text('Solo lectura · Sin conexión'), findsOneWidget);
+      expect(find.text('Solo lectura'), findsOneWidget);
+      expect(
+        find.text('Escanea el código QR para ver el reporte en el navegador.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Sin conexión'), findsNothing);
 
       final qrFinder = find.byKey(const Key('share_result_qr_code'));
       expect(qrFinder, findsOneWidget);
@@ -144,11 +149,10 @@ void main() {
 
         expect(sharedFile, report.suggestedFileName);
         expect(
-          find.text(
-            'PDF guardado localmente: /tmp/${report.suggestedFileName}',
-          ),
+          find.text('PDF guardado en: /tmp/${report.suggestedFileName}'),
           findsOneWidget,
         );
+        expect(find.textContaining('localmente'), findsNothing);
       },
     );
 

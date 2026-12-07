@@ -167,7 +167,7 @@ void main() {
     await _calculate(viewModel);
     await _pumpPage(tester, viewModel);
 
-    expect(find.text('PERCENTILES OMS (0–5 AÑOS)'), findsOneWidget);
+    expect(find.text('PERCENTILES OMS · 0–5 AÑOS'), findsOneWidget);
     expect(find.textContaining('Referencia OMS'), findsNothing);
   });
 

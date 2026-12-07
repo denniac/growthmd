@@ -96,6 +96,18 @@ void main() {
           tester.getTopLeft(find.text('Política de privacidad')).dy,
           greaterThan(tester.getTopLeft(find.text('Acerca de GrowthMD')).dy),
         );
+        final footerFinder = find.byKey(const Key('profile_drawer_footer'));
+        expect(footerFinder, findsOneWidget);
+        expect(
+          find.text('GrowthMD · v${AppBuildInfo.appVersion}'),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(footerFinder).dy,
+          greaterThan(
+            tester.getBottomLeft(find.text('Política de privacidad')).dy,
+          ),
+        );
 
         expect(find.text('Nombre del usuario'), findsNothing);
         expect(find.text('usuario@email.com'), findsNothing);

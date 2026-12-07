@@ -67,7 +67,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'PERCENTILES OMS (0–5 AÑOS)',
+            'PERCENTILES OMS · 0–5 AÑOS',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: subtitleStyle,
