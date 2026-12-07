@@ -99,7 +99,7 @@ class WhoResultPdfGenerator implements ResultPdfGenerator {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    'REPORTE DE CRECIMIENTO · PERCENTILES OMS (0–5 AÑOS)',
+                    'REPORTE DE CRECIMIENTO · PERCENTILES OMS · ${report.whoCoverageLabel.toUpperCase()}',
                     style: pw.TextStyle(
                       font: fonts.sans,
                       fontSize: 7.5,
@@ -601,12 +601,6 @@ class WhoResultPdfGenerator implements ResultPdfGenerator {
             'Atribución OMS: datos derivados de los Patrones de Crecimiento '
             'Infantil de la OMS (Ginebra, 2006). GrowthMD es una herramienta '
             'independiente no afiliada ni certificada por la OMS.',
-            style: const pw.TextStyle(fontSize: 6.8, color: _subtle),
-          ),
-          pw.SizedBox(height: 2),
-          pw.Text(
-            'Documento informativo de solo lectura generado offline en el '
-            'dispositivo del profesional. No requiere cuenta ni acceso de escritura.',
             style: const pw.TextStyle(fontSize: 6.8, color: _subtle),
           ),
         ],

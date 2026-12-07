@@ -158,12 +158,12 @@ Reuse these instead of composing new ones from scratch.
   220px `QrImageView` with a concise browser-view prompt, inline error or
   `'PDF guardado en: ...'` fallback feedback, primary `Compartir PDF` action
   (disabled while generating, never a spinner), and `Cerrar`.
-- **Read-only A4 PDF report** (`adapter/pdf/who_result_pdf_generator.dart`) —
+- **Read-only A4 PDF report** (`lib/data/services/who_result_pdf_generator.dart`) —
   1-page A4 report using `DM Sans` and `JetBrains Mono`: `#196B7C` header with
   `SOLO LECTURA` badge and embedded patient card, `MEDICIONES REGISTRADAS`
   with posture/adjustment note, `INDICADORES OMS` table in `clinicalOrder` with
   per-indicator WHO 2006 reference and `DESIGN.md` status pills, 5-band Z-score
-  key, and WHO attribution + read-only footer.
+  key, and WHO reference + attribution footer.
 - **`CustomScaffold`** (`core/ui/widgets/custom_scaffold.dart`) — the scaffold
   every tab (MEDIR, RESULTADOS, HISTORIAL) is built on: a `CustomAppBar` and the
   `UserProfileDrawer` as its end drawer, driven by `ProfileViewModel` (local

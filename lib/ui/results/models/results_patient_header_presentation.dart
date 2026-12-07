@@ -50,6 +50,6 @@ final class ResultsPatientHeaderPresentation {
   /// `9 meses 12 días`, `2 años 3 meses y 4 días`.
   final String ageLabel;
 
-  /// The age range the bundled WHO tables cover, `0–60 meses`.
+  /// The age range the bundled WHO tables cover, `0–5 años`.
   final String referenceLabel;
 }

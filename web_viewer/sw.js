@@ -1,4 +1,4 @@
-const CACHE_NAME = 'growthmd-viewer-v3';
+const CACHE_NAME = 'growthmd-viewer-v4';
 const ASSETS = ['./', './index.html', './privacy/'];
 
 self.addEventListener('install', (event) => {

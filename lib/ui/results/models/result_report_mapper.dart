@@ -17,7 +17,7 @@ import 'package:growthmd/ui/results/models/z_score_reference_band.dart';
 /// professional sees on `RESULTADOS`.
 abstract final class ResultReportMapper {
   static const String _whoReferenceSummary =
-      'Estándares de Crecimiento Infantil OMS (2006), 0–60 meses';
+      'Estándares de Crecimiento Infantil OMS (2006), 0–5 años';
 
   static ResultReport fromRound({
     required GrowthResult result,
@@ -275,22 +275,22 @@ abstract final class ResultReportMapper {
     GrowthIndicator indicator, {
     required int ageDays,
   }) => switch (indicator) {
-    GrowthIndicator.weightForAge => 'OMS 2006 · Peso/Edad 0–60 meses',
+    GrowthIndicator.weightForAge => 'OMS 2006 · Peso/Edad 0–5 años',
     GrowthIndicator.lengthForAge =>
       ageDays < GrowthCalculator.recumbentCutoffDays
-          ? 'OMS 2006 · Longitud/Edad 0–24 meses'
-          : 'OMS 2006 · Estatura/Edad 24–60 meses',
+          ? 'OMS 2006 · Longitud/Edad 0–2 años'
+          : 'OMS 2006 · Estatura/Edad 2–5 años',
     GrowthIndicator.weightForLength => 'OMS 2006 · Peso/Longitud (45–110 cm)',
     GrowthIndicator.weightForHeight => 'OMS 2006 · Peso/Estatura (65–120 cm)',
-    GrowthIndicator.bmiForAge => 'OMS 2006 · IMC/Edad 0–60 meses',
+    GrowthIndicator.bmiForAge => 'OMS 2006 · IMC/Edad 0–5 años',
     GrowthIndicator.headCircumferenceForAge =>
-      'OMS 2006 · Perímetro cefálico 0–60 meses',
+      'OMS 2006 · Perímetro cefálico 0–5 años',
     GrowthIndicator.armCircumferenceForAge =>
-      'OMS 2006 · Perímetro brazal 3–60 meses',
+      'OMS 2006 · Perímetro brazal 3 meses–5 años',
     GrowthIndicator.tricepsSkinfoldForAge =>
-      'OMS 2006 · Pliegue tríceps 3–60 meses',
+      'OMS 2006 · Pliegue tríceps 3 meses–5 años',
     GrowthIndicator.subscapularSkinfoldForAge =>
-      'OMS 2006 · Pliegue subescapular 3–60 meses',
+      'OMS 2006 · Pliegue subescapular 3 meses–5 años',
   };
 
   static String _buildFileName({

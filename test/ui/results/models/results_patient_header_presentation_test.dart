@@ -56,10 +56,10 @@ void main() {
     });
 
     test('reports the coverage the bundled WHO tables actually have', () {
-      expect(header.referenceLabel, '0–60 meses');
+      expect(header.referenceLabel, '0–5 años');
       expect(
         whoCoverageLabel(),
-        '0–${PatientProfile.maxMonths.toInt()} meses',
+        '0–${PatientProfile.maxMonths.toInt() ~/ 12} años',
         reason: 'the badge must not claim a coverage the data does not have',
       );
     });

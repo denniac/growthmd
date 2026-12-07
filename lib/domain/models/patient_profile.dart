@@ -64,7 +64,7 @@ final class PatientProfile {
   }
 
   /// Oldest age the bundled standards cover, in months (used by date pickers
-  /// and the `0–60 meses` coverage label).
+  /// and the `0–5 años` coverage label).
   static const double maxMonths = 60;
 
   /// Oldest age the bundled WHO Expanded daily tables cover, in days.

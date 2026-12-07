@@ -420,15 +420,15 @@
       'use strict';
 
       var INDICATORS = {
-        wfa: { label: 'PESO / EDAD', unit: 'kg', ref: 'OMS 2006 · Peso/Edad 0–60 meses' },
+        wfa: { label: 'PESO / EDAD', unit: 'kg', ref: 'OMS 2006 · Peso/Edad 0–5 años' },
         lfa: { label: 'TALLA / EDAD', unit: 'cm' },
         wfl: { label: 'PESO / TALLA', unit: 'kg', ref: 'OMS 2006 · Peso/Longitud (45–110 cm)' },
         wfh: { label: 'PESO / ESTATURA', unit: 'kg', ref: 'OMS 2006 · Peso/Estatura (65–120 cm)' },
-        bmi: { label: 'IMC / EDAD', unit: 'kg/m²', ref: 'OMS 2006 · IMC/Edad 0–60 meses' },
-        hcfa: { label: 'PERÍMETRO CEFÁLICO / EDAD', unit: 'cm', ref: 'OMS 2006 · Perímetro cefálico 0–60 meses' },
-        acfa: { label: 'PERÍMETRO BRAZAL / EDAD', unit: 'cm', ref: 'OMS 2006 · Perímetro brazal 3–60 meses' },
-        tsfa: { label: 'PLIEGUE TRÍCEPS / EDAD', unit: 'mm', ref: 'OMS 2006 · Pliegue tríceps 3–60 meses' },
-        ssfa: { label: 'PLIEGUE SUBESCAPULAR / EDAD', unit: 'mm', ref: 'OMS 2006 · Pliegue subescapular 3–60 meses' }
+        bmi: { label: 'IMC / EDAD', unit: 'kg/m²', ref: 'OMS 2006 · IMC/Edad 0–5 años' },
+        hcfa: { label: 'PERÍMETRO CEFÁLICO / EDAD', unit: 'cm', ref: 'OMS 2006 · Perímetro cefálico 0–5 años' },
+        acfa: { label: 'PERÍMETRO BRAZAL / EDAD', unit: 'cm', ref: 'OMS 2006 · Perímetro brazal 3 meses–5 años' },
+        tsfa: { label: 'PLIEGUE TRÍCEPS / EDAD', unit: 'mm', ref: 'OMS 2006 · Pliegue tríceps 3 meses–5 años' },
+        ssfa: { label: 'PLIEGUE SUBESCAPULAR / EDAD', unit: 'mm', ref: 'OMS 2006 · Pliegue subescapular 3 meses–5 años' }
       };
 
       var STATUS_LABELS = {
@@ -515,8 +515,8 @@
       function indicatorReference(code, ageDays) {
         if (code === 'lfa') {
           return ageDays < 731
-            ? 'OMS 2006 · Longitud/Edad 0–24 meses'
-            : 'OMS 2006 · Estatura/Edad 24–60 meses';
+            ? 'OMS 2006 · Longitud/Edad 0–2 años'
+            : 'OMS 2006 · Estatura/Edad 2–5 años';
         }
         var meta = INDICATORS[code];
         return meta && meta.ref ? meta.ref : 'Estándares de Crecimiento Infantil OMS (2006)';
@@ -526,7 +526,7 @@
         root.replaceChildren();
 
         var header = el('section', 'header-card');
-        var kicker = el('div', 'kicker', 'REPORTE DE CRECIMIENTO · PERCENTILES OMS (0–5 AÑOS)');
+        var kicker = el('div', 'kicker', 'REPORTE DE CRECIMIENTO · PERCENTILES OMS · 0–5 AÑOS');
         var brand = el('h1', 'brand', 'GrowthMD');
         header.appendChild(kicker);
         header.appendChild(brand);
@@ -547,7 +547,7 @@
         var top = el('div', 'header-top');
 
         var titleCol = el('div');
-        titleCol.appendChild(el('div', 'kicker', 'REPORTE DE CRECIMIENTO · PERCENTILES OMS (0–5 AÑOS)'));
+        titleCol.appendChild(el('div', 'kicker', 'REPORTE DE CRECIMIENTO · PERCENTILES OMS · 0–5 AÑOS'));
         titleCol.appendChild(el('h1', 'brand', 'GrowthMD'));
         top.appendChild(titleCol);
 
@@ -691,7 +691,7 @@
           footer.appendChild(el('div', 'footer-prof', profLine));
         }
         footer.appendChild(
-          el('div', '', 'Referencia: Estándares de Crecimiento Infantil OMS (2006), 0–60 meses.')
+          el('div', '', 'Referencia: Estándares de Crecimiento Infantil OMS (2006), 0–5 años.')
         );
         footer.appendChild(
           el(

@@ -88,7 +88,11 @@ void main() {
         expect(report.birthDateLabel, '01/07/2024');
         expect(report.measurementDateLabel, '01/01/2025 09:05');
         expect(report.ageLabel, '6 meses');
-        expect(report.whoCoverageLabel, '0–60 meses');
+        expect(report.whoCoverageLabel, '0–5 años');
+        expect(
+          report.whoReferenceSummary,
+          'Estándares de Crecimiento Infantil OMS (2006), 0–5 años',
+        );
         expect(report.postureLabel, 'Acostado');
         expect(report.postureAdjustmentNote, isNull);
         expect(
@@ -115,11 +119,11 @@ void main() {
         expect(weightRow.zScoreLabel, '−2.40');
         expect(weightRow.status, GrowthStatus.alert);
         expect(weightRow.statusLabel, 'ALERTA');
-        expect(weightRow.referenceLabel, 'OMS 2006 · Peso/Edad 0–60 meses');
+        expect(weightRow.referenceLabel, 'OMS 2006 · Peso/Edad 0–5 años');
 
         final lengthRow = report.indicators[1];
         expect(lengthRow.status, GrowthStatus.normal);
-        expect(lengthRow.referenceLabel, 'OMS 2006 · Longitud/Edad 0–24 meses');
+        expect(lengthRow.referenceLabel, 'OMS 2006 · Longitud/Edad 0–2 años');
 
         final bmiRow = report.indicators[3];
         expect(bmiRow.valueLabel, '16');
@@ -202,7 +206,7 @@ void main() {
       );
       expect(
         report.indicators.first.referenceLabel,
-        'OMS 2006 · Estatura/Edad 24–60 meses',
+        'OMS 2006 · Estatura/Edad 2–5 años',
       );
       expect(
         report.indicators.last.referenceLabel,
@@ -213,6 +217,136 @@ void main() {
       expect(decodedQr.professionalName, isNull);
       expect(decodedQr.postureCode, 'R');
       expect(decodedQr.postureAdjustmentCode, -1);
+    });
+
+    test('uses unified year ranges for all age-based indicators', () {
+      final result = GrowthResult(
+        profile: PatientProfile(
+          sex: Sex.female,
+          birthDate: DateTime.utc(2022, 1, 1),
+          measurementDate: DateTime.utc(2025, 1, 1),
+        ),
+        points: const [
+          GrowthPoint(
+            indicator: GrowthIndicator.weightForAge,
+            sex: Sex.female,
+            value: 14.0,
+            referencePosition: 36,
+            l: 1,
+            m: 13.9,
+            s: 0.1,
+            zScore: 0.1,
+            percentile: 54.0,
+          ),
+          GrowthPoint(
+            indicator: GrowthIndicator.lengthForAge,
+            sex: Sex.female,
+            value: 95.0,
+            referencePosition: 36,
+            l: 1,
+            m: 95.1,
+            s: 0.04,
+            zScore: 0.0,
+            percentile: 50.0,
+          ),
+          GrowthPoint(
+            indicator: GrowthIndicator.bmiForAge,
+            sex: Sex.female,
+            value: 15.5,
+            referencePosition: 36,
+            l: 1,
+            m: 15.4,
+            s: 0.08,
+            zScore: 0.1,
+            percentile: 54.0,
+          ),
+          GrowthPoint(
+            indicator: GrowthIndicator.headCircumferenceForAge,
+            sex: Sex.female,
+            value: 48.5,
+            referencePosition: 36,
+            l: 1,
+            m: 48.5,
+            s: 0.03,
+            zScore: 0.0,
+            percentile: 50.0,
+          ),
+          GrowthPoint(
+            indicator: GrowthIndicator.armCircumferenceForAge,
+            sex: Sex.female,
+            value: 15.7,
+            referencePosition: 36,
+            l: 1,
+            m: 15.7,
+            s: 0.08,
+            zScore: 0.0,
+            percentile: 50.0,
+          ),
+          GrowthPoint(
+            indicator: GrowthIndicator.tricepsSkinfoldForAge,
+            sex: Sex.female,
+            value: 8.5,
+            referencePosition: 36,
+            l: 1,
+            m: 8.5,
+            s: 0.18,
+            zScore: 0.0,
+            percentile: 50.0,
+          ),
+          GrowthPoint(
+            indicator: GrowthIndicator.subscapularSkinfoldForAge,
+            sex: Sex.female,
+            value: 6.2,
+            referencePosition: 36,
+            l: 1,
+            m: 6.2,
+            s: 0.2,
+            zScore: 0.0,
+            percentile: 50.0,
+          ),
+        ],
+      );
+
+      final report = ResultReportMapper.fromRound(
+        result: result,
+        patientName: 'Sofía',
+      );
+
+      final refsByIndicator = {
+        for (final row in report.indicators) row.indicator: row.referenceLabel,
+      };
+
+      expect(
+        refsByIndicator[GrowthIndicator.weightForAge],
+        'OMS 2006 · Peso/Edad 0–5 años',
+      );
+      expect(
+        refsByIndicator[GrowthIndicator.lengthForAge],
+        'OMS 2006 · Estatura/Edad 2–5 años',
+      );
+      expect(
+        refsByIndicator[GrowthIndicator.bmiForAge],
+        'OMS 2006 · IMC/Edad 0–5 años',
+      );
+      expect(
+        refsByIndicator[GrowthIndicator.headCircumferenceForAge],
+        'OMS 2006 · Perímetro cefálico 0–5 años',
+      );
+      expect(
+        refsByIndicator[GrowthIndicator.armCircumferenceForAge],
+        'OMS 2006 · Perímetro brazal 3 meses–5 años',
+      );
+      expect(
+        refsByIndicator[GrowthIndicator.tricepsSkinfoldForAge],
+        'OMS 2006 · Pliegue tríceps 3 meses–5 años',
+      );
+      expect(
+        refsByIndicator[GrowthIndicator.subscapularSkinfoldForAge],
+        'OMS 2006 · Pliegue subescapular 3 meses–5 años',
+      );
+      for (final ref in refsByIndicator.values) {
+        expect(ref, isNot(contains('60 meses')));
+      }
     });
   });
 }

@@ -26,7 +26,7 @@ Future<void> _pumpHeader(
                 patientName: 'Paciente',
                 sexLabel: 'Masculino',
                 ageLabel: '24 meses',
-                referenceLabel: '0–60 meses',
+                referenceLabel: '0–5 años',
               ),
         ),
       ),
@@ -136,7 +136,7 @@ void main() {
         patientName: 'Emilia Valentina Rodríguez Gómez',
         sexLabel: 'Femenino',
         ageLabel: '9 meses 13 días',
-        referenceLabel: '0–60 meses',
+        referenceLabel: '0–5 años',
       ),
     );
 
@@ -156,7 +156,7 @@ void main() {
         patientName: name,
         sexLabel: 'Femenino',
         ageLabel: '9 meses 13 días',
-        referenceLabel: '0–60 meses',
+        referenceLabel: '0–5 años',
       ),
     );
 

@@ -10,13 +10,12 @@ extension SexPresentation on Sex {
 }
 
 /// The age range the WHO standards bundled with the app cover, which is the
-/// range a percentile on this device can come from.
+/// range a percentile on this device can come from (`0–5 años`).
 ///
 /// It is read off [PatientProfile.maxMonths] rather than written out, so the
 /// badge cannot claim a coverage the data does not have. The en dash is closed
-/// up (`0–60`, no spaces) to read exactly like the badge MEDIR and HISTORIAL
-/// carry.
-String whoCoverageLabel() => '0–${PatientProfile.maxMonths.toInt()} meses';
+/// up (`0–5`, no spaces) to read consistently with the app bar subtitle.
+String whoCoverageLabel() => '0–${PatientProfile.maxMonths.toInt() ~/ 12} años';
 
 /// The age of the child at the moment the standards were read, in the units a
 /// professional states an age in: `9 meses 12 días`, `1 mes`, `2 años 3 meses
