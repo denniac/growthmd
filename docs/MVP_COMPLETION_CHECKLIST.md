@@ -31,9 +31,11 @@ subscription-plan features are outside this checklist.
   - Implemented binary-search exact daily lookup, linear interpolation for
     sub-`0.1 cm` positions, UTC calendar-day `Age`, and WHO `SD23` restricted
     tail linearization (`|z| > 3`).
-  - Agreed on `±0.01` SD / `±0.1` percentile tolerance (OQ-4, documented for
-    future tightening review) and verified all 9 indicators × 2 sexes in
-    `who_anthro_validation_test.dart` (`371` tests passing).
+  - Tightened Z-score tolerance from `±0.01` to `±0.004` SD in the OQ-4
+    post-W6 audit while retaining `±0.1` percentile points (3-decimal WHO
+    `SD0` quantization floor `0.082` pct pts across all 250,434 XLSX cells),
+    verified exact unrounded engine precision (`±1e-12` SD / `±1e-5` pct pts),
+    and verified all 9 indicators × 2 sexes in `who_anthro_validation_test.dart`.
 
 - [x] **Complete all nine MVP indicators.**
   - Added measurement inputs (collapsible advanced section) and calculation
@@ -93,8 +95,13 @@ subscription-plan features are outside this checklist.
 - [x] **2. W16 — Physical Android validation & profile drawer cleanup:** profile
   customization, local avatar photo, and drawer cleanup implemented and verified
   on OPPO Reno 11 (ColorOS 16.0.5) + QR scan on Google Pixel 7 Pro (Android 17).
-- [ ] **3. Post-W6 audit (OQ-4):** review whether the `±0.01` SD / `±0.1`
-  percentile tolerance in `who_anthro_validation_test.dart` can be tightened.
+- [x] **3. Post-W6 audit (OQ-4):** tightened Z-score tolerance in
+  `who_anthro_validation_test.dart` from `±0.01` to `±0.004` SD across all 9
+  indicators × 2 sexes (global WHO 3-decimal quantization max `0.003048` SD at
+  `weightForLength` male `45.6 cm` `SD3neg`), retained `±0.1` percentile points
+  due to WHO's 3-decimal `SD0` quantization floor (`0.081970` pct pts at
+  `weightForLength` male `46.4 cm`), and verified unrounded engine precision
+  within `±1e-12` SD and `±1e-5` percentile points.
 
 ## Not required for this MVP
 

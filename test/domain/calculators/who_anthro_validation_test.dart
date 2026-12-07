@@ -16,16 +16,20 @@ import 'package:growthmd/domain/models/patient.dart';
 
 /// WHO Child Growth Standards validation suite (W6, PRD NFR-009 / AC-010).
 ///
-/// Agreed validation tolerance (OQ-4):
-/// - Z-score: `±0.01` SD against official WHO Expanded z-score XLSX values.
-/// - Percentile: `±0.1` percentile points against the normal CDF of the WHO
-///   reference z-score.
-///
-/// Note: The `±0.01` SD / `±0.1` percentile gap is documented in `docs/PRD.md`
-/// and `MEMORY.md` so future audits can verify whether an even tighter bound is
-/// needed or achievable (WHO publishes SD values rounded to 3 decimals).
-const double _zTolerance = 0.01;
+/// Post-W6 audit (OQ-4) validation tolerances:
+/// - Z-score against WHO Expanded XLSX SD tables: `±0.004` SD (tightened 2.5x
+///   from `±0.01` SD). Across all 18 official WHO Expanded XLSX tables
+///   (250,434 SD cells), the maximum quantization residual from WHO's 3-decimal
+///   SD rounding is `0.003048` SD (`weightForLength`, male, `45.6 cm`, `SD3neg`).
+/// - Percentile against WHO Expanded XLSX SD tables: `±0.1` percentile points
+///   (retained because WHO's 3-decimal `SD0` rounding produces up to `0.081970`
+///   percentile points of residual at `weightForLength`, male, `46.4 cm`).
+/// - Unrounded calculation engine (`LMSCalculator` + `PercentileCalculator`):
+///   separately verified to `±1e-12` SD and `±1e-5` percentile points.
+const double _zTolerance = 0.004;
 const double _percentileTolerance = 0.1;
+const double _exactZTolerance = 1e-12;
+const double _exactPercentileTolerance = 1e-5;
 
 const String _assetPath = 'assets/data/who_standards.min.json';
 
@@ -955,6 +959,28 @@ void main() {
           ),
           (
             sex: Sex.male,
+            position: 45.6,
+            sd4Neg: 1.783,
+            sd3Neg: 1.956,
+            sd2Neg: 2.128,
+            sd0: 2.541,
+            sd2: 3.07,
+            sd3: 3.391,
+            sd4: 3.712,
+          ),
+          (
+            sex: Sex.male,
+            position: 46.4,
+            sd4Neg: 1.88,
+            sd3Neg: 2.061,
+            sd2Neg: 2.242,
+            sd0: 2.674,
+            sd2: 3.228,
+            sd3: 3.564,
+            sd4: 3.899,
+          ),
+          (
+            sex: Sex.male,
             position: 67.2,
             sd4Neg: 5.656,
             sd3Neg: 6.146,
@@ -1153,7 +1179,7 @@ void main() {
         );
 
         expect(bmi.zScore, closeTo(4.0, _zTolerance));
-        expect(wfa.zScore, closeTo(3.08, _zTolerance));
+        expect(wfa.zScore, closeTo(3.0784, _zTolerance));
         expect(hcfa.zScore, closeTo(3.0, _zTolerance));
       },
     );
@@ -1243,6 +1269,119 @@ void main() {
         expect(lfa.zScore, closeTo(0.0, _zTolerance));
         expect(bmi.zScore, closeTo(-0.0430, _zTolerance));
         expect(hcfa.zScore, closeTo(0.0, _zTolerance));
+      },
+    );
+  });
+
+  group('Exact engine precision (unrounded LMS + normal CDF)', () {
+    test(
+      'unrounded LMS and SD23 roundtrip holds to 1e-12 SD across all 9 indicators',
+      () async {
+        const positionsByIndicator = <GrowthIndicator, List<double>>{
+          GrowthIndicator.weightForAge: [0, 365, 730, 731, 1856],
+          GrowthIndicator.lengthForAge: [0, 365, 730, 731, 1856],
+          GrowthIndicator.bmiForAge: [0, 365, 730, 731, 1856],
+          GrowthIndicator.headCircumferenceForAge: [0, 365, 730, 731, 1856],
+          GrowthIndicator.armCircumferenceForAge: [91, 365, 1856],
+          GrowthIndicator.tricepsSkinfoldForAge: [91, 365, 1856],
+          GrowthIndicator.subscapularSkinfoldForAge: [91, 365, 1856],
+          GrowthIndicator.weightForLength: [45, 45.6, 46.4, 67.2, 110],
+          GrowthIndicator.weightForHeight: [65, 90.5, 120],
+        };
+
+        for (final indicator in GrowthIndicator.values) {
+          final positions = positionsByIndicator[indicator]!;
+          for (final sex in Sex.values) {
+            for (final position in positions) {
+              final row = (await repository.getStandards(
+                indicator: indicator,
+                sex: sex,
+                position: position,
+              )).single;
+
+              for (final expectedZ in [-4.0, -3.0, -2.0, 0.0, 2.0, 3.0, 4.0]) {
+                final double exactValue;
+                if (indicator.usesRestrictedLms && expectedZ == 4.0) {
+                  final sd3Pos = lms.calculateValue(
+                    zScore: 3,
+                    l: row.l,
+                    m: row.m,
+                    s: row.s,
+                  );
+                  final sd2Pos = lms.calculateValue(
+                    zScore: 2,
+                    l: row.l,
+                    m: row.m,
+                    s: row.s,
+                  );
+                  exactValue = sd3Pos + (sd3Pos - sd2Pos);
+                } else if (indicator.usesRestrictedLms && expectedZ == -4.0) {
+                  final sd3Neg = lms.calculateValue(
+                    zScore: -3,
+                    l: row.l,
+                    m: row.m,
+                    s: row.s,
+                  );
+                  final sd2Neg = lms.calculateValue(
+                    zScore: -2,
+                    l: row.l,
+                    m: row.m,
+                    s: row.s,
+                  );
+                  exactValue = sd3Neg - (sd2Neg - sd3Neg);
+                } else {
+                  exactValue = lms.calculateValue(
+                    zScore: expectedZ,
+                    l: row.l,
+                    m: row.m,
+                    s: row.s,
+                  );
+                }
+
+                final actualZ = lms.calculateZScore(
+                  value: exactValue,
+                  l: row.l,
+                  m: row.m,
+                  s: row.s,
+                  restrictTails: indicator.usesRestrictedLms,
+                );
+
+                expect(
+                  actualZ,
+                  closeTo(expectedZ, _exactZTolerance),
+                  reason:
+                      '${indicator.name} ${sex.name} pos=$position '
+                      'z=$expectedZ',
+                );
+              }
+            }
+          }
+        }
+      },
+    );
+
+    test(
+      'normal CDF percentile conversion matches exact values within 1e-5 percentile points',
+      () {
+        const referencePercentiles = [
+          (z: -4.0, pct: 0.003167124183),
+          (z: -3.0, pct: 0.134989803163),
+          (z: -2.0, pct: 2.275013194818),
+          (z: -1.0, pct: 15.865525393146),
+          (z: 0.0, pct: 50.000000000000),
+          (z: 1.0, pct: 84.134474606854),
+          (z: 2.0, pct: 97.724986805182),
+          (z: 3.0, pct: 99.865010196837),
+          (z: 4.0, pct: 99.996832875817),
+        ];
+
+        for (final entry in referencePercentiles) {
+          expect(
+            percentiles.fromZScore(entry.z),
+            closeTo(entry.pct, _exactPercentileTolerance),
+            reason: 'z=${entry.z}',
+          );
+        }
       },
     );
   });

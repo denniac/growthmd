@@ -17,17 +17,17 @@ against the official WHO Expanded daily tables (`0–1856` days; `0.1 cm`
 length/height): patient registration with name, birth date and sex (W2/W7/W24),
 age-suggested posture (`Acostado`/`De pie`) with `±0.7 cm` WHO adjustment plus
 collapsible optional MUAC/skinfolds (W5), exact-day scoring with `SD23` tails
-(`|z| > 3`) validated within `±0.01` SD / `±0.1` percentile (W1/W4/W6/W11),
+(`|z| > 3`) validated within `±0.004` SD / `±0.1` percentile (W1/W4/W6/W11/W28),
 WHO / Res. 2465 per-indicator clinical bands (`GrowthStatus`), local persistence
 and newest-first history (W7/W8), WHO reference curves (P3–P97) with trajectory
 (W8/W9), and z-score legend + `← Nueva medición` reset flow (W15), offline read-only PDF
 + `#z1.` QR web viewer (`WhoResultPdfGenerator`, `ReportQrCodec`, `web_viewer/`,
 W10), and local professional profile + avatar photo (`ProfileViewModel`, W16).
 
-Open next steps: generate the private upload keystore (`android/key.properties`) and complete store console declarations (Data Safety, Health Apps, Apple Nutrition Labels & Age Rating), plus future audit on tightening the `±0.01` SD / `±0.1` percentile tolerance. All MVP
+Open next steps: generate the private upload keystore (`android/key.properties`) and complete store console declarations (Data Safety, Health Apps, Apple Nutrition Labels & Age Rating). All MVP
 acceptance criteria are complete and verified on physical Android (**OPPO Reno 11 /
 ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
-`dart format lib test`, `flutter analyze`, `flutter test` (`452` tests), `flutter build apk --release` and the store compliance guard (`CLEAR.`, `0` critical) are green.
+`dart format lib test`, `flutter analyze`, `flutter test` (`454` tests), `flutter build apk --release` and the store compliance guard (`CLEAR.`, `0` critical) are green.
 
 ## Work items
 
@@ -60,15 +60,14 @@ ColorOS 16.0.5**; QR scanned on **Google Pixel 7 Pro / Android 17**).
 | W25 | In-app privacy menu & GitHub Pages privacy policy | Done | Added `Privacidad y uso de datos` (`PrivacyPolicySheet`) below `Información de GrowthMD` in `UserProfileDrawer`/`CustomScaffold`, published `PRIVACY.md` and `web_viewer/privacy/index.html` (`sw.js` cache v2), and updated drawer tests (`dart format`, `flutter analyze`, `444` tests green). |
 | W26 | Standardize privacy & about docs, fix sheet UX | Done | Rewrote `PRIVACY.md`, `web_viewer/privacy/index.html` (`sw.js` v3), `PrivacyPolicySheet` (`Política de privacidad`), and `AboutGrowthMdSheet` (`Acerca de GrowthMD`) to industry standards without parenthetical clutter; added `CopyableInfoRow`, `showLicensePage`, 80%-max-height + pinned-close sheet UX, and dynamic build-date subtitle via Gradle `BuildConfig.BUILD_DATE` + `GROWTHMD_BUILD_DATE` (`dart format`, `flutter analyze`, `452` tests green). |
 | W27 | Store compliance & `dev.denniac.growthmd` ID | Done | Replaced `com.example.growthmd` with `dev.denniac.growthmd` across Android (`MainActivity`, `build.gradle.kts`), iOS, macOS, and Linux; enabled Android R8/ProGuard, `android/key.properties` signing wiring (`key.properties.example`), and backup/transfer exclusion (`allowBackup=false`, `data_extraction_rules.xml`); added `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=false`, and camera/photo usage descriptions (`dart format`, `flutter analyze`, `452` tests, `flutter build apk --release`, compliance guard `CLEAR.` `0` critical). |
+| W28 | Post-W6 tolerance audit (OQ-4) | Done | Tightened Z-score validation in `who_anthro_validation_test.dart` from `±0.01` to `±0.004` SD (global WHO 3-decimal quantization max `0.003048` SD across 250,434 XLSX cells), kept `±0.1` pct pts (`0.081970` `SD0` rounding floor), added worst-case rows + `±1e-12` SD / `±1e-5` pct-pt engine precision tests (`dart format`, `flutter analyze`, `454` tests green). |
 
 ## Open decisions
 
 | Decision | Blocks | If unanswered | Where the answer lands |
 | --- | --- | --- | --- |
-| Can the `±0.01` SD / `±0.1` pct gap (OQ-4) be tightened? | Post-W6 audit | Current `±0.01` SD tolerance stays in force | `who_anthro_validation_test.dart` |
 | Basic vs Advanced plan split (OQ-2) | Post-MVP | — | Subscription gating |
 
 ## Next steps
 
 1. **Release preparation:** Generate the local upload keystore (`android/key.properties`) and complete Play Console / App Store Connect declarations before publishing (`dev.denniac.growthmd`, R8, backup exclusion, and iOS privacy manifest/usage strings are wired).
-2. **Post-W6 audit (OQ-4):** Review whether the `±0.01` SD / `±0.1` percentile validation tolerance in `who_anthro_validation_test.dart` can be tightened.

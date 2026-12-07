@@ -68,7 +68,7 @@ The offline core of the flow — patient → measurement → WHO calculation (al
 | Measurements and results persisted locally; history newest first; a saved round reopens as reported | `MeasurementLocalDeviceRepository`, `HistoryViewModel` |
 | Read-only sharing: 1-page A4 PDF report (`pdf`), offline plain-text QR (`qr_flutter`), and native share sheet (`share_plus` / `path_provider`) | `WhoResultPdfGenerator`, `DeviceResultShareChannel`, `ShareResultSheet` |
 | Local professional profile: customizable name, specialty/email, avatar photo (`image_picker`), wired drawer (`UserProfileDrawer`), and optional PDF/QR attribution | `ProfileLocalDeviceRepository`, `DeviceProfilePhotoPicker`, `ProfileViewModel`, `EditProfileSheet` |
-| Bundled WHO Expanded asset + integrity validator + WHO Anthro reference validation (`±0.01` SD / `±0.1` percentile) | `assets/data/who_standards.min.json`, `scripts/who/convert_who.py`, `who_anthro_validation_test.dart` |
+| Bundled WHO Expanded asset + integrity validator + WHO Anthro reference validation (`±0.004` SD / `±0.1` percentile) | `assets/data/who_standards.min.json`, `scripts/who/convert_who.py`, `who_anthro_validation_test.dart` |
 
 ### 3.2 Not implemented yet
 
@@ -334,7 +334,7 @@ These are implementation considerations, **not** product requirements. They refl
 - **OQ-1 — `S` interpolation space (Resolved).** Eliminated for age-based calculations by migrating to the official WHO Expanded daily tables (`0–1856` days). Sub-`0.1 cm` length/height queries use linear interpolation between adjacent `0.1 cm` rows.
 - **OQ-2 — Commercial validation of §10.** The Basic/Advanced metric split is now defined but is a commercial proposal; the owner must validate it before plan gating is built.
 - **OQ-3 — PDF visual/content design (Resolved).** Resolved as a 1-page A4 report aligned with `DESIGN.md` (teal `#196B7C` header with embedded patient card, recorded measurements + posture note, indicators table in clinical order with value, percentile, z-score, status badge and per-indicator WHO 2006 reference, 5-band Z-score key, and WHO attribution + read-only offline footer). The QR encodes a plain-text Spanish clinical summary readable offline by any phone camera without an account.
-- **OQ-4 — Validation tolerance (Resolved, subject to future tightening).** Agreed at `±0.01` SD (z-score) and `±0.1` percentile points against the official WHO Expanded z-score tables (`who_anthro_validation_test.dart`). Revisit in a future audit to evaluate whether that tolerance gap can be tightened further.
+- **OQ-4 — Validation tolerance (Resolved — Post-W6 audit complete).** Tightened Z-score validation from `±0.01` to `±0.004` SD against the official WHO Expanded z-score tables (`who_anthro_validation_test.dart`); across all 18 WHO Expanded XLSX tables (250,434 SD cells), 3-decimal table rounding produces a `0.003048` SD ceiling (`weightForLength`, male, `45.6 cm`, `SD3neg`). Retained `±0.1` percentile points because WHO's 3-decimal `SD0` rounding introduces up to `0.081970` percentile points (`weightForLength`, male, `46.4 cm`). Unrounded engine roundtrip (`LMSCalculator`) and CDF (`PercentileCalculator`) are separately verified to `±1e-12` SD and `±1e-5` percentile points.
 - **OQ-5 — Backup and sync infrastructure.** BRD (§7) leaves backup/sync infrastructure open; not needed for the offline MVP.
 - **OQ-6 — Commercial success indicators.** BRD (§7) defers final commercial success metrics; not needed for the MVP.
 
